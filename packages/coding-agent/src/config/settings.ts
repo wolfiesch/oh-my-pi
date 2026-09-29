@@ -3317,7 +3317,12 @@ export class Settings {
 		// statusLine: rename "plan_mode" segment to "mode"
 		const statusLineObj = raw.statusLine as Record<string, unknown> | undefined;
 		if (statusLineObj) {
-			for (const key of ["leftSegments", "rightSegments"] as const) {
+			for (const key of [
+				"leftSegments",
+				"rightSegments",
+				"secondaryLeftSegments",
+				"secondaryRightSegments",
+			] as const) {
 				const segments = statusLineObj[key];
 				if (Array.isArray(segments)) {
 					statusLineObj[key] = segments.map(seg => (seg === "plan_mode" ? "mode" : seg));

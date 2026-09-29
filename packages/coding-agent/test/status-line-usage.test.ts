@@ -3,16 +3,19 @@ import { stripVTControlCharacters } from "node:util";
 import { resetSettingsForTest, Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import { quotaFromReports } from "@oh-my-pi/pi-coding-agent/modes/interactive/status-quota";
 import { statusLineHost } from "@oh-my-pi/pi-coding-agent/modes/status-line-host";
-import type { StatusQuota } from "@oh-my-pi/pi-coding-agent/ui/status/facts";
+import type { StatusFacts, StatusQuota } from "@oh-my-pi/pi-coding-agent/ui/status/facts";
 import { effectiveStatusSettings, segmentView } from "@oh-my-pi/pi-coding-agent/ui/status/segments";
+import type { StatusLineSettings } from "@oh-my-pi/pi-coding-agent/modes/view-model/status-line/types";
 import {
 	disposeStatusLines,
 	flushStatus,
 	lineText,
+	secondaryText,
 	segmentText,
 	statusFacts,
 	statusLine,
 	statusSession,
+	statusText,
 } from "./helpers/session-status-line";
 
 beforeAll(async () => {
@@ -52,30 +55,32 @@ function makeComponent(
 ): {
 	refreshUsageInBackground(): void;
 	getTopBorder(width: number): { content: string };
+	/** Facts carrying the usage quota the reports resolve to. */
+	facts(): StatusFacts;
 } {
 	const identity =
 		options.activeIdentity ??
 		(options.stickyCredentialId !== undefined ? { credentialId: options.stickyCredentialId } : undefined);
+	const facts = (): StatusFacts => {
+		// Fixtures that omit the provider stand for the active one's reports.
+		const scoped = Array.isArray(reports)
+			? reports.map(report => ({
+					provider: options.provider ?? "test-provider",
+					...report,
+				}))
+			: reports;
+		const quota = quotaFromReports(
+			scoped,
+			{ provider: options.provider, modelId: options.modelId, identity },
+			statusLineHost,
+			Date.now(),
+		);
+		return statusFacts(quota ? { quota } : {});
+	};
 	return {
 		refreshUsageInBackground: () => {},
-		getTopBorder: () => {
-			// Fixtures that omit the provider stand for the active one's reports.
-			const scoped = Array.isArray(reports)
-				? reports.map(report => ({
-						provider: options.provider ?? "test-provider",
-						...report,
-					}))
-				: reports;
-			const quota = quotaFromReports(
-				scoped,
-				{ provider: options.provider, modelId: options.modelId, identity },
-				statusLineHost,
-				Date.now(),
-			);
-			return {
-				content: segmentText("usage", statusFacts(quota ? { quota } : {})) ?? "",
-			};
-		},
+		getTopBorder: () => ({ content: segmentText("usage", facts()) ?? "" }),
+		facts,
 	};
 }
 
@@ -100,6 +105,69 @@ describe("usage status-line segment", () => {
 		expect(content).toContain("7d");
 		expect(content).toContain("8%");
 		expect(content).toContain("5d 21h");
+	});
+
+	it("renders active-provider usage on the optional second row", () => {
+		const component = makeComponent([
+			{
+				limits: [
+					{ scope: { windowId: "5h" }, amount: { usedFraction: 0.24 } },
+					{ scope: { windowId: "7d" }, amount: { usedFraction: 0.08 } },
+				],
+			},
+		]);
+		const settings: StatusLineSettings = {
+			preset: "custom",
+			leftSegments: [],
+			rightSegments: [],
+			secondaryLeftSegments: ["usage"],
+			secondaryRightSegments: ["context_pct"],
+			sessionAccent: false,
+		};
+		const facts = component.facts();
+		const primary = statusText(settings, facts, 200);
+		const secondary = secondaryText(settings, facts, 200);
+
+		expect(primary).not.toContain("5h");
+		expect(secondary).toHaveLength(1);
+		expect(secondary[0]).toContain("5h");
+		expect(secondary[0]).toContain("24%");
+		expect(secondary[0]).toContain("7d");
+		expect(secondary[0]).toContain("8%");
+	});
+
+	it("keeps the primary bar and the second row's segments apart", () => {
+		const component = makeComponent([
+			{
+				limits: [
+					{ scope: { windowId: "5h" }, amount: { usedFraction: 0.24 } },
+					{ scope: { windowId: "7d" }, amount: { usedFraction: 0.08 } },
+				],
+			},
+		]);
+		const settings: StatusLineSettings = {
+			preset: "custom",
+			leftSegments: ["pi"],
+			rightSegments: [],
+			secondaryLeftSegments: ["usage"],
+			secondaryRightSegments: ["context_pct"],
+			sessionAccent: false,
+		};
+		const facts = component.facts();
+		const primary = statusText(settings, facts, 200);
+		const secondary = secondaryText(settings, facts, 200);
+
+		expect(primary).toContain("π");
+		expect(primary).not.toContain("5h");
+		expect(secondary).toHaveLength(1);
+		expect(secondary[0]).toContain("5h");
+		expect(secondary[0]).not.toContain("π");
+	});
+
+	it("draws no second row while its lists are empty", () => {
+		const settings: StatusLineSettings = { preset: "custom", leftSegments: ["pi"], rightSegments: [] };
+
+		expect(secondaryText(settings, statusFacts(), 200)).toEqual([]);
 	});
 
 	it("renders tiered usage fetched from provider reports", async () => {

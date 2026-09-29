@@ -3,7 +3,8 @@
  * The status line: a `status` bar (`omp.status`) of the configured segments
  * — preset or custom, each a `seg` keyed by its id with its side and drop
  * priority — and the extension statuses under it (`omp.status.hook`), in an
- * `omp.status.panel` column.
+ * `omp.status.panel` column. An opt-in second row (`omp.status.secondary`,
+ * the `statusLine.secondary*Segments` lists) sits directly above the editor.
  *
  * Drop order follows the bar's terminal behaviour: the right group yields
  * before the left, each from its outer end; the session title truncates
@@ -27,7 +28,7 @@ import { jobWidgetGlance, plainLine, toneColor } from "../tools/jobs/widget";
 import "../styles/status";
 import type { StatusFacts, StatusPlacement } from "./facts";
 import type { LookPiece, SegLook } from "./look";
-import { effectiveStatusSettings, type SegMotion, segmentView } from "./segments";
+import { effectiveStatusSettings, type SegMotion, type SegView, segmentView } from "./segments";
 
 /** One `seg` of the bar. */
 export interface StatusSeg {
@@ -57,6 +58,43 @@ export type StatusHookLook = {
 	/** The status with its SGR kept. */
 	readonly ansi: string;
 };
+
+/** One configured segment, resolved to its view. */
+type ResolvedSeg = { readonly id: StatusLineSegmentId; readonly view: SegView };
+
+/** Drop priorities and keys for a bar's resolved groups: `badges` lead the right group on its inner edge. */
+function arrangeSegs(
+	left: readonly ResolvedSeg[],
+	badges: readonly StatusSeg[],
+	right: readonly ResolvedSeg[],
+): StatusSeg[] {
+	const rightCount = badges.length + right.length;
+	const out: StatusSeg[] = [];
+	left.forEach(({ id, view }, index) => {
+		const elastic = id === "path";
+		out.push({
+			key: id,
+			side: "left",
+			priority: elastic ? rightCount + left.length + 2 : rightCount + 1 + (left.length - index),
+			...(elastic ? { min: ELASTIC_MIN } : {}),
+			...view,
+		});
+	});
+	badges.forEach((seg, index) => {
+		out.push({ ...seg, priority: rightCount - index });
+	});
+	right.forEach(({ id, view }, index) => {
+		const elastic = id === "session_name";
+		out.push({
+			key: id,
+			side: "right",
+			priority: elastic ? right.length + 0.5 : right.length - index,
+			...(elastic ? { min: ELASTIC_MIN } : {}),
+			...view,
+		});
+	});
+	return out;
+}
 
 /** The bar's segments, in order, for `settings` over `facts`. */
 export function statusSegs(settings: StatusLineSettings, facts: StatusFacts): StatusSeg[] {
@@ -104,32 +142,21 @@ export function statusSegs(settings: StatusLineSettings, facts: StatusFacts): St
 			},
 		});
 	}
-	const rightCount = badges.length + right.length;
-	const out: StatusSeg[] = [];
-	left.forEach(({ id, view }, index) => {
-		const elastic = id === "path";
-		out.push({
-			key: id,
-			side: "left",
-			priority: elastic ? rightCount + left.length + 2 : rightCount + 1 + (left.length - index),
-			...(elastic ? { min: ELASTIC_MIN } : {}),
-			...view,
+	return arrangeSegs(left, badges, right);
+}
+
+/**
+ * The optional second row's segments: its own lists, laid out like the bar's, without the live-work badges
+ * the primary bar already carries (so a configured `subagents` segment stays).
+ */
+export function secondaryStatusSegs(settings: StatusLineSettings, facts: StatusFacts): StatusSeg[] {
+	const effective = effectiveStatusSettings(settings);
+	const collect = (ids: readonly StatusLineSegmentId[]) =>
+		ids.flatMap(id => {
+			const segView = segmentView(id, facts, effective);
+			return segView ? [{ id, view: segView }] : [];
 		});
-	});
-	badges.forEach((seg, index) => {
-		out.push({ ...seg, priority: rightCount - index });
-	});
-	right.forEach(({ id, view }, index) => {
-		const elastic = id === "session_name";
-		out.push({
-			key: id,
-			side: "right",
-			priority: elastic ? right.length + 0.5 : right.length - index,
-			...(elastic ? { min: ELASTIC_MIN } : {}),
-			...view,
-		});
-	});
-	return out;
+	return arrangeSegs(collect(effective.secondaryLeftSegments), [], collect(effective.secondaryRightSegments));
 }
 
 /** A segment's terminal-clocked readout as its native child. */
@@ -143,6 +170,42 @@ export interface StatusLineProps {
 	readonly settings: Accessor<StatusLineSettings>;
 	readonly facts: Accessor<StatusFacts>;
 	readonly placement: Accessor<StatusPlacement>;
+	/** Whether Tern draws this surface; its second row then leaves room for the composer's context labels. */
+	readonly native?: Accessor<boolean>;
+}
+
+/** The `seg` children of a bar for the (reactive) `segs`, one node per segment id. */
+function segChildren(segs: Accessor<readonly StatusSeg[]>): JSXNode {
+	const byKey = computed(() => new Map(segs().map(seg => [seg.key, seg])));
+	const keys = computed(() => segs().map(seg => seg.key), {
+		equals: (a, b) => a.length === b.length && a.every((key, i) => key === b[i]),
+	});
+	return (
+		<For each={keys}>
+			{key => {
+				const seg = () => byKey().get(key);
+				return (
+					<seg
+						key={key}
+						role={`omp.status.${key}`}
+						side={() => seg()?.side}
+						priority={() => seg()?.priority}
+						min={() => {
+							const min = seg()?.min;
+							return min === undefined ? undefined : { w: `${min}ch` as const };
+						}}
+						spans={() => seg()?.spans}
+						icon={() => seg()?.icon}
+						tone={() => seg()?.tone}
+						title={() => seg()?.title}
+						term={() => seg()?.look}
+					>
+						<Show when={() => seg()?.motion}>{motion => <SegMotionNode motion={motion} />}</Show>
+					</seg>
+				);
+			}}
+		</For>
+	);
 }
 
 /** The status line's terminal chrome around a composer, drawn on demand. */
@@ -206,15 +269,13 @@ function jobGlancePieces(view: JobWidgetView): LookPiece[] {
  */
 export function createStatusLine(props: StatusLineProps): {
 	readonly panel: JSXNode;
+	/** The optional second row (`statusLine.secondary*Segments`), empty while it has nothing to show. */
+	readonly secondary: JSXNode;
 	readonly chrome: StatusChrome;
 	/** The bar as a shape shows it: in its top `attachment`, or the full standalone bar without one. */
 	preview(attachment: StatusAttachment | undefined): UiNode;
 } {
 	const segs = computed(() => statusSegs(props.settings(), props.facts()));
-	const byKey = computed(() => new Map(segs().map(seg => [seg.key, seg])));
-	const keys = computed(() => segs().map(seg => seg.key), {
-		equals: (a, b) => a.length === b.length && a.every((key, i) => key === b[i]),
-	});
 	const hooks = computed(() =>
 		(props.settings().showHookStatus ?? true) ? props.facts().hooks.filter(text => sanitizeStatusText(text)) : [],
 	);
@@ -265,30 +326,7 @@ export function createStatusLine(props: StatusLineProps): {
 				transparent={() => props.settings().transparent === true}
 				term={(): StatusBarLook => ({ groups: props.placement().bar === "left" ? "left" : "both" })}
 			>
-				<For each={keys}>
-					{key => {
-						const seg = () => byKey().get(key);
-						return (
-							<seg
-								key={key}
-								role={`omp.status.${key}`}
-								side={() => seg()?.side}
-								priority={() => seg()?.priority}
-								min={() => {
-									const min = seg()?.min;
-									return min === undefined ? undefined : { w: `${min}ch` as const };
-								}}
-								spans={() => seg()?.spans}
-								icon={() => seg()?.icon}
-								tone={() => seg()?.tone}
-								title={() => seg()?.title}
-								term={() => seg()?.look}
-							>
-								<Show when={() => seg()?.motion}>{motion => <SegMotionNode motion={motion} />}</Show>
-							</seg>
-						);
-					}}
-				</For>
+				{segChildren(segs)}
 			</status>
 			<Index each={hooks}>
 				{(status, index) => (
@@ -303,7 +341,26 @@ export function createStatusLine(props: StatusLineProps): {
 			</Index>
 		</col>
 	);
-	return { panel, chrome, preview: attachment => (attachment ? tops[attachment] : bottoms.full) };
+	const secondarySegs = computed(() => secondaryStatusSegs(props.settings(), props.facts()));
+	const secondaryShown = () => secondarySegs().length > 0;
+	// The optional second row, directly above the editor; absent while its lists show nothing. Tern places the
+	// composer's context labels above the editor's hairline, so its native row keeps a gap clear of them.
+	const secondary = [
+		<Show when={secondaryShown}>
+			<status
+				key="secondary"
+				role="omp.status.secondary"
+				transparent
+				term={(): StatusBarLook => ({ groups: "both" })}
+			>
+				{segChildren(secondarySegs)}
+			</status>
+		</Show>,
+		<Show when={() => secondaryShown() && props.native?.() === true}>
+			<spacer key="context-gap" size="md" />
+		</Show>,
+	];
+	return { panel, secondary, chrome, preview: attachment => (attachment ? tops[attachment] : bottoms.full) };
 }
 
 /** Where the standalone bar goes for a composer `shape` (its top chrome takes the status through `composerStatus`). */

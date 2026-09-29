@@ -29,6 +29,9 @@ import type { IconPiece, LookPiece, SegLook, TextPiece } from "./look";
 export interface EffectiveStatusSettings extends StatusLineSettings {
 	readonly leftSegments: StatusLineSegmentId[];
 	readonly rightSegments: StatusLineSegmentId[];
+	/** The optional second row's segments: opt-in and independent of the preset. */
+	readonly secondaryLeftSegments: StatusLineSegmentId[];
+	readonly secondaryRightSegments: StatusLineSegmentId[];
 	readonly segmentOptions: StatusLineSegmentOptions;
 }
 
@@ -44,6 +47,8 @@ export function effectiveStatusSettings(settings: StatusLineSettings): Effective
 		...settings,
 		leftSegments: custom ? (settings.leftSegments ?? preset.leftSegments) : preset.leftSegments,
 		rightSegments: custom ? (settings.rightSegments ?? preset.rightSegments) : preset.rightSegments,
+		secondaryLeftSegments: settings.secondaryLeftSegments ?? [],
+		secondaryRightSegments: settings.secondaryRightSegments ?? [],
 		separator: settings.separator ?? preset.separator,
 		segmentOptions: options as StatusLineSegmentOptions,
 	};

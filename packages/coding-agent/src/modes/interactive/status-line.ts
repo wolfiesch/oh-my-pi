@@ -54,6 +54,16 @@ const STREAM_REFRESH_MS = 100;
 /** A pull request lookup is repeated at most this often per branch. */
 const PR_TTL_MS = 60_000;
 
+/** Every segment id the settings list, the optional second row's included (the lists as saved, before a preset). */
+function configuredSegments(settings: StatusLineSettings): string[] {
+	return [
+		...(settings.leftSegments ?? []),
+		...(settings.rightSegments ?? []),
+		...(settings.secondaryLeftSegments ?? []),
+		...(settings.secondaryRightSegments ?? []),
+	];
+}
+
 /** Project and worktree directory names of a linked git worktree (the project from its primary checkout). */
 function linkedWorktreeNames(
 	linked: { readonly root: string; readonly primaryRoot: string } | null | undefined,
@@ -263,7 +273,7 @@ export class SessionStatusLine implements StatusLineModel {
 			...(slowModeLabel ? { slowModeLabel } : {}),
 			speculation: this.#speculation(),
 			tokensPerSecond: this.#rate(),
-			...(settings.leftSegments?.includes("cache") || settings.rightSegments?.includes("cache")
+			...(configuredSegments(settings).includes("cache")
 				? { promptCache: this.#session.getPromptCacheStatus?.(sessionFacts.now, context.tokens) }
 				: {}),
 		};
@@ -592,7 +602,7 @@ export class SessionStatusLine implements StatusLineModel {
 	/** Tick the wall clock once a second while a segment shows time or a turn's active window is open. */
 	#syncClock(): void {
 		const settings = this.settings();
-		const segments = [...(settings.leftSegments ?? []), ...(settings.rightSegments ?? [])];
+		const segments = configuredSegments(settings);
 		const needs =
 			segments.includes("time") ||
 			(segments.includes("time_spent") && this.#meter().since !== undefined) ||
@@ -636,7 +646,7 @@ export class SessionStatusLine implements StatusLineModel {
 		const settings = this.settings();
 		const modes = this.#modes();
 		const model = session.state.model ?? session.model;
-		const segments = [...(settings.leftSegments ?? []), ...(settings.rightSegments ?? [])];
+		const segments = configuredSegments(settings);
 		const stats = session.sessionManager.getUsageStatistics();
 		const collab = this.#collab();
 		const autoCompact = this.#autoCompact();
@@ -654,7 +664,12 @@ export class SessionStatusLine implements StatusLineModel {
 		this.#syncPricingTimer(segments.includes("cost") ? model?.cost : undefined, now);
 		const pendingWakeups = this.#wakeups();
 		const effective = effectiveStatusSettings(settings);
-		const wantsWakeups = effective.leftSegments.includes("wakeups") || effective.rightSegments.includes("wakeups");
+		const wantsWakeups = [
+			...effective.leftSegments,
+			...effective.rightSegments,
+			...effective.secondaryLeftSegments,
+			...effective.secondaryRightSegments,
+		].includes("wakeups");
 		const wakeups = wantsWakeups && pendingWakeups && pendingWakeups.pending > 0 ? pendingWakeups : undefined;
 		this.#syncWakeupTimer(wakeups?.nextDueAt);
 

@@ -9,6 +9,7 @@ import {
 	CUSTOM_STATUS_LINE_DEFAULTS,
 	STATUS_LINE_PRESET_VALUES,
 	STATUS_LINE_SEGMENT_IDS,
+	type StatusLineSegmentId,
 	STATUS_LINE_SEPARATOR_VALUES,
 } from "../config/status-line-schema";
 import { WORD_COMPLETION_METHODS } from "./view-model/prompt/word-completion";
@@ -288,6 +289,21 @@ export const cfgStatusLineRightSegments = register({
 	id: "statusLine.rightSegments",
 	type: "array",
 	default: CUSTOM_STATUS_LINE_DEFAULTS.right,
+	items: { values: STATUS_LINE_SEGMENT_IDS, label: "status line segment" },
+});
+
+/** Optional second status row rendered directly above the composer. */
+export const cfgStatusLineSecondaryLeftSegments = register({
+	id: "statusLine.secondaryLeftSegments",
+	type: "array",
+	default: [] as StatusLineSegmentId[],
+	items: { values: STATUS_LINE_SEGMENT_IDS, label: "status line segment" },
+});
+
+export const cfgStatusLineSecondaryRightSegments = register({
+	id: "statusLine.secondaryRightSegments",
+	type: "array",
+	default: [] as StatusLineSegmentId[],
 	items: { values: STATUS_LINE_SEGMENT_IDS, label: "status line segment" },
 });
 

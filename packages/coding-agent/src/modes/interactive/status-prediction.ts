@@ -106,6 +106,8 @@ function isSettings(value: unknown): value is StatusLineSettings {
 		) &&
 		isOptional(value.leftSegments, isSegments) &&
 		isOptional(value.rightSegments, isSegments) &&
+		isOptional(value.secondaryLeftSegments, isSegments) &&
+		isOptional(value.secondaryRightSegments, isSegments) &&
 		isOptional(value.separator, (separator): separator is StatusLineSettings["separator"] =>
 			isOneOf(STATUS_LINE_SEPARATOR_VALUES, separator),
 		) &&
