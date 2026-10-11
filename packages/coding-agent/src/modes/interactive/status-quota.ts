@@ -12,6 +12,7 @@ import {
 	getAntigravityCounterKeyForModel,
 	scopeAntigravityLimitsForModel,
 } from "@oh-my-pi/pi-ai/usage/google-antigravity";
+import { isCodexSparkRequest, scopeCodexLimitsForRequest } from "@oh-my-pi/pi-ai/usage/openai-codex";
 import { summarizeUsageResetCredits } from "../../session/usage-display";
 import type { StatusQuota } from "../../ui/status/facts";
 import type { CodexResetUsageSnapshot } from "../view-model/overlays/codex-reset-fireworks";
@@ -118,10 +119,14 @@ export function quotaFromReports(
 		if (report.resetCredits && (!context.identity || reportMatchesExactIdentity(report, context.identity))) {
 			resetReports.push(report);
 		}
+		// Show the same Codex meter the active model consumes. Legacy rows
+		// without meter IDs retain the generic scope selection below.
 		const limits: readonly UsageLimit[] =
 			report.provider === "google-antigravity" && antigravityCounter
 				? scopeAntigravityLimitsForModel(report, context)
-				: report.limits;
+				: report.provider === "openai-codex" && report.limits.every(limit => typeof limit?.id === "string")
+					? scopeCodexLimitsForRequest(report, isCodexSparkRequest(context))
+					: report.limits;
 		for (const limit of limits) {
 			if (!limit?.scope || !limit.amount) continue;
 			if (context.identity && !host.limitMatchesActiveAccount(report, limit, context.identity)) continue;

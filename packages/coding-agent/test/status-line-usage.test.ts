@@ -253,6 +253,60 @@ describe("usage status-line segment", () => {
 		expect(sparkContent).not.toContain("8%");
 	});
 
+	it.each([
+		["gpt-5.6-sol", "80%", "10%"],
+		["gpt-5.3-codex-spark", "10%", "80%"],
+	])("selects the consumed Codex meter by ID for %s", async (modelId, expected, excluded) => {
+		const component = makeComponent(
+			[
+				{
+					provider: "openai-codex",
+					limits: [
+						{
+							id: "openai-codex:primary",
+							scope: { windowId: "5h" },
+							amount: { usedFraction: 0.8 },
+						},
+						{
+							id: "openai-codex:spark:primary",
+							scope: { windowId: "5h", tier: "spark" },
+							amount: { usedFraction: 0.1 },
+						},
+					],
+				},
+			],
+			{ provider: "openai-codex", modelId },
+		);
+		component.refreshUsageInBackground();
+		await flushUsageRefresh();
+		const content = stripVTControlCharacters(component.getTopBorder(200).content);
+		expect(content).toContain(expected);
+		expect(content).not.toContain(excluded);
+	});
+
+	it("does not substitute a chat meter when the Spark meter is missing", async () => {
+		const component = makeComponent(
+			[
+				{
+					provider: "openai-codex",
+					limits: [
+						{
+							id: "openai-codex:primary",
+							scope: { windowId: "5h" },
+							amount: { usedFraction: 0.8 },
+						},
+					],
+				},
+			],
+			{ provider: "openai-codex", modelId: "gpt-5.3-codex-spark" },
+		);
+		component.refreshUsageInBackground();
+		await flushUsageRefresh();
+		const content = stripVTControlCharacters(component.getTopBorder(200).content);
+		expect(content).not.toContain("80%");
+		expect(content).not.toContain("5h");
+	});
+
 	it("labels untiered windows with the report's plan tier (Z.AI planType)", async () => {
 		const now = Date.now();
 		const component = makeComponent(
