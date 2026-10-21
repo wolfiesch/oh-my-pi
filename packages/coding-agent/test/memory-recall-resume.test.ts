@@ -379,10 +379,12 @@ describe("Mnemopi recall across a resume", () => {
 	it("reports a recalled fact whose value changed in place", async () => {
 		const dir = tempDir();
 		const live = startProcess(dir, newSession(dir));
+		// Automatic recall only shows a fact whose source it can trace to curated memory.
+		const sourceId = live.rememberScoped("Ops notes for the week.");
 		const insert = live.memory.beam.db.prepare(
-			"INSERT INTO facts (fact_id, session_id, subject, predicate, object) VALUES (?, ?, ?, ?, ?)",
+			"INSERT INTO facts (fact_id, session_id, subject, predicate, object, source_msg_id) VALUES (?, ?, ?, ?, ?, ?)",
 		);
-		insert.run("fact-deploy-host", live.memory.beam.sessionId, "deploy host", "is", "zeta-5");
+		insert.run("fact-deploy-host", live.memory.beam.sessionId, "deploy host", "is", "zeta-5", sourceId);
 		const { block } = await firstTurn(live);
 		expect(block).toContain("zeta-5");
 		// Belief revision rewrites a fact's object under the same id.
@@ -509,7 +511,7 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 	};
 
 	for (const [path, recall] of Object.entries(automaticRecalls)) {
-		it(`recalls relevant cross-session context through ${path} without injecting unrelated matches`, async () => {
+		it(`isolates foreign transcripts and filters unrelated curated matches through ${path}`, async () => {
 			const { dir, foreign } = sharedStore();
 			foreign.rememberScoped(CURATED);
 			await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
@@ -522,7 +524,7 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 
 			const automatic = await recall(live);
 			expect(automatic).toContain("ops wiki");
-			expect(automatic).toContain(FOREIGN_FACT);
+			expect(automatic).not.toContain(FOREIGN_FACT);
 			expect(automatic).not.toContain("cooking class");
 			// Explicit recall stays unrestricted.
 			const explicit = await explicitRecall(live);
@@ -532,6 +534,78 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 		});
 	}
 
+
+	it("still recalls the session's own transcript automatically", async () => {
+		const { dir } = sharedStore();
+		const live = startProcess(dir, newSession(dir));
+		await retainTranscript(live, `The deploy host is ${FOREIGN_FACT}.`);
+
+		expect((await firstTurn(live)).block).toContain(FOREIGN_FACT);
+	});
+
+	it("hides facts extracted from another session's transcript, or from a source that cannot be found", async () => {
+		const { dir, foreign } = sharedStore();
+		foreign.rememberScoped(CURATED);
+		const transcriptId = await retainTranscript(foreign, "Nothing about hosts was decided.");
+		const live = startProcess(dir, newSession(dir));
+		const insertFact = live.memory.beam.db.prepare(
+			"INSERT INTO facts (fact_id, session_id, subject, predicate, object, source_msg_id) VALUES (?, ?, ?, ?, ?, ?)",
+		);
+		insertFact.run("fact-foreign", live.memory.beam.sessionId, "deploy host", "is", "zeta-5", transcriptId);
+		insertFact.run("fact-orphan", live.memory.beam.sessionId, "deploy host", "is", "sigma-3", "no-such-memory");
+
+		const explicit = await explicitRecall(live);
+		expect(explicit).toContain("zeta-5");
+		expect(explicit).toContain("sigma-3");
+		const { block } = await firstTurn(live);
+		expect(block).toContain("ops wiki");
+		expect(block).not.toContain("zeta-5");
+		expect(block).not.toContain("sigma-3");
+	});
+
+	it("hides an episode consolidated from another session's transcript", async () => {
+		const { dir, foreign } = sharedStore();
+		foreign.rememberScoped(CURATED);
+		const transcriptId = await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
+		foreign.memory.beam.consolidateToEpisodic(
+			`Consolidated session notes: the deploy host is ${FOREIGN_FACT}.`,
+			[transcriptId],
+			"sleep_consolidation",
+		);
+		// Age out only the working copy; explicit invalidation retires its summaries too.
+		foreign.memory.beam.db
+			.prepare("UPDATE working_memory SET valid_until = ? WHERE id = ?")
+			.run("2000-01-01T00:00:00.000Z", transcriptId);
+		const live = startProcess(dir, newSession(dir));
+
+		expect(await explicitRecall(live)).toContain("Consolidated session notes");
+		const { block } = await firstTurn(live);
+		expect(block).toContain("ops wiki");
+		expect(block).not.toContain(FOREIGN_FACT);
+		expect(block).not.toContain("Consolidated session notes");
+	});
+
+	it("does not reuse a cached block persisted under the scope from before recall isolation", async () => {
+		const { dir, foreign } = sharedStore();
+		foreign.rememberScoped(CURATED);
+		await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
+		const sessionManager = newSession(dir);
+		const live = startProcess(dir, sessionManager);
+		// The scope as it was keyed before isolation: the recalled banks with their database paths.
+		const [dbPath] = getMnemopiScopedDbPaths(live.config);
+		const legacyScope = JSON.stringify(["mnemopi", (live.config.recallBanks ?? []).map(bank => [bank, dbPath])]);
+		persistRecall(sessionManager, legacyScope, {
+			text: `<memories>\n- The deploy host is ${FOREIGN_FACT}. [coding-agent-transcript]\n</memories>`,
+			memories: [],
+		});
+		const sessionFile = await writeTranscript(sessionManager);
+
+		const resumed = await resume(dir, sessionFile, dir);
+		const { block } = await firstTurn(resumed);
+		expect(block).toContain("ops wiki");
+		expect(block).not.toContain(FOREIGN_FACT);
+	});
+
 	it("reuses a block cached under another relevance policy, without a judge call", async () => {
 		const { dir, foreign } = sharedStore();
 		await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
@@ -539,7 +613,7 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 		const live = startProcess(dir, sessionManager);
 		const [dbPath] = getMnemopiScopedDbPaths(live.config);
 		const banks = (live.config.recallBanks ?? []).map(bank => [bank, dbPath]);
-		persistRecall(sessionManager, JSON.stringify(["mnemopi", banks]), {
+		persistRecall(sessionManager, JSON.stringify(["mnemopi", "session-isolated-v1", banks]), {
 			text: "<memories>Cached unfiltered context</memories>",
 			memories: [],
 		});
@@ -564,7 +638,7 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 
 	it("spends the first turn's recall on a failed relevance check, injecting and persisting nothing", async () => {
 		const { dir, foreign } = sharedStore();
-		await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
+		foreign.rememberScoped(`The deploy host is ${FOREIGN_FACT}.`);
 		let calls = 0;
 		const counted: Judge = {
 			label: "unavailable",
@@ -640,14 +714,14 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 
 		const compaction = await automaticRecalls.compaction(live);
 		expect(compaction).toContain(CURATED);
-		expect(compaction).toContain(FOREIGN_FACT);
+		expect(compaction).not.toContain(FOREIGN_FACT);
 		expect(judged).toContain(CURATED);
 		expect((await firstTurn(live)).block).toBeUndefined();
 	});
 
 	it("excludes uncertain memories without falling back to the raw search results", async () => {
 		const { dir, foreign } = sharedStore();
-		await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
+		foreign.rememberScoped(`The deploy host is ${FOREIGN_FACT}.`);
 		const live = startProcess(dir, newSession(dir), FILTERED, {
 			automaticRecallJudge: memoryRelevanceJudge(() => "uncertain"),
 		});
@@ -657,7 +731,7 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 
 	it("does not inject or persist a judgment that finishes after cancellation", async () => {
 		const { dir, foreign } = sharedStore();
-		await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
+		foreign.rememberScoped(`The deploy host is ${FOREIGN_FACT}.`);
 		const entered = Promise.withResolvers<void>();
 		const release = Promise.withResolvers<void>();
 		const allowed = memoryRelevanceJudge();
@@ -685,7 +759,7 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 	it("asks an on-device judge one memory at a time", async () => {
 		const { dir, foreign } = sharedStore();
 		foreign.rememberScoped(CURATED);
-		await retainTranscript(foreign, `The deploy host is ${FOREIGN_FACT}.`);
+		foreign.rememberScoped(`The deploy host is ${FOREIGN_FACT}.`);
 		const local = memoryRelevanceJudge(() => "relevant", "local");
 		const live = startProcess(dir, newSession(dir), FILTERED, { automaticRecallJudge: local });
 		const { block } = await firstTurn(live);
