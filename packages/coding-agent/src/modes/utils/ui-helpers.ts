@@ -474,15 +474,17 @@ export class UiHelpers {
 					pendingUsageTurnElapsed,
 				) ??
 					false);
-			if (!usageAttached) {
+			const timestamp = pendingUsageTimestamp;
+			const summary = timestamp !== undefined ? stepSummaries?.get(timestamp) : undefined;
+			if (usageAttached) {
+				if (summary && timestamp !== undefined) readGroup?.group?.setUsageSummary(timestamp, summary);
+			} else {
 				sealReadGroup();
 				// A usage row closes the displacement window: the poll above it stays, sealed (#12248).
 				resolveWaitingPoll();
 				const durationMs = pendingUsageDuration;
 				const ttftMs = pendingUsageTtft;
-				const timestamp = pendingUsageTimestamp;
 				const turnElapsed = pendingUsageTurnElapsed;
-				const summary = timestamp !== undefined ? stepSummaries?.get(timestamp) : undefined;
 				ctx.present(() =>
 					usageRowBlock({ usage, durationMs, ttftMs, timestamp, turnElapsedMs: turnElapsed, summary }),
 				);

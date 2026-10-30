@@ -14,6 +14,7 @@ import type { Block, PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { languageFromPath } from "@oh-my-pi/pi-tui/text/lang";
 import { renderMarkdown } from "@oh-my-pi/pi-tui/text/markdown/index";
 import { truncate, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
+import { STEP_SUMMARY_MARKER } from "../../overlays/panels/usage-row";
 import { terminalPaddingX } from "../terminal-padding";
 import {
 	READ_PREVIEW_LINES,
@@ -21,6 +22,7 @@ import {
 	type ReadStatus,
 	type ReadTermPreview,
 	type ReadTermRow,
+	type ReadTermUsage,
 } from "../../transcript/read-group";
 import { codeCellRows, markdownCellRows } from "../tools/code-cell";
 import { fileLink, webLink } from "../tools/file-common";
@@ -73,6 +75,18 @@ function title(cx: PaintContext): string {
 	return cx.theme.fg("toolTitle", bold("Read"));
 }
 
+/** A request's usage: its step caption (accent marker, muted italics) over its dim metrics, each behind `prefix`. */
+function usageRows(cx: PaintContext, usage: ReadTermUsage, prefix: string, width: number): string[] {
+	const theme = cx.theme;
+	const rows: string[] = [];
+	if (usage.summary) {
+		const caption = `${theme.fg("accent", `${STEP_SUMMARY_MARKER} `)}\x1b[3m${theme.fg("muted", usage.summary)}\x1b[23m`;
+		rows.push(...wrap(theme.fg("dim", prefix) + caption, width));
+	}
+	rows.push(...wrap(theme.fg("dim", prefix + usage.line), width));
+	return rows;
+}
+
 function previewRows(cx: PaintContext, preview: ReadTermPreview, width: number): string[] {
 	const theme = cx.theme;
 	const head = preview.head.path ? `Read ${headPath(cx, preview.head)}` : "Read";
@@ -106,7 +120,7 @@ function previewRows(cx: PaintContext, preview: ReadTermPreview, width: number):
 	if (preview.usage) {
 		const paddingX = terminalPaddingX(3);
 		const pad = " ".repeat(paddingX);
-		rows.push(...wrap(theme.fg("dim", preview.usage), Math.max(1, width - 2 * paddingX)).map(row => pad + row));
+		rows.push(...usageRows(cx, preview.usage, "", Math.max(1, width - 2 * paddingX)).map(row => pad + row));
 	}
 	return rows;
 }
@@ -133,7 +147,7 @@ function paintReadGroup(node: UiNode, cx: PaintContext): Block {
 		const single = term.single;
 		if (single) {
 			rows.push(...wrap(`${pad}${glyph(cx, single.status)} ${title(cx)} ${headPath(cx, single)}`.trimEnd(), width));
-			for (const usage of single.usage) rows.push(...wrap(theme.fg("dim", indent + usage), width));
+			for (const usage of single.usage) rows.push(...usageRows(cx, usage, indent, width));
 		}
 		return { rows: [...rows, ...previews] };
 	}
@@ -157,7 +171,7 @@ function paintReadGroup(node: UiNode, cx: PaintContext): Block {
 				width,
 			),
 		);
-		for (const usage of row.usage) rows.push(...wrap(theme.fg("dim", `${indent}${continuation} ${usage}`), width));
+		for (const usage of row.usage) rows.push(...usageRows(cx, usage, `${indent}${continuation} `, width));
 	});
 	return { rows: [...rows, ...previews] };
 }

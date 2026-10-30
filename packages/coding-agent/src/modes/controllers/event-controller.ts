@@ -422,8 +422,8 @@ export class EventController {
 	 */
 	#stepSummarizer: StepSummarizer | undefined = undefined;
 	#stepSummaryOwner: AgentViewSession | undefined = undefined;
-	/** Usage rows awaiting their step's caption, by assistant-message timestamp; drained at `turn_end`. */
-	#uncaptionedUsageRows = new Map<number, Signal<string | undefined>>();
+	/** Callbacks that caption a step's usage row (standalone or nested in a read group), by assistant-message timestamp; drained at `turn_end`. */
+	#uncaptionedUsageRows = new Map<number, (summary: string) => void>();
 	/** Latest user message text and the session it was sent in: the request step captions are written against. */
 	#stepRequest: { owner: AgentViewSession; text: string } | undefined = undefined;
 	static readonly #MESSAGE_UPDATE_COALESCE_MS = 33;
@@ -1790,9 +1790,9 @@ export class EventController {
 	#captionStep(event: Extract<AgentSessionEvent, { type: "turn_end" }>): void {
 		const message = event.message;
 		if (message.role !== "assistant") return;
-		const row = this.#uncaptionedUsageRows.get(message.timestamp);
+		const caption = this.#uncaptionedUsageRows.get(message.timestamp);
 		this.#uncaptionedUsageRows.clear();
-		if (!row || message.stopReason === "aborted" || message.stopReason === "error") return;
+		if (!caption || message.stopReason === "aborted" || message.stopReason === "error") return;
 		if (!cfgDisplayStepSummaries.get(settings)) return;
 		const owner = this.ctx.viewSession;
 		// Remote-focused views do not expose their provider metadata or secret obfuscator.
@@ -1816,7 +1816,7 @@ export class EventController {
 		void summarizer.summarize({ message, toolResults: event.toolResults, request }).then(summary => {
 			if (!summary) return;
 			if (this.ctx.viewSession !== owner || owner.sessionManager.getSessionFile() !== sessionFile) return;
-			row.set(summary);
+			caption(summary);
 			const data: StepSummaryEntryData = { messageTimestamp: message.timestamp, summary };
 			sessionManager.appendCustomEntry(STEP_SUMMARY_CUSTOM_TYPE, data);
 		});
@@ -2171,9 +2171,10 @@ export class EventController {
 				const turnElapsed = cfgDisplayShowTurnTime.get(settings)
 					? turnElapsedMs(this.#turnStartedAt, event.message)
 					: undefined;
+				const readGroup = readCallIds !== undefined ? this.#lastReadGroup : undefined;
 				const usageAttached =
 					readCallIds !== undefined &&
-					(this.#lastReadGroup?.group?.attachUsage(
+					(readGroup?.group?.attachUsage(
 						readCallIds,
 						event.message.usage,
 						event.message.duration,
@@ -2182,12 +2183,21 @@ export class EventController {
 						turnElapsed,
 					) ??
 						false);
-				if (!usageAttached) {
+				const captionable = cfgDisplayStepSummaries.get(settings);
+				const timestamp = event.message.timestamp;
+				const readGroupView = readGroup?.group;
+				if (readGroupView && usageAttached) {
+					if (captionable) {
+						this.#uncaptionedUsageRows.set(timestamp, summary => {
+							readGroupView.setUsageSummary(timestamp, summary);
+						});
+					}
+				} else {
 					this.#resetReadGroup();
 					// A usage row below a waiting poll closes its displacement window: the poll stays as history.
 					this.#resolveDisplaceablePoll();
-					const { usage, duration, ttft, timestamp } = event.message;
-					const summary = signal<string | undefined>(undefined);
+					const { usage, duration, ttft } = event.message;
+					const caption = signal<string | undefined>(undefined);
 					this.ctx.present(() =>
 						usageRowBlock({
 							usage,
@@ -2195,10 +2205,10 @@ export class EventController {
 							ttftMs: ttft,
 							timestamp,
 							turnElapsedMs: turnElapsed,
-							summary,
+							summary: caption,
 						}),
 					);
-					if (cfgDisplayStepSummaries.get(settings)) this.#uncaptionedUsageRows.set(timestamp, summary);
+					if (captionable) this.#uncaptionedUsageRows.set(timestamp, summary => caption.set(summary));
 				}
 			}
 			if (displayMessage === event.message) this.ctx.transcriptBlocks.set(event.message, streaming.block);
