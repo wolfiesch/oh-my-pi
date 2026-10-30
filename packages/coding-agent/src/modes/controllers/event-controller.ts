@@ -11,7 +11,7 @@ import { settings } from "../../config/settings";
 import type { PlanApprovalDetails } from "../../plan-mode/approved-plan";
 import type { AgentSessionEvent } from "../../session/agent-session";
 import type { WakeSources } from "../../session/agent-session-events";
-import { isLocalAgentSession } from "../../session/agent-session-handle";
+import { type AgentViewSession, isLocalAgentSession } from "../../session/agent-session-handle";
 import {
 	isSilentAbort,
 	isUserInterruptAbort,
@@ -45,7 +45,11 @@ import {
 	splitAssistantMessageToolTimeline,
 } from "../../session/transcript/transcript-render-helpers";
 import type { NotificationRule } from "../../session/transcript/ttsr-notification";
-import { STEP_SUMMARY_CUSTOM_TYPE, type StepSummaryEntryData, StepSummarizer } from "../../step-summary/step-summarizer";
+import {
+	STEP_SUMMARY_CUSTOM_TYPE,
+	type StepSummaryEntryData,
+	StepSummarizer,
+} from "../../step-summary/step-summarizer";
 import { PROPOSE_COMMAND_NAME } from "../../tools/details/resolve";
 import type { TodoPhase } from "../../tools/details/todo";
 import { proposeDispatchDetails } from "../../tools/resolve";
@@ -411,12 +415,17 @@ export class EventController {
 	// keeps working — the WeakSet makes the coalesced path speak each delta exactly
 	// once instead of twice.
 	#vocalizedMessageUpdates = new WeakSet<object>();
-	/** Lazily built on the first step to caption (`display.stepSummaries`). */
+	/**
+	 * Caption service for {@link #stepSummaryOwner}, built on its first captioned step
+	 * (`display.stepSummaries`) and rebuilt when the view moves to another session, so
+	 * credentials, secret obfuscation, and earlier-caption context never cross sessions.
+	 */
 	#stepSummarizer: StepSummarizer | undefined = undefined;
+	#stepSummaryOwner: AgentViewSession | undefined = undefined;
 	/** Usage rows awaiting their step's caption, by assistant-message timestamp; drained at `turn_end`. */
 	#uncaptionedUsageRows = new Map<number, Signal<string | undefined>>();
-	/** Text of the latest user message: the request step captions are written against. */
-	#stepRequest: string | undefined = undefined;
+	/** Latest user message text and the session it was sent in: the request step captions are written against. */
+	#stepRequest: { owner: AgentViewSession; text: string } | undefined = undefined;
 	static readonly #MESSAGE_UPDATE_COALESCE_MS = 33;
 
 	constructor(private ctx: InteractiveModeContext) {
@@ -564,6 +573,8 @@ export class EventController {
 		this.composerPrediction.cancel();
 		this.#stepSummarizer?.dispose();
 		this.#stepSummarizer = undefined;
+		this.#stepSummaryOwner = undefined;
+		this.#stepRequest = undefined;
 		this.#uncaptionedUsageRows.clear();
 		this.#setTerminalProgress(false);
 		for (const timer of this.#ircExpiryTimers.values()) {
@@ -1786,24 +1797,29 @@ export class EventController {
 		const owner = this.ctx.viewSession;
 		// Remote-focused views do not expose their provider metadata or secret obfuscator.
 		if (!owner || !isLocalAgentSession(owner) || !owner.modelRegistry || !owner.agent) return;
-		this.#stepSummarizer ??= new StepSummarizer({
-			settings: owner.settings,
-			registry: owner.modelRegistry,
-			sessionId: owner.sessionId,
-			metadataResolver: provider => owner.agent.metadataForProvider(provider),
-			obfuscator: () => owner.obfuscator,
-		});
+		if (this.#stepSummaryOwner !== owner) {
+			this.#stepSummarizer?.dispose();
+			this.#stepSummaryOwner = owner;
+			this.#stepSummarizer = new StepSummarizer({
+				settings: owner.settings,
+				registry: owner.modelRegistry,
+				sessionId: owner.sessionId,
+				metadataResolver: provider => owner.agent.metadataForProvider(provider),
+				obfuscator: () => owner.obfuscator,
+			});
+		}
+		const summarizer = this.#stepSummarizer;
+		if (!summarizer) return;
 		const sessionManager = owner.sessionManager;
 		const sessionFile = sessionManager.getSessionFile();
-		void this.#stepSummarizer
-			.summarize({ message, toolResults: event.toolResults, request: this.#stepRequest })
-			.then(summary => {
-				if (!summary) return;
-				if (this.ctx.viewSession !== owner || owner.sessionManager.getSessionFile() !== sessionFile) return;
-				row.set(summary);
-				const data: StepSummaryEntryData = { messageTimestamp: message.timestamp, summary };
-				sessionManager.appendCustomEntry(STEP_SUMMARY_CUSTOM_TYPE, data);
-			});
+		const request = this.#stepRequest?.owner === owner ? this.#stepRequest.text : undefined;
+		void summarizer.summarize({ message, toolResults: event.toolResults, request }).then(summary => {
+			if (!summary) return;
+			if (this.ctx.viewSession !== owner || owner.sessionManager.getSessionFile() !== sessionFile) return;
+			row.set(summary);
+			const data: StepSummaryEntryData = { messageTimestamp: message.timestamp, summary };
+			sessionManager.appendCustomEntry(STEP_SUMMARY_CUSTOM_TYPE, data);
+		});
 	}
 
 	async #handleMessageUpdate(event: Extract<AgentSessionEvent, { type: "message_update" }>): Promise<void> {
@@ -2019,7 +2035,7 @@ export class EventController {
 				typeof content === "string"
 					? content
 					: content.flatMap(block => (block.type === "text" ? [block.text] : [])).join("\n");
-			if (request.trim()) this.#stepRequest = request;
+			if (request.trim() && this.ctx.viewSession) this.#stepRequest = { owner: this.ctx.viewSession, text: request };
 			// Live steering stays listed until the agent appends it, which follows
 			// message_start: drop its Steering chip now.
 			this.ctx.updatePendingMessagesDisplay();

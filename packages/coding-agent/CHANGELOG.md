@@ -19,6 +19,7 @@
 - Added scheduled wakeup IDs, states and due times to the `proc://` table in terminal and native renderers.
 - The status line shows pending `wakeup` timers: the count and a minute countdown to the next one (`2 wakeups · 1h05m`), hidden when none are pending. Every preset includes the new `wakeups` segment; in Tern, hover it to see each timer's local due time and id, with conditional ones marked
 - Added `display.stepSummaries`: each tool-calling step gets a one-line plain-English caption at the head of its usage row (requires `display.showTokenUsage`). Captions come from the `summary` model role when set, else `tiny`, run after the step without delaying the agent, and persist in the session so resumed transcripts show them. Steps whose metrics fold into a compact read group are not captioned.
+- Added `display.stepSummaries`: each tool-calling step gets a one-line plain-English caption on its own line above the step's usage metrics (requires `display.showTokenUsage`). Captions come from the `summary` model role when set, else `tiny`, run after the step without delaying the agent, and persist in the session so resumed transcripts show them. A caption that arrives after its usage row is on screen is added above the metrics in place.
 
 ## [19.2.1] - 2026-11-25
 

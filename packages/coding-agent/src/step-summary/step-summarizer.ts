@@ -12,7 +12,7 @@
  */
 import { type AssistantMessage, completeSimple, type TextContent, type ToolResultMessage } from "@oh-my-pi/pi-ai";
 import { parseTextSignature } from "@oh-my-pi/pi-ai/providers/openai-shared";
-import { logger, prompt } from "@oh-my-pi/pi-utils";
+import { isRecord, logger, prompt } from "@oh-my-pi/pi-utils";
 import type { ModelRegistry } from "../config/model-registry";
 import { roleCandidatePool } from "../config/model-roles";
 import { getModelMatchPreferences, resolveModelRoleValue } from "../config/model-resolver";
@@ -134,10 +134,13 @@ export function normalizeStepSummary(reply: string): string | undefined {
 		.map(part => part.trim())
 		.find(part => part.length > 0);
 	if (!line) return undefined;
+	// Emphasis and code marks go first so the label, quote, and period checks see bare text;
+	// `_` stays because captions name snake_case identifiers.
 	const cleaned = line
-		.replace(/^[-*>#\s]+/, "")
+		.replace(/[*`]/g, "")
+		.replace(/^[->#\s]+/, "")
 		.replace(/^(?:summary|caption)\s*:\s*/i, "")
-		.replace(/[*_`]/g, "")
+		.replace(/[.\s]+$/, "")
 		.replace(/^["'“‘]+|["'”’]+$/g, "")
 		.replace(/[.\s]+$/, "")
 		.trim();
@@ -220,9 +223,11 @@ export function stepSummariesFromEntries(
 	const summaries = new Map<number, string>();
 	for (const entry of entries) {
 		if (entry.type !== "custom" || entry.customType !== STEP_SUMMARY_CUSTOM_TYPE) continue;
-		const data = entry.data as Partial<StepSummaryEntryData> | undefined;
-		if (typeof data?.messageTimestamp === "number" && typeof data.summary === "string" && data.summary) {
-			summaries.set(data.messageTimestamp, data.summary);
+		const data = entry.data;
+		if (!isRecord(data)) continue;
+		const { messageTimestamp, summary } = data;
+		if (typeof messageTimestamp === "number" && typeof summary === "string" && summary) {
+			summaries.set(messageTimestamp, summary);
 		}
 	}
 	return summaries;
