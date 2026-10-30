@@ -212,7 +212,6 @@ import {
 	type PlanYolo,
 	type Prewalk,
 } from "./session/agent-session";
-import type { AgentSessionDisposeOptions } from "./session/agent-session-types";
 import { isLegacyImageDescription } from "./session/queued-messages";
 import type { AdvisorToolFactory } from "./session/session-advisors";
 import {
@@ -6204,7 +6203,8 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 		{
 			const originalDispose = session.dispose.bind(session);
 			let tinyClientReleased = false;
-			session.dispose = async (disposeOptions?: AgentSessionDisposeOptions) => {
+			let disposeCall: Promise<void> | undefined;
+			const disposeOnce: AgentSession["dispose"] = async disposeOptions => {
 				try {
 					// Reject new session work (eval starts) the moment disposal
 					// begins — the lifecycle await below opens an async gap before
@@ -6260,6 +6260,7 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 					unregisterMcpPostmortem = undefined;
 				}
 			};
+			session.dispose = disposeOptions => (disposeCall ??= disposeOnce(disposeOptions));
 		}
 
 		const prewarmModel = session.model;

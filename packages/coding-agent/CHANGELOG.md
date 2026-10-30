@@ -25,6 +25,10 @@
 - A step made only of successful `wait` calls is captioned locally from its job snapshots instead of by a model request, and gets no caption while every job is still running
 - A step caption that returns after `/tree` or a rewind moved the selected branch off its step is dropped instead of being written under the entry just picked, and its request's usage is recorded under the step
 
+### Fixed
+
+- SDK sessions now forward disposal options (deadlines, memory-consolidation budgets, shutdown reasons) through the session wrapper and memoize disposal so the first caller's options win. ([#12284](https://github.com/can1357/oh-my-pi/pull/12284) by [@iliaal](https://github.com/iliaal))
+
 ## [19.2.1] - 2026-11-25
 
 ### Breaking Changes
