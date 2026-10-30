@@ -612,7 +612,7 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 	{
 		name: "rename",
 		icon: "pencil",
-		description: "Rename the current session (omit title to generate)",
+		description: "Rename the current session (omit title to generate one and resume automatic titles)",
 		inlineHint: "[title]",
 		allowArgs: true,
 		handle: async (command, runtime) => {
@@ -639,7 +639,10 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 						await runtime.output("Could not generate a session title. Use /rename <title> to set one.");
 						return;
 					}
-					const persistence = sessionManager.setSessionName(title, "user");
+					// A typed title pins the name; a generated one stays automatic.
+					const persistence = command.args
+						? sessionManager.setSessionName(title, "user")
+						: sessionManager.setSessionName(title, "auto", "rename");
 					titleRevision = sessionManager.titleRevision;
 					const ok = await persistence;
 					if (!isCurrent()) return;
@@ -684,7 +687,7 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 				runtime.ctx.showStatus("Could not generate a session title. Use /rename <title> to set one.");
 				return;
 			}
-			await runtime.ctx.handleRenameCommand(title);
+			await runtime.ctx.handleRenameCommand(title, { generated: !command.args.trim() });
 		},
 	},
 	{

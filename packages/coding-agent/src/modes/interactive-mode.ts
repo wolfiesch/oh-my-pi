@@ -7957,8 +7957,8 @@ export class InteractiveMode implements InteractiveModeContext {
 		return this.#btwController.withSessionMove(operation);
 	}
 
-	handleRenameCommand(title: string): Promise<void> {
-		return this.#commandController.handleRenameCommand(title);
+	handleRenameCommand(title: string, options?: { generated?: boolean }): Promise<void> {
+		return this.#commandController.handleRenameCommand(title, options);
 	}
 
 	handleMemoryCommand(text: string): Promise<void> {

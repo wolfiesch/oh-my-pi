@@ -3550,11 +3550,13 @@ export class SessionManager {
 	/**
 	 * Set the session display name.
 	 * @param source "user" for explicit renames; "auto" for generated titles.
-	 *   Auto titles are ignored once the user has set a name.
+	 *   Auto titles are ignored once the user has set a name, except a bare
+	 *   `/rename` (trigger `"rename"`): the operator asked for a generated title,
+	 *   which hands the name back to automatic refreshes.
 	 */
 	async setSessionName(name: string, source: SessionTitleSource = "auto", trigger?: string): Promise<boolean> {
 		if (this.#released) return false;
-		if (this.#titleSource === "user" && source === "auto") return false;
+		if (this.#titleSource === "user" && source === "auto" && trigger !== "rename") return false;
 
 		const title = SessionManager.#cleanTitle(name);
 		if (!title) return false;
