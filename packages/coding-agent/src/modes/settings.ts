@@ -808,7 +808,7 @@ export const cfgDisplayStepSummaries = register({
 		group: "Display",
 		label: "Step Summaries",
 		description:
-			"Caption each tool-calling step in plain English on its usage row (needs Show Token Usage). Uses the summary model role, else tiny; one small request per step",
+			"Caption each tool-calling step in plain English above its usage row (needs Show Token Usage). Uses the summary model role, else tiny; one small request per step",
 	},
 });
 
