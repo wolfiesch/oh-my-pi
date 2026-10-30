@@ -7,6 +7,7 @@
  */
 import type { Usage } from "@oh-my-pi/pi-ai";
 import { type JSXNode, type Reactive, read } from "@oh-my-pi/pi-tui";
+import type { TspSpan } from "@oh-my-pi/pi-wire";
 import { formatDuration, formatNumber } from "@oh-my-pi/pi-utils";
 import "../../styles/panels/usage-row";
 
@@ -27,6 +28,8 @@ export interface UsageRowProps {
 	readonly turnElapsedMs?: number;
 	/** The terminal's clock; 24-hour when unset. */
 	readonly hour12?: Reactive<boolean | undefined>;
+	/** The step's caption (`display.stepSummaries`), set once the caption model answers. */
+	readonly summary?: Reactive<string | undefined>;
 }
 
 /** One metric of the terminal strip: an optional icon (symbol key) and its value. */
@@ -76,12 +79,24 @@ export function usageMetrics(props: UsageRowProps): UsageMetric[] {
 	return metrics;
 }
 
+/** Leads a step caption in the accent color so the italic caption reads apart from transcript prose. */
+export const STEP_SUMMARY_MARKER = "›";
+
+/** A step caption as TSP spans: accent marker, then the caption in muted italics. */
+export function stepSummarySpans(summary: string): TspSpan[] {
+	return [
+		{ s: "accent", t: `${STEP_SUMMARY_MARKER} ` },
+		{ s: "muted em", t: summary },
+	];
+}
+
 export function UsageRow(props: UsageRowProps): JSXNode {
 	const { usage } = props;
 	const rate = throughput(props);
 	const metrics = usageMetrics(props);
 	return () => {
 		const hour12 = read(props.hour12);
+		const summary = read(props.summary);
 		const parts: string[] = [];
 		if (stamped(props)) {
 			parts.push(
@@ -95,7 +110,7 @@ export function UsageRow(props: UsageRowProps): JSXNode {
 		parts.push(`in ${formatNumber(usage.input + usage.cacheWrite)}`, `out ${formatNumber(usage.output)}`);
 		if (usage.cacheRead > 0) parts.push(`cache ${formatNumber(usage.cacheRead)}`);
 		if (props.ttftMs && props.ttftMs > 0) parts.push(`ttft ${(props.ttftMs / 1000).toFixed(1)}s`);
-		return (
+		const metricsRow = (
 			<row
 				role="omp.usage.turn"
 				gap="none"
@@ -109,6 +124,14 @@ export function UsageRow(props: UsageRowProps): JSXNode {
 					<rate value={Math.round(rate * 10) / 10} unit="tok/s" />,
 				]}
 			</row>
+		);
+		// A step caption (`display.stepSummaries`) arrives after the row is mounted and sits on its own line above the metrics.
+		if (!summary) return metricsRow;
+		return (
+			<col role="omp.usage.step" gap="none">
+				<text spans={stepSummarySpans(summary)} />
+				{metricsRow}
+			</col>
 		);
 	};
 }
