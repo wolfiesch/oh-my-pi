@@ -61,6 +61,8 @@ export interface Theme {
 	fgResolved(color: string, text: string): string;
 	/** Background color by theme key. */
 	bg(color: string, text: string): string;
+	/** Background by theme key that resumes after resets inside `text` (rows holding styled or truncated text). */
+	bgFill(color: string, text: string): string;
 	/** Color of `terminal.ansi` slot 0–15 (the terminal's own slot when the theme has none). */
 	palette(slot: number, text: string): string;
 	/** Whether the theme paints `color` with a real color (not the terminal default). */
