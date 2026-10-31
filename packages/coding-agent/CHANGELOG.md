@@ -1403,6 +1403,9 @@ Older entries are archived in [packages/coding-agent/CHANGELOG.md@15ff64bc0f8c](
 ### Added
 
 - Added `advisor.minSeverity` to drop notes below `nit`, `concern`, or `blocker` before they reach the agent; the default `nit` keeps all severities ([#3378](https://github.com/can1357/oh-my-pi/issues/3378), [#17563](https://github.com/can1357/oh-my-pi/pull/17563) by [@wolfiesch](https://github.com/wolfiesch))
+### Added
+
+- Added `skills.hideSkills` to omit selected skills from the model catalog while keeping them available through `skill://` and explicit skill invocation ([#17560](https://github.com/can1357/oh-my-pi/pull/17560) by [@wolfiesch](https://github.com/wolfiesch))
 
 ## [18.14.1] - 2026-10-31
 
