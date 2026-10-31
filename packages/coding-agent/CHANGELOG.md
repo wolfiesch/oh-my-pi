@@ -1399,6 +1399,10 @@ Older entries are archived in [packages/coding-agent/CHANGELOG.md@15ff64bc0f8c](
 - The `seance` guidance in the task tool and the `archive` docs now say that a question about an earlier session is answered by the `seance` agent, and that reading the session's raw JSONL belongs to narrow mechanical checks only, so a consult is no longer duplicated by transcript reads and re-run checks ([#17523](https://github.com/can1357/oh-my-pi/pull/17523) by [@iacore](https://github.com/iacore))
 - MCP servers whose `command`, `args`, `env`, `url`, or `headers` reference an unset `${VAR}` without a `:-default` now fail with an error naming the server, variable, and field instead of starting with the literal `${VAR}`; other servers in the same config still load.
 - MCP servers whose `command`, `args`, `env`, `url`, or `headers` reference an unset `${VAR}` without a `:-default` now fail with an error naming the server, variable, and field instead of starting with the literal `${VAR}`; other servers in the same config still load ([#17450](https://github.com/can1357/oh-my-pi/pull/17450) by [@wolfiesch](https://github.com/wolfiesch))
+- MCP servers whose `command`, `args`, `env`, `url`, or `headers` reference an unset `${VAR}` without a `:-default` now fail with an error naming the server, variable, and field instead of starting with the literal `${VAR}`; other servers in the same config still load. Shell syntax such as `${@}` or `${1}` stays literal, and `$VAR` without braces is left for a `sh -c` child to expand ([#17450](https://github.com/can1357/oh-my-pi/pull/17450) by [@wolfiesch](https://github.com/wolfiesch))
+### Added
+
+- Added `advisor.minSeverity` to drop notes below `nit`, `concern`, or `blocker` before they reach the agent; the default `nit` keeps all severities ([#3378](https://github.com/can1357/oh-my-pi/issues/3378), [#17563](https://github.com/can1357/oh-my-pi/pull/17563) by [@wolfiesch](https://github.com/wolfiesch))
 
 ## [18.14.1] - 2026-10-31
 
