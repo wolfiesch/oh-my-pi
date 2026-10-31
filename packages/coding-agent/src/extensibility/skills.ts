@@ -323,6 +323,7 @@ export async function loadSkills(options: LoadSkillsOptions = {}): Promise<LoadS
 		customDirectories = [],
 		ignoredSkills = [],
 		manualSkills = [],
+		hideSkills = [],
 		includeSkills = [],
 		disabledExtensions = [],
 		extensionRoots,
@@ -380,6 +381,8 @@ export async function loadSkills(options: LoadSkillsOptions = {}): Promise<LoadS
 		if (ignoredSkills.length === 0) return false;
 		return ignoredSkills.some(pattern => new Bun.Glob(pattern).match(name));
 	}
+
+	const hideGlobs = hideSkills.map(pattern => new Bun.Glob(pattern));
 
 	const disabledSkillNames = new Set(
 		(disabledExtensions ?? []).filter(id => id.startsWith("skill:")).map(id => id.slice(6)),
@@ -620,6 +623,10 @@ export async function loadSkills(options: LoadSkillsOptions = {}): Promise<LoadS
 	}
 
 	const skills = Array.from(skillMap.values()).filter(skill => matchesIncludePatterns(skill.name));
+	// Apply visibility after collision resolution so patterns address final names.
+	for (const skill of skills) {
+		if (hideGlobs.some(glob => glob.match(skill.name))) skill.hide = true;
+	}
 	if (manualSkills.length > 0) {
 		const manualGlobs = manualSkills.map(pattern => new Bun.Glob(pattern));
 		for (const skill of skills) {

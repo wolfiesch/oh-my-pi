@@ -1007,6 +1007,15 @@
 - `omp zsh`'s `typeset -U path` / `typeset -U fpath` (and `local -U path`) drop repeated entries as zsh does ([#18533](https://github.com/can1357/oh-my-pi/pull/18533) by [@H4vC](https://github.com/H4vC)).
 - `omp zsh` and the bash tool: `$!` of a background pipeline is its last program's pid, as in bash and zsh, so `kill $!` signals that program; `omp zsh`'s `[n]` line for a background pipeline lists the pid of each of its processes, as zsh does ([#18547](https://github.com/can1357/oh-my-pi/pull/18547) by [@H4vC](https://github.com/H4vC)).
 - `omp zsh` is faster: function calls, loops and arithmetic run 2–3× faster, `compinit` almost 4× faster, and building a large array or association one element at a time (`a+=(x)`, `h[k]=v`) or reading `$a[i]` from a large array no longer slows down with its size ([#18565](https://github.com/can1357/oh-my-pi/pull/18565) by [@H4vC](https://github.com/H4vC)).
+### Fixed
+
+- Filtered automatic memory recall for task relevance through the configured judge, retaining useful cross-session transcripts, facts, and summaries while excluding unrelated previews and updates. On relevance-check failures, omit automatic context without caching the failure; explicit searches remain available. Refresh legacy cached recall blocks without deleting stored history.
+### Added
+
+- Added `display.stepSummaries`: each tool-calling step gets a one-line plain-English caption on its own line above the step's usage metrics (requires `display.showTokenUsage`). Captions come from the `summary` model role when set, else `tiny`, run after the step without delaying the agent, and persist in the session so resumed transcripts show them.
+- Compact read groups now show step-summary captions above their usage metrics.
+- SDK sessions now honor disposal deadlines, memory-consolidation budgets, and shutdown reasons. ([#12284](https://github.com/can1357/oh-my-pi/pull/12284) by [@iliaal](https://github.com/iliaal))
+- Added `skills.hideSkills` to omit selected skills from the model catalog while keeping them available through `skill://` and explicit skill invocation.
 
 ## [18.18.2] - 2026-11-08
 

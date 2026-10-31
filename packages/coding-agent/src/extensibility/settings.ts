@@ -80,6 +80,13 @@ export const cfgSkillsManualSkills = register({
 	default: EMPTY_STRING_ARRAY,
 });
 
+/** Final skill-name patterns omitted from the model catalog without disabling access. */
+export const cfgSkillsHideSkills = register({
+	id: "skills.hideSkills",
+	type: "array",
+	default: EMPTY_STRING_ARRAY,
+});
+
 export const cfgSkillsIncludeSkills = register({
 	id: "skills.includeSkills",
 	type: "array",
@@ -100,6 +107,7 @@ export const cfgSkills = combine({
 	customDirectories: cfgSkillsCustomDirectories,
 	ignoredSkills: cfgSkillsIgnoredSkills,
 	manualSkills: cfgSkillsManualSkills,
+	hideSkills: cfgSkillsHideSkills,
 	includeSkills: cfgSkillsIncludeSkills,
 });
 
