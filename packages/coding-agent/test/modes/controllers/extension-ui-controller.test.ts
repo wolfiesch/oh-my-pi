@@ -23,7 +23,12 @@ beforeAll(() => {
 	initTheme();
 });
 
-function makeHarness() {
+function makeHarness(
+	startup: {
+		runner?: InteractiveModeContext["session"]["extensionRunner"];
+		complete?: () => Promise<void>;
+	} = {},
+) {
 	let uiContext: ExtensionUIContext | undefined;
 	// A real agent-core queue: approvals track and reorder its steering messages.
 	const agent = new Agent();
@@ -32,6 +37,8 @@ function makeHarness() {
 	const ctx: InteractiveModeContext = createInteractiveModeContext({
 		session: {
 			agent,
+			extensionRunner: startup.runner,
+			completeExtensionStartup: startup.complete ?? vi.fn(async () => {}),
 			setUsageFallbackConfirmer: vi.fn(),
 			getQueuedMessages: () => ({ steering: steeringChips(), followUp: [], liveSteered: 0 }),
 			subscribe: ((listener: (event: { type: string; steering?: string[] }) => void) =>
@@ -86,6 +93,36 @@ function makeHarness() {
 async function flushMicrotasks(): Promise<void> {
 	for (let i = 0; i < 4; i++) await Promise.resolve();
 }
+
+describe("ExtensionUiController startup readiness", () => {
+	it("finishes startup only after the actual interactive session_start emitter settles", async () => {
+		const entered = Promise.withResolvers<void>();
+		const policy = Promise.withResolvers<void>();
+		const events: string[] = [];
+		const complete = vi.fn(async () => {
+			events.push("ready");
+		});
+		const runner = {
+			getComposerShapes: () => [],
+			initialize: () => events.push("initialized"),
+			onError: () => {},
+			emit: async () => {
+				events.push("session_start");
+				entered.resolve();
+				await policy.promise;
+				events.push("restored-policy");
+			},
+		} as unknown as InteractiveModeContext["session"]["extensionRunner"];
+		const harness = makeHarness({ runner, complete });
+		const initialized = harness.init();
+		await entered.promise;
+		expect(harness.controller.getToolUIContext()).toBeDefined();
+		expect(complete).not.toHaveBeenCalled();
+		policy.resolve();
+		await initialized;
+		expect(events).toEqual(["initialized", "session_start", "restored-policy", "ready"]);
+	});
+});
 
 describe("ExtensionUiController form dialog", () => {
 	const html = `<form>

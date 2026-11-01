@@ -13,6 +13,7 @@ import { replaceTabs } from "@oh-my-pi/pi-tui/text/width";
 import { formatDuration } from "@oh-my-pi/pi-utils";
 import { type TspSpan, type TspTone, toolIntentLabel } from "@oh-my-pi/pi-wire";
 import { splitUrlScheme } from "../../internal-urls/url-scheme";
+import { PROC_EMPTY_TEXT } from "../../tools/details/proc-render";
 import { ErrorText } from "./agent-common";
 import type { ToolPresenter, ToolResult, ToolView } from "./contract";
 import { type ReadArgs, registerReadScheme } from "./read";
@@ -50,11 +51,22 @@ export interface ProcAgent {
 	readonly ageMs: number;
 }
 
+/** A scheduled wakeup timer as proc reads report it (never its prompt or check command). */
+export interface ProcWakeup {
+	readonly id: string;
+	readonly state: "scheduled" | "cancelled" | "claimed";
+	/** Epoch ms of the next delivery or conditional check. */
+	readonly dueAt: number;
+	/** Epoch ms after which a conditional wakeup delivers regardless of output. */
+	readonly deadline?: number;
+}
+
 /** `details.proc` of a proc read. */
 export interface ProcReadDetails {
 	readonly jobs?: readonly ProcJob[];
 	readonly agents?: readonly ProcAgent[];
 	readonly daemons?: readonly ProcService[];
+	readonly wakeups?: readonly ProcWakeup[];
 	readonly job?: ProcJob;
 	readonly daemon?: ProcService;
 	readonly log?: string;
@@ -96,6 +108,12 @@ export type ProcReadTerm = {
 			readonly facts: readonly string[];
 		}[];
 		readonly agents: readonly ProcAgent[];
+		readonly wakeups: readonly {
+			readonly id: string;
+			readonly state: ProcWakeup["state"];
+			/** `due <time> (in 4m)` text, as {@link wakeupDueText} reads at result time. */
+			readonly due: string;
+		}[];
 	};
 	/** The result's text (a target read without a structured snapshot). */
 	readonly text?: string;
@@ -133,6 +151,26 @@ export function serviceFacts(service: ServiceView, now: number): string[] {
 	else if (service.hold === "persist") facts.push("persistent");
 	return facts;
 }
+
+function isoSeconds(at: number): string {
+	return new Date(at).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+/** `due <time> (in 4m)`; a scheduled timer past due reads `overdue`, a deadline is appended. */
+export function wakeupDueText(wakeup: ProcWakeup, now: number): string {
+	let due = `due ${isoSeconds(wakeup.dueAt)}`;
+	if (wakeup.state === "scheduled") {
+		const delta = wakeup.dueAt - now;
+		due += delta > 0 ? ` (in ${formatDuration(delta)})` : ` (overdue ${formatDuration(-delta)})`;
+	}
+	return wakeup.deadline === undefined ? due : `${due} · deadline ${isoSeconds(wakeup.deadline)}`;
+}
+
+const WAKEUP_TONE: Record<ProcWakeup["state"], TspTone> = {
+	scheduled: "info",
+	claimed: "success",
+	cancelled: "warning",
+};
 
 /** A job's name: its intent, else its label. */
 export function jobLabel(job: ProcJob): string {
@@ -240,7 +278,7 @@ function resultView(result: ToolResult<{ proc?: ProcReadDetails }>, now: number,
 			term,
 		};
 	}
-	if (id && !details?.jobs && !details?.daemons && !details?.agents) {
+	if (id && !details?.jobs && !details?.daemons && !details?.agents && !details?.wakeups) {
 		const text = firstText(result);
 		return {
 			label: head(id),
@@ -258,8 +296,10 @@ function resultView(result: ToolResult<{ proc?: ProcReadDetails }>, now: number,
 	const jobs = details?.jobs ?? [];
 	const services = (details?.daemons ?? []).map(serviceView);
 	const agents = details?.agents ?? [];
+	const wakeups = details?.wakeups ?? [];
 	const counts = [`${jobs.length} jobs`, `${services.length} services`];
 	if (agents.length) counts.push(`${agents.length} agents`);
+	if (wakeups.length) counts.push(`${wakeups.length} timers`);
 	const term: ProcReadTerm = {
 		look: "proc-read",
 		phase: "result",
@@ -272,12 +312,13 @@ function resultView(result: ToolResult<{ proc?: ProcReadDetails }>, now: number,
 				facts: serviceFacts(service, now),
 			})),
 			agents,
+			wakeups: wakeups.map(wakeup => ({ id: wakeup.id, state: wakeup.state, due: wakeupDueText(wakeup, now) })),
 		},
 	};
 	return {
 		label: head(id, counts.join(" · ")),
 		body: (
-			<list empty="No background jobs or services." role="omp.tool.proc.table">
+			<list empty={PROC_EMPTY_TEXT} role="omp.tool.proc.table">
 				{jobs.map(job => (
 					<JobItem job={job} />
 				))}
@@ -303,6 +344,15 @@ function resultView(result: ToolResult<{ proc?: ProcReadDetails }>, now: number,
 							{ s: "toolOutput", t: safeText(agent.id) },
 						]}
 						value={[{ s: "muted", t: formatDuration(agent.ageMs) }]}
+					/>
+				))}
+				{wakeups.map(wakeup => (
+					<item
+						key={`wakeup:${wakeup.id}`}
+						label={[{ s: "accent", t: "wakeup" }, { t: " " }, { s: "toolOutput", t: safeText(wakeup.id) }]}
+						detail={[{ s: "muted", t: wakeupDueText(wakeup, now) }]}
+						value={[{ s: WAKEUP_TONE[wakeup.state] ?? "warning", t: wakeup.state }]}
+						tone={WAKEUP_TONE[wakeup.state] ?? "warning"}
 					/>
 				))}
 			</list>

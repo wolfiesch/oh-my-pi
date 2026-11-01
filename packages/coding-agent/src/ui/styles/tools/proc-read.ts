@@ -2,7 +2,7 @@
  * `proc-read`: a status head (`ⓘ Proc web ready · pid 4123 · up 13.2s`),
  * then for a job its row (`⏹ ⟦bash⟧ build-42 Build assets 2.0s`) over its
  * quoted log, for a service the tail of its output, for the table a branch
- * list of jobs, services and agents (8 collapsed, then `… N more
+ * list of jobs, services, agents and wakeup timers (8 collapsed, then `… N more
  * processes`). Pending: `⏳ Proc <id>`; failed: `✘ …` over the error.
  * Every row is cut to the width. Reads {@link ProcReadTerm}.
  */
@@ -11,6 +11,7 @@ import type { Block, PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { truncate } from "@oh-my-pi/pi-tui/text/width";
 import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
 import { formatDuration } from "@oh-my-pi/pi-utils";
+import { PROC_EMPTY_TEXT } from "../../../tools/details/proc-render";
 import { jobLabel, type ProcJob, type ProcReadTerm, safeText } from "../../tools/proc-read";
 import { styleReplayedRow } from "../../transcript/pty-replay";
 import { bracketed, expandHint, statusIcon } from "./frame";
@@ -108,9 +109,10 @@ function paintProcRead(node: UiNode, cx: PaintContext): Block {
 		if (output.length > limit) visible.unshift(theme.fg("dim", `  … ${output.length - limit} earlier lines`));
 		rows = [header(cx, term, "info", meta), ...visible];
 	} else if (term.table) {
-		const { jobs, services, agents } = term.table;
+		const { jobs, services, agents, wakeups } = term.table;
 		const counts = [`${jobs.length} jobs`, `${services.length} services`];
 		if (agents.length) counts.push(`${agents.length} agents`);
+		if (wakeups.length) counts.push(`${wakeups.length} timers`);
 		const items = [
 			...jobs.map(job => jobRow(cx, job)),
 			...services.map(
@@ -120,6 +122,10 @@ function paintProcRead(node: UiNode, cx: PaintContext): Block {
 			...agents.map(
 				agent =>
 					`${badge(theme, "agent", agent.live ? "accent" : "warning")} ${theme.fg("toolOutput", safeText(agent.id))} ${theme.fg("dim", formatDuration(agent.ageMs))}`,
+			),
+			...wakeups.map(
+				wakeup =>
+					`${badge(theme, "wakeup", "accent")} ${theme.fg("toolOutput", safeText(wakeup.id))} ${badge(theme, wakeup.state, wakeup.state === "scheduled" ? "accent" : wakeup.state === "claimed" ? "success" : "warning")} ${theme.fg("dim", wakeup.due)}`,
 			),
 		];
 		const shown = expanded ? items : items.slice(0, COLLAPSED_ITEMS);
@@ -134,7 +140,7 @@ function paintProcRead(node: UiNode, cx: PaintContext): Block {
 				counts.map(count => theme.fg("dim", count)),
 			),
 			...treeRows(theme, tree, Number.POSITIVE_INFINITY),
-			...(items.length ? [] : [theme.fg("dim", "No background jobs or services.")]),
+			...(items.length ? [] : [theme.fg("dim", PROC_EMPTY_TEXT)]),
 		];
 	} else rows = [header(cx, term, "info"), ...quoted(theme, term.text ?? "", expanded, "toolOutput")];
 	return {
