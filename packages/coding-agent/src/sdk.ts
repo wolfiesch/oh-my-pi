@@ -55,6 +55,7 @@ import {
 } from "./advisor/watchdog";
 import { AsyncJobManager, type AsyncJobManagerApi } from "./async";
 import { WakeupManager, type WakeupCheckResult } from "./async/wakeup-manager";
+import { recordWakeupDelivery } from "./async/wakeup-telemetry";
 import { AutoLearnController, buildAutoLearnInstructions } from "./autolearn/controller";
 import { createAutoresearchExtension } from "./autoresearch";
 import { loadCapability, reset as resetCapabilities } from "./capability";
@@ -2949,7 +2950,12 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 				},
 				deliver: async delivery => {
 					await session.loadDeferredExtensions();
-					if (manager.isCurrent(delivery)) await session.yieldQueue.enqueueWithReceipt("wakeup", delivery);
+					if (!manager.isCurrent(delivery)) {
+						recordWakeupDelivery("stale", delivery.reason);
+						return;
+					}
+					await session.yieldQueue.enqueueWithReceipt("wakeup", delivery);
+					recordWakeupDelivery("enqueued", delivery.reason);
 				},
 			});
 			toolSession.wakeupManager = manager;

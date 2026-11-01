@@ -36,7 +36,12 @@ import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-ho
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-proto";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-proto";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
-import { detectResources, envDetector, resourceFromAttributes } from "@opentelemetry/resources";
+import {
+	detectResources,
+	envDetector,
+	resourceFromAttributes,
+	serviceInstanceIdDetector,
+} from "@opentelemetry/resources";
 import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
@@ -164,9 +169,10 @@ export async function registerProviders(signalConfig: TelemetrySignalConfig): Pr
 		// `envDetector` parses OTEL_RESOURCE_ATTRIBUTES (percent-decoded, per spec) and
 		// OTEL_SERVICE_NAME; merged last so both take precedence over the fallback
 		// service.name — with OTEL_SERVICE_NAME still winning service.name inside the
-		// detector itself.
+		// detector itself. A random per-process `service.instance.id` keeps concurrent
+		// sessions' cumulative counters in distinct series; env may still override it.
 		const resource = resourceFromAttributes({ "service.name": SERVICE_NAME }).merge(
-			detectResources({ detectors: [envDetector] }),
+			detectResources({ detectors: [serviceInstanceIdDetector, envDetector] }),
 		);
 
 		if (signalConfig.trace) {

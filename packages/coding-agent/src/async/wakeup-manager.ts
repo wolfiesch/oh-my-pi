@@ -1,5 +1,17 @@
 import { logger, untilAborted } from "@oh-my-pi/pi-utils";
 import type { SessionManager } from "../session/session-manager";
+import {
+	recordWakeupActivation,
+	recordWakeupCancelled,
+	recordWakeupCheck,
+	recordWakeupDelivery,
+	recordWakeupFired,
+	recordWakeupRestored,
+	recordWakeupScheduled,
+	recordWakeupScheduleFailure,
+	trackWakeupPending,
+	WakeupScheduleError,
+} from "./wakeup-telemetry";
 
 /** Wakeups have their own small quota; sleeping timers never occupy execution slots. */
 export const MAX_WAKEUPS = 8;
@@ -125,7 +137,7 @@ function readRecord(value: unknown): WakeupRecord | undefined {
 	return record;
 }
 
-function checkFailure(result: WakeupCheckResult): WakeupReason | undefined {
+function checkFailure(result: WakeupCheckResult): "check_output_limit" | "check_timeout" | "check_error" | undefined {
 	if (result.overflow) return "check_output_limit";
 	if (result.timedOut) return "check_timeout";
 	if (result.exitCode !== 0) return "check_error";
@@ -151,6 +163,14 @@ export class WakeupManager {
 
 	constructor(host: WakeupHost) {
 		this.#host = host;
+		trackWakeupPending(this);
+	}
+
+	/** Armed, accepted timers; feeds the content-free `omp.wakeup.pending` gauge. */
+	get pendingCount(): number {
+		let pending = 0;
+		for (const live of this.#live.values()) if (live.accepted) pending++;
+		return pending;
 	}
 
 	/** Resume only this exact persistent session, after acquiring its writer lease. */
@@ -168,6 +188,7 @@ export class WakeupManager {
 		const owner = this.#host.journal.getSessionId();
 		if (activeOwners.has(owner)) {
 			this.#retryOwner = owner;
+			recordWakeupActivation("busy");
 			return;
 		}
 		activeOwners.set(owner, this);
@@ -187,14 +208,18 @@ export class WakeupManager {
 				if (record.state !== "scheduled") continue;
 				if (this.#live.size >= MAX_WAKEUPS) {
 					await this.#persist({ ...record, state: "cancelled" });
+					recordWakeupCancelled("restore_quota");
 					continue;
 				}
 				const live = this.#makeLive(record);
 				live.accepted = true;
+				recordWakeupRestored(record.dueAt <= this.#now());
 				this.#arm(live);
 			}
+			recordWakeupActivation("ok");
 		} catch (error) {
 			if (epoch !== this.#epoch) return;
+			recordWakeupActivation("error");
 			this.suspend();
 			if (this.#host.enabled() && this.#host.journal.getSessionId() === owner) this.#retryOwner = owner;
 			throw error;
@@ -217,6 +242,7 @@ export class WakeupManager {
 				const cancelled: WakeupRecord = { ...live.record, state: "cancelled" };
 				this.#records.set(cancelled.id, cancelled);
 				this.#host.journal.appendCustomEntry(WAKEUP_ENTRY_TYPE, cancelled);
+				recordWakeupCancelled("unaccepted");
 			}
 		}
 		this.#ready = false;
@@ -253,6 +279,19 @@ export class WakeupManager {
 
 	/** Reserve capacity before baseline execution; acceptance follows durable scheduling. */
 	async schedule(input: WakeupInput, signal?: AbortSignal): Promise<WakeupRecord> {
+		const kind = input.check ? "conditional" : "fixed";
+		try {
+			const record = await this.#schedule(input, signal);
+			recordWakeupScheduled(kind);
+			return record;
+		} catch (error) {
+			const reason = signal?.aborted ? "aborted" : error instanceof WakeupScheduleError ? error.reason : "error";
+			recordWakeupScheduleFailure(kind, reason);
+			throw error;
+		}
+	}
+
+	async #schedule(input: WakeupInput, signal?: AbortSignal): Promise<WakeupRecord> {
 		let epoch = this.#epoch;
 		let owner = this.#owner;
 		const sessionId = this.#host.journal.getSessionId();
@@ -265,8 +304,12 @@ export class WakeupManager {
 			if (owner || epoch !== this.#epoch || this.#retryOwner !== sessionId || !this.#host.enabled()) throw error;
 		}
 		if (epoch !== this.#epoch || owner !== this.#owner || sessionId !== this.#host.journal.getSessionId())
-			throw new Error("Wakeup owner changed while restoring schedules");
-		validateWakeupInput(input);
+			throw new WakeupScheduleError("owner_changed", "Wakeup owner changed while restoring schedules");
+		try {
+			validateWakeupInput(input);
+		} catch (error) {
+			throw new WakeupScheduleError("invalid", error instanceof Error ? error.message : String(error));
+		}
 		signal?.throwIfAborted();
 		if (!owner && this.#retryOwner === sessionId && this.#host.enabled()) {
 			const activation = this.activate();
@@ -274,12 +317,15 @@ export class WakeupManager {
 			owner = this.#owner;
 			await activation;
 			if (epoch !== this.#epoch || owner !== this.#owner || sessionId !== this.#host.journal.getSessionId())
-				throw new Error("Wakeup owner changed while retrying activation");
+				throw new WakeupScheduleError("owner_changed", "Wakeup owner changed while retrying activation");
 		}
 		if (!this.#owner || !this.#isOwner(this.#owner))
-			throw new Error("Wakeups require the owning persistent interactive session");
+			throw new WakeupScheduleError("not_owner", "Wakeups require the owning persistent interactive session");
 		if (this.#live.size >= MAX_WAKEUPS)
-			throw new Error(`Wakeup quota reached (${MAX_WAKEUPS}); cancel an existing timer first`);
+			throw new WakeupScheduleError(
+				"quota",
+				`Wakeup quota reached (${MAX_WAKEUPS}); cancel an existing timer first`,
+			);
 		signal?.throwIfAborted();
 		const admittedOwner = this.#owner;
 		const now = this.#now();
@@ -300,20 +346,25 @@ export class WakeupManager {
 		};
 		await this.#claimLease(admittedOwner, epoch);
 		if (epoch !== this.#epoch || !this.#isOwner(admittedOwner))
-			throw new Error("Wakeup owner changed before acquiring its writer lease");
+			throw new WakeupScheduleError("owner_changed", "Wakeup owner changed before acquiring its writer lease");
 		if (this.#live.size >= MAX_WAKEUPS)
-			throw new Error(`Wakeup quota reached (${MAX_WAKEUPS}); cancel an existing timer first`);
+			throw new WakeupScheduleError(
+				"quota",
+				`Wakeup quota reached (${MAX_WAKEUPS}); cancel an existing timer first`,
+			);
 		signal?.throwIfAborted();
 		const live = this.#makeLive(record);
 		const abort = () => live.controller.abort(signal?.reason);
 		signal?.addEventListener("abort", abort, { once: true });
 		try {
 			if (record.check) {
+				const startedAt = this.#now();
 				const result = await this.#runCheck(live);
 				this.#assertLive(live);
 				record.baseline = `${result.exitCode}:${result.hash}`;
 				record.reason =
 					record.deadline !== undefined && this.#now() >= record.deadline ? "deadline" : checkFailure(result);
+				recordWakeupCheck(record.reason ?? "baseline", this.#now() - startedAt);
 				if (record.reason) record.dueAt = Math.min(this.#now(), record.deadline!);
 			}
 			this.#assertLive(live);
@@ -330,6 +381,7 @@ export class WakeupManager {
 			if (this.#isOwner(record.owner) && this.#records.has(record.id)) {
 				try {
 					await this.#persist({ ...record, state: "cancelled" });
+					recordWakeupCancelled("schedule_failed");
 				} catch (cancellationError) {
 					throw new AggregateError(
 						[error, cancellationError],
@@ -395,7 +447,9 @@ export class WakeupManager {
 			this.#live.delete(id);
 		}
 		await this.#persist({ ...record, state: "cancelled" });
-		return record.state !== "cancelled";
+		if (record.state === "cancelled") return false;
+		recordWakeupCancelled("user");
+		return true;
 	}
 
 	#now(): number {
@@ -436,6 +490,7 @@ export class WakeupManager {
 			void this.#tick(live).catch(() => {
 				// Never leak command output or exception text through logs. Do not retry uncertain durable claims.
 				logger.warn("Wakeup stopped after a persistence or delivery failure", { id: live.record.id });
+				recordWakeupDelivery("failed");
 				if (this.#live.get(live.record.id) === live) this.#live.delete(live.record.id);
 			});
 		};
@@ -490,6 +545,7 @@ export class WakeupManager {
 		const deadline = live.record.deadline;
 		if (!reason && deadline !== undefined && this.#now() >= deadline) reason = "deadline";
 		if (!reason && live.record.check) {
+			const startedAt = this.#now();
 			try {
 				const result = await this.#runCheck(live);
 				if (!this.#current(live)) return;
@@ -499,6 +555,7 @@ export class WakeupManager {
 				if (!this.#current(live)) return;
 				reason = "check_error";
 			}
+			recordWakeupCheck(reason ?? "unchanged", this.#now() - startedAt);
 			if (!reason) {
 				live.record = { ...live.record, dueAt: Math.min(this.#now() + live.record.delaySeconds * 1000, deadline!) };
 				// Unchanged checks need no journal write. Restore may recheck immediately,
@@ -513,6 +570,7 @@ export class WakeupManager {
 		await this.#persist(record);
 		if (!this.#current(live) || this.#records.get(record.id)?.state !== "claimed") return;
 		this.#live.delete(record.id);
+		recordWakeupFired(record.check ? "conditional" : "fixed", record.reason!, this.#now() - live.record.dueAt);
 		await this.#host.deliver({ record, reason: record.reason!, epoch: live.epoch });
 	}
 }
