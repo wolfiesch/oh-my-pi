@@ -870,16 +870,27 @@ export class Composer {
 		return true;
 	}
 
+	/** Two or more predictions, and which one the single-line draft equals with the caret at its end: a list opens from there. */
+	readonly #alternatives = computed((): { choices: readonly string[]; index: number } | undefined => {
+		const choices = this.#predictions()?.choices();
+		if (!choices || choices.length < 2 || this.#completion() !== null) return undefined;
+		const typed = this.#text();
+		if (typed.includes("\n") || this.#cursor() !== typed.length) return undefined;
+		const index = choices.indexOf(typed);
+		return index < 0 ? undefined : { choices, index };
+	});
+
 	/** Over a draft equal to one of two or more predictions: list them all, that one selected. */
 	#listPredictions(): boolean {
-		const choices = this.#predictions.peek()?.choices();
-		const typed = this.#text();
-		if (!choices || choices.length < 2 || typed.includes("\n") || this.#cursor() !== typed.length) return false;
-		const index = choices.indexOf(typed);
-		if (index < 0) return false;
+		const alternatives = this.#alternatives();
+		if (!alternatives) return false;
 		this.#closeCompletion();
 		this.#predictionPopup = true;
-		this.#completion.set({ items: choices.map(value => ({ value, label: value })), prefix: "", selected: index });
+		this.#completion.set({
+			items: alternatives.choices.map(value => ({ value, label: value })),
+			prefix: "",
+			selected: alternatives.index,
+		});
 		return true;
 	}
 
@@ -931,11 +942,10 @@ export class Composer {
 		if (open) return this.#predictionPopup || this.#replacing ? undefined : open.items[open.selected]?.hint;
 		const prediction = this.#shownPrediction();
 		if (prediction) return prediction.suffix;
-		const choices = this.#predictions()?.choices();
-		const typed = this.#text();
-		if (choices && choices.length > 1 && !typed.includes("\n") && choices.includes(typed)) {
+		const alternatives = this.#alternatives();
+		if (alternatives) {
 			const tab = actionKey("tui.input.tab");
-			if (tab) return ` ${tab} ${choices.length - 1} more`;
+			if (tab) return ` ${tab} ${alternatives.choices.length - 1} more`;
 		}
 		const provider = this.#autocomplete;
 		const hint = provider?.getInlineHint && untrack(() => provider.getInlineHint!(at.lines, at.line, at.col));
@@ -1993,6 +2003,32 @@ export class Composer {
 					title={this.#options.dictating?.() ? "Finish dictation before sending" : "Send  ⏎"}
 				/>
 			);
+		// A touch keyboard may have no Tab key: the prediction Tab inserts and the list Tab opens get tappable
+		// controls. Word completions stay Tab-only; they come and go per keystroke and would blink the button.
+		const acceptControl = (): JSXNode =>
+			this.#shownPrediction() ? (
+				<text
+					key="accept"
+					actions={{ click: "accept" }}
+					role="omp.composer.accept"
+					text="Accept"
+					title={`Accept suggestion  ${formatTooltipKey("tab")}`}
+					wrap="none"
+				/>
+			) : null;
+		const alternativesControl = (): JSXNode => {
+			const alternatives = this.#alternatives();
+			return alternatives ? (
+				<text
+					key="alternatives"
+					actions={{ click: "alternatives" }}
+					role="omp.composer.alternatives"
+					text={`${alternatives.choices.length - 1} more`}
+					title={`Show other suggestions  ${formatTooltipKey("tab")}`}
+					wrap="none"
+				/>
+			) : null;
+		};
 		const popup = (): JSXNode => {
 			const open = this.#completion();
 			if (!open) return null;
@@ -2107,6 +2143,10 @@ export class Composer {
 				onAction={(act, event) => {
 					if (act === "submit") {
 						if (!this.#options.dictating?.()) this.submit();
+					} else if (act === "accept") {
+						this.#acceptPrediction();
+					} else if (act === "alternatives") {
+						this.#listPredictions();
 					} else if (!this.#actionHandlers.some(handler => handler(act, event.value))) {
 						logger.debug("Unhandled composer action", { action: act, key: event.key });
 					}
@@ -2125,6 +2165,8 @@ export class Composer {
 					{() => this.#slots().rate}
 					{() => this.#slots().extras ?? <row key="gap" grow={1} />}
 					{() => this.#slots().usage}
+					{acceptControl}
+					{alternativesControl}
 					{() => this.#slots().dictation}
 					{submitControl}
 				</row>
