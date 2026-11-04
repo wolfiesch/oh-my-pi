@@ -991,6 +991,8 @@ The `cache` segment (in the `full` and `nerd` presets) shows before you send whe
 
 The `tree` segment (in no preset; add it yourself) shows where the session sits in its tree once it is off the tip of a single line: `2/3` is the branch at the deepest fork the conversation passes through, and `3 ahead` counts the user turns past a rewound point on the newest continuation. Only branches holding a user turn count, so a failed reply omp dropped and answered again is not a fork. The ANSI composer border names `/tree` beside it; in Tern a click opens `/tree`. It is hidden while a subagent is focused. To enable it, set `statusLine.preset: custom` and add `tree` to `statusLine.leftSegments` or `statusLine.rightSegments`, e.g. `leftSegments: ["vim", "model", "mode", "tree", "path", "git", "pr"]`.
 
+The `wakeups` segment, in every preset's right group, counts the session's pending [`wakeup`](tools/wait.md#delayed-checkbacks-with-wakeup) timers and the time to the next one (`2 wakeups · 1h05m`, whole minutes rounded up, `due` once reached); it is hidden when none are pending. Its Tern tooltip lists each timer's local due time and id, marking conditional ones.
+
 ### Interaction
 
 | Key                            | Type    | Default         | Values                                                                                                                                                                                                                                                      |

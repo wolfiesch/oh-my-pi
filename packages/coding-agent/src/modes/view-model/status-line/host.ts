@@ -92,6 +92,14 @@ export interface SessionTreePosition {
 	readonly ahead: number;
 }
 
+/** Content-free pending timer snapshot; commands and prompts never enter the status UI. */
+export interface StatusLineWakeups {
+	pending: number;
+	conditional: number;
+	nextDueAt: number | null;
+	items: readonly { id: string; dueAt: number; conditional: boolean }[];
+}
+
 export interface StatusLineSession {
 	state: { model?: Model; thinkingLevel?: ThinkingLevel; messages: readonly AgentMessage[] };
 	model?: Model;
@@ -177,4 +185,6 @@ export interface StatusLineHost<TSession extends StatusLineSession = StatusLineS
 	 */
 	resetExpiryNotice?(session: TSession, reports: readonly UsageReport[], nowMs: number): string | undefined;
 	computeCompactionBoundaries(session: TSession, contextWindow: number, model?: Model): CompactionBoundaries | null;
+	getWakeups?(session: TSession): StatusLineWakeups | null;
+	subscribeWakeups?(session: TSession, listener: () => void): () => void;
 }

@@ -27,6 +27,7 @@ import {
 import type { CustomEntry, SessionEntry } from "@oh-my-pi/pi-coding-agent/session/session-entries";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
 import { MemorySessionStorage } from "@oh-my-pi/pi-coding-agent/session/session-storage";
+import type { StatusLineWakeups } from "@oh-my-pi/pi-tui/status-line/host";
 
 type Journal = WakeupHost["journal"];
 
@@ -1040,6 +1041,155 @@ describe("session lifecycle", () => {
 		await waitFor(() => h.deliveries.length === 1, "restored delivery");
 		await settle();
 		expect(h.deliveries.map(delivery => delivery.record.id)).toEqual([own.id]);
+	});
+});
+
+describe("wakeup status notifications", () => {
+	const EMPTY: StatusLineWakeups = { pending: 0, conditional: 0, nextDueAt: null, items: [] };
+
+	function observe(manager: WakeupManager): StatusLineWakeups[] {
+		const seen: StatusLineWakeups[] = [];
+		manager.subscribe(() => seen.push(manager.statusSnapshot()));
+		return seen;
+	}
+
+	it("notifies accepted schedules and cancellations with a fresh, content-free, sorted snapshot", async () => {
+		const h = setup();
+		const { manager } = await activeManager(h);
+		const seen = observe(manager);
+
+		const scheduling = manager.schedule(conditional(60, 600, "secret-check-command"));
+		const baseline = await h.nextCheck();
+		// The baseline holds a quota reservation, which is not a pending timer.
+		expect(manager.statusSnapshot()).toEqual(EMPTY);
+		expect(seen).toEqual([]);
+		baseline.result.resolve(ok("baseline"));
+		const polled = await scheduling;
+		const fixed = await manager.schedule({ delaySeconds: 30, prompt: "secret-prompt-text" });
+
+		expect(seen).toHaveLength(2);
+		expect(seen[1]).toEqual({
+			pending: 2,
+			conditional: 1,
+			nextDueAt: START + 30_000,
+			items: [
+				{ id: fixed.id, dueAt: START + 30_000, conditional: false },
+				{ id: polled.id, dueAt: START + 60_000, conditional: true },
+			],
+		});
+		expect(JSON.stringify(seen)).not.toContain("secret");
+
+		expect(await manager.cancel(fixed.id)).toBe(true);
+		expect(seen).toHaveLength(3);
+		expect(seen[2]).toEqual({
+			pending: 1,
+			conditional: 1,
+			nextDueAt: START + 60_000,
+			items: [{ id: polled.id, dueAt: START + 60_000, conditional: true }],
+		});
+
+		// Repeating a cancellation changes nothing visible.
+		expect(await manager.cancel(fixed.id)).toBe(false);
+		expect(seen).toHaveLength(3);
+	});
+
+	it("isolates throwing listeners and stops notifying after unsubscribe", async () => {
+		const h = setup();
+		const { journal, manager } = await activeManager(h);
+		manager.subscribe(() => {
+			throw new Error("listener-secret");
+		});
+		let calls = 0;
+		const unsubscribe = manager.subscribe(() => {
+			calls++;
+		});
+
+		const record = await manager.schedule({ delaySeconds: 60, prompt: "Check CI" });
+		expect(record.state).toBe("scheduled");
+		expect(calls).toBe(1);
+		expect(h.clock.pending).toBe(1);
+
+		unsubscribe();
+		expect(await manager.cancel(record.id)).toBe(true);
+		expect(calls).toBe(1);
+		expect(h.clock.pending).toBe(0);
+		expect(wakeupStates(journal, record.id).map(state => state.state)).toEqual(["scheduled", "cancelled"]);
+	});
+
+	it("reflects restored timers on activation and clears them on suspend", async () => {
+		const h = setup();
+		const journal = h.journal();
+		const fixed = fixtureRecord(journal.sessionId, { dueAt: START + 60_000 });
+		const polled = fixtureRecord(journal.sessionId, {
+			dueAt: START + 10_000,
+			check: { command: "secret-check-command", maxWaitSeconds: 600 },
+			deadline: START - 120_000 + 600_000,
+			baseline: "0:baseline",
+		});
+		journal.appendCustomEntry(WAKEUP_ENTRY_TYPE, fixed);
+		journal.appendCustomEntry(WAKEUP_ENTRY_TYPE, polled);
+		journal.appendCustomEntry(WAKEUP_ENTRY_TYPE, fixtureRecord(journal.sessionId, { state: "cancelled" }));
+		const manager = h.manager(journal);
+		const seen = observe(manager);
+		const restored: StatusLineWakeups = {
+			pending: 2,
+			conditional: 1,
+			nextDueAt: START + 10_000,
+			items: [
+				{ id: polled.id, dueAt: START + 10_000, conditional: true },
+				{ id: fixed.id, dueAt: START + 60_000, conditional: false },
+			],
+		};
+
+		await manager.activate();
+		expect(seen.at(-1)).toEqual(restored);
+
+		const before = seen.length;
+		manager.suspend();
+		expect(seen).toHaveLength(before + 1);
+		expect(seen.at(-1)).toEqual(EMPTY);
+		expect(manager.statusSnapshot()).toEqual(EMPTY);
+
+		// Suspending an already idle manager is not a visible change.
+		manager.suspend();
+		expect(seen).toHaveLength(before + 1);
+
+		await manager.activate();
+		expect(seen.at(-1)).toEqual(restored);
+	});
+
+	it("drops claimed timers before delivery and follows conditional reschedules", async () => {
+		const h = setup();
+		const { manager } = await activeManager(h);
+		const polled = await scheduleConditional(h, manager, conditional(60, 600), ok("same"));
+		const fixed = await manager.schedule({ delaySeconds: 30, prompt: "Check CI" });
+		let atDelivery: StatusLineWakeups | undefined;
+		manager.subscribe(() => {
+			if (h.deliveries.length === 0) atDelivery = manager.statusSnapshot();
+		});
+		const seen = observe(manager);
+
+		h.clock.advance(30_000);
+		await waitFor(() => h.deliveries.length === 1, "fixed delivery");
+		expect(h.deliveries[0].record.id).toBe(fixed.id);
+		// The claim notification precedes the delivery attempt.
+		expect(atDelivery).toEqual({
+			pending: 1,
+			conditional: 1,
+			nextDueAt: START + 60_000,
+			items: [{ id: polled.id, dueAt: START + 60_000, conditional: true }],
+		});
+
+		h.clock.advance(30_000);
+		await h.answer(ok("same"));
+		await waitFor(() => seen.at(-1)?.nextDueAt === START + 120_000, "conditional reschedule notification");
+		expect(seen.at(-1)).toEqual({
+			pending: 1,
+			conditional: 1,
+			nextDueAt: START + 120_000,
+			items: [{ id: polled.id, dueAt: START + 120_000, conditional: true }],
+		});
+		expect(h.deliveries).toHaveLength(1);
 	});
 });
 

@@ -30,8 +30,10 @@ import { getActiveProfile, getProjectDir } from "@oh-my-pi/pi-utils";
 import type { AgentViewSession } from "../../session/agent-session-handle";
 import { latestJobWidget } from "../../tools/details/job-widget";
 import { BRAND_FADE_MS, type StatusFacts, type StatusLineSettings } from "../../ui/status/facts";
+import { effectiveStatusSettings } from "../../ui/status/segments";
 import type { CollabStatus, StatusLineModel } from "../types";
 import { statusLineHost } from "../status-line-host";
+import type { StatusLineWakeups } from "../view-model/status-line/host";
 import type { LoopConditionConfig, LoopLimitRuntime } from "../view-model/status-line/loop";
 import {
 	type CodexResetFireworksEvent,
@@ -149,6 +151,11 @@ export class SessionStatusLine implements StatusLineModel {
 	/** The active model's next tariff change, and the wakeup repainting the cost at it. */
 	#pricingTimer: NodeJS.Timeout | undefined;
 	#pricingAt: number | undefined;
+	/** The session's pending wakeups, and the unsubscribe and minute-boundary repaint wakeup that follow them. */
+	readonly #wakeups = signal<StatusLineWakeups | null>(null);
+	#unwatchWakeups: (() => void) | undefined;
+	#wakeupTimer: NodeJS.Timeout | undefined;
+	#wakeupTransition: number | undefined;
 	/** When the working state last changed (the brand's color fades across it). */
 	#brandEdgeAt: number | undefined;
 	/** Drops {@link #brandEdgeAt} once its fade is over. */
@@ -466,6 +473,9 @@ export class SessionStatusLine implements StatusLineModel {
 		clearInterval(this.#clockTimer);
 		clearTimeout(this.#usageTimer);
 		clearTimeout(this.#pricingTimer);
+		this.#stopWakeupTimer();
+		this.#unwatchWakeups?.();
+		this.#unwatchWakeups = undefined;
 		clearTimeout(this.#brandFade);
 		clearTimeout(this.#vcsTimer);
 	}
@@ -507,6 +517,50 @@ export class SessionStatusLine implements StatusLineModel {
 		});
 		this.#quota.set(undefined);
 		this.#usageKey = "";
+		this.#unwatchWakeups?.();
+		this.#stopWakeupTimer();
+		this.#wakeups.set(statusLineHost.getWakeups?.(session) ?? null);
+		this.#unwatchWakeups = statusLineHost.subscribeWakeups?.(session, () => this.#onWakeupsChanged(session));
+		this.#clock.set(Date.now());
+	}
+
+	/** The session's pending wakeups changed: re-read them and the wall clock the countdown reads. */
+	#onWakeupsChanged(session: AgentViewSession): void {
+		if (this.#disposed || session !== this.#session) return;
+		this.#stopWakeupTimer();
+		this.#wakeups.set(statusLineHost.getWakeups?.(session) ?? null);
+		this.#clock.set(Date.now());
+	}
+
+	#stopWakeupTimer(): void {
+		clearTimeout(this.#wakeupTimer);
+		this.#wakeupTimer = undefined;
+		this.#wakeupTransition = undefined;
+	}
+
+	/** The countdown shows whole minutes; wake once per minute boundary (and not at all while nothing counts down). */
+	#syncWakeupTimer(dueAt: number | null | undefined): void {
+		if (this.#disposed || dueAt === null || dueAt === undefined) {
+			this.#stopWakeupTimer();
+			return;
+		}
+		const now = Date.now();
+		if (this.#wakeupTransition !== undefined && this.#wakeupTransition > now) return;
+		this.#stopWakeupTimer();
+		const remaining = dueAt - now;
+		if (remaining <= 0) return;
+		const transition = dueAt - Math.max(0, Math.ceil(remaining / 60_000) - 1) * 60_000;
+		this.#wakeupTransition = transition;
+		const timer = setTimeout(
+			() => {
+				if (this.#disposed || this.#wakeupTimer !== timer) return;
+				this.#stopWakeupTimer();
+				this.#clock.set(Date.now());
+			},
+			Math.max(1, transition - now),
+		);
+		this.#wakeupTimer = timer;
+		timer.unref?.();
 	}
 
 	/** A full session refresh also covers tool progress in the same event burst. */
@@ -598,6 +652,11 @@ export class SessionStatusLine implements StatusLineModel {
 		const turnStartedAt = this.#meter().since;
 		const activeMs = this.activeMs(now);
 		this.#syncPricingTimer(segments.includes("cost") ? model?.cost : undefined, now);
+		const pendingWakeups = this.#wakeups();
+		const effective = effectiveStatusSettings(settings);
+		const wantsWakeups = effective.leftSegments.includes("wakeups") || effective.rightSegments.includes("wakeups");
+		const wakeups = wantsWakeups && pendingWakeups && pendingWakeups.pending > 0 ? pendingWakeups : undefined;
+		this.#syncWakeupTimer(wakeups?.nextDueAt);
 
 		return {
 			...(model
@@ -683,6 +742,7 @@ export class SessionStatusLine implements StatusLineModel {
 			...(turnStartedAt !== undefined ? { turnStartedAt } : {}),
 			...(this.#brandEdgeAt !== undefined ? { brandEdgeAt: this.#brandEdgeAt } : {}),
 			...(this.#awaiting() ? { awaitingAnswer: true } : {}),
+			...(wakeups ? { wakeups } : {}),
 			...(this.#focusedAgentId === undefined ? { treePosition: this.#treePosition() } : {}),
 			...(this.#quota() ? { quota: this.#quota() } : {}),
 			hooks: [...this.#hooks()].sort(([a], [b]) => a.localeCompare(b)).map(([, text]) => text),

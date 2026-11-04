@@ -17,6 +17,7 @@
 - Added `wakeup` for durable one-shot delayed checkbacks in persistent interactive sessions, with optional bounded conditional shell checks, same-session restore, and `proc://` inspection/cancellation. Timers use a separate eight-timer quota, do not block `wait` or defer stop hooks, and never inherit into forks. OMP must be alive in the owning session to fire; delivery claims favor avoiding duplicates over crash-gap recovery.
 - With OTLP metrics export configured (`OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`), `wakeup` exports content-free `omp.wakeup.*` metrics: scheduled, schedule failures, check outcomes and duration, fired by reason, fire lateness, deliveries, cancellations, session restores, and an armed-timer gauge. Each OMP process also reports its own `service.instance.id` so concurrent sessions' counters stay in separate series.
 - Added scheduled wakeup IDs, states and due times to the `proc://` table in terminal and native renderers.
+- The status line shows pending `wakeup` timers: the count and a minute countdown to the next one (`2 wakeups · 1h05m`), hidden when none are pending. Every preset includes the new `wakeups` segment; in Tern, hover it to see each timer's local due time and id, with conditional ones marked
 
 ## [19.2.1] - 2026-11-25
 

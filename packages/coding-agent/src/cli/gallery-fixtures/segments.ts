@@ -206,6 +206,38 @@ function variantsFor(id: StatusLineSegmentId): readonly SegmentVariantSpec[] {
 			];
 		case "subagents":
 			return [{ label: "running", facts: { subagents: 3 } }];
+		case "wakeups": {
+			const soon = GALLERY_NOW + 4 * 60_000 + 30_000;
+			const later = GALLERY_NOW + 65 * 60_000;
+			return [
+				{ label: "none pending", facts: { wakeups: { pending: 0, conditional: 0, nextDueAt: null, items: [] } } },
+				{
+					label: "one in minutes",
+					facts: {
+						wakeups: {
+							pending: 1,
+							conditional: 0,
+							nextDueAt: soon,
+							items: [{ id: "wake-1", dueAt: soon, conditional: false }],
+						},
+					},
+				},
+				{
+					label: "several, one conditional, over an hour out",
+					facts: {
+						wakeups: {
+							pending: 2,
+							conditional: 1,
+							nextDueAt: later,
+							items: [
+								{ id: "wake-2", dueAt: later, conditional: true },
+								{ id: "wake-3", dueAt: later + 30 * 60_000, conditional: false },
+							],
+						},
+					},
+				},
+			];
+		}
 		default:
 			return [{ label: "canonical" }];
 	}

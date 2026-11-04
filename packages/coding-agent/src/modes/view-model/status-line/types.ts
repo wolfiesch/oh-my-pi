@@ -6,7 +6,13 @@ import type {
 	StatusLineSegmentId,
 	StatusLineSeparatorStyle,
 } from "../../../config/status-line-schema";
-import type { ActiveRepoContext, PromptCacheStatus, SessionTreePosition, StatusLineSession } from "./host";
+import type {
+	ActiveRepoContext,
+	PromptCacheStatus,
+	SessionTreePosition,
+	StatusLineSession,
+	StatusLineWakeups,
+} from "./host";
 import type { LoopConditionConfig, LoopLimitRuntime } from "./loop";
 
 /** Context-window occupancy shown by the status line and exposed to extensions. */
@@ -146,6 +152,8 @@ export interface SegmentContext {
 	/** Blink phase for the running-speculation pulse; toggled by the component's timer. */
 	speculationBlinkOn: boolean;
 	subagentCount: number;
+	/** Scheduled checkbacks, absent in display-only sessions. */
+	wakeups?: StatusLineWakeups | null;
 	/**
 	 * The main session's place in its tree when off the tip of a single line;
 	 * undefined otherwise, and while a subagent is focused (`/tree` acts on the main session).

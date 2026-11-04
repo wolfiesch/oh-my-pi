@@ -217,6 +217,7 @@ import { MAGIC_KEYWORDS, type MagicKeywordContext, type MagicKeywordId } from ".
 import { containsMagicKeyword } from "./magic-keywords";
 import { parseTurnBudget } from "../modes/turn-budget";
 import { computeNonMessageTokens, type SystemPromptSources } from "./context-usage";
+import type { StatusLineWakeups } from "../modes/view-model/status-line/host";
 import { type PlanApprovalDetails, resolveApprovedPlan } from "../plan-mode/approved-plan";
 import { listPlanFiles, readPlanFile, resolvePlanFilePath } from "../plan-mode/plan-files";
 import { loadOverallPlanReference } from "../plan-mode/plan-handoff";
@@ -3797,6 +3798,19 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	getRunningJobWidgets(): JobWidgetEntry[] {
 		const manager = this.#asyncJobManager;
 		return manager ? runningJobWidgets(manager, this.#agentId) : [];
+	}
+
+	/**
+	 * Content-free view of this session's accepted wakeup timers (ids and due
+	 * times only), or null when the session owns no wakeup scheduler.
+	 */
+	getWakeups(): StatusLineWakeups | null {
+		return this.#evalToolSession?.wakeupManager?.statusSnapshot() ?? null;
+	}
+
+	/** Notify `listener` whenever {@link getWakeups} may have changed; returns the unsubscribe. */
+	subscribeWakeups(listener: () => void): () => void {
+		return this.#evalToolSession?.wakeupManager?.subscribe(listener) ?? (() => {});
 	}
 
 	/**

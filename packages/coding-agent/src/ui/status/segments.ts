@@ -10,6 +10,7 @@ import { formatDuration, formatNumber } from "@oh-my-pi/pi-utils";
 import type { TspSpan, TspTone } from "@oh-my-pi/pi-wire";
 import type { StatusLineSegmentId } from "../../config/status-line-schema";
 import { STATUS_LINE_PRESETS } from "../../modes/view-model/status-line/presets";
+import type { StatusLineWakeups } from "../../modes/view-model/status-line/host";
 import type { StatusLineSegmentOptions, StatusLineSettings } from "../../modes/view-model/status-line/types";
 import { sanitizeStatusText } from "../../modes/view-model/chrome/shared";
 import type { StatusFacts } from "./facts";
@@ -623,6 +624,55 @@ function treeSeg(input: SegInput): SegView | null {
 	};
 }
 
+/**
+ * Time until `dueAt` in whole minutes rounded up (`1m` through the final
+ * minute, `1h05m` past the hour), `due` once reached. Static text: the status
+ * line repaints on each minute boundary.
+ */
+function formatWakeupCountdown(dueAt: number, nowMs: number): string {
+	const minutes = Math.ceil((dueAt - nowMs) / 60_000);
+	if (minutes <= 0) return "due";
+	if (minutes < 60) return `${minutes}m`;
+	return `${Math.floor(minutes / 60)}h${(minutes % 60).toString().padStart(2, "0")}m`;
+}
+
+/** Local 12-hour wall clock of a due time (`5:07 PM`). */
+function formatWakeupClock(dueAt: number): string {
+	const date = new Date(dueAt);
+	const hours = date.getHours();
+	return `${hours % 12 || 12}:${date.getMinutes().toString().padStart(2, "0")} ${hours >= 12 ? "PM" : "AM"}`;
+}
+
+/** Tooltip: one line per pending wakeup, soonest first, conditional ones marked. */
+function wakeupTitle(wakeups: StatusLineWakeups): string {
+	const lines = [
+		wakeups.conditional > 0
+			? `Wakeups: ${wakeups.pending} pending, ${wakeups.conditional} conditional`
+			: `Wakeups: ${wakeups.pending} pending`,
+	];
+	for (const item of wakeups.items.toSorted((a, b) => a.dueAt - b.dueAt)) {
+		const id = sanitizeStatusText(item.id);
+		lines.push(`${formatWakeupClock(item.dueAt)}  ${id}${item.conditional ? "  (conditional)" : ""}`);
+	}
+	return lines.join("\n");
+}
+
+/** Scheduled checkbacks for this session: count and time to the next one; hidden when none are pending. */
+function wakeupsSeg(input: SegInput): SegView | null {
+	const wakeups = input.facts.wakeups;
+	if (!wakeups || wakeups.pending <= 0) return null;
+	const label = `${wakeups.pending} ${wakeups.pending === 1 ? "wakeup" : "wakeups"}`;
+	const spans: TspSpan[] = [span(label)];
+	const pieces: LookPiece[] = [{ icon: "time" }, { t: label }];
+	if (wakeups.nextDueAt !== null) {
+		const countdown = formatWakeupCountdown(wakeups.nextDueAt, input.facts.now);
+		const color = countdown === "due" ? "warning" : "muted";
+		spans.push(span(glyph(input, "sep.dot"), "dim"), span(countdown, color));
+		pieces.push({ icon: "sep.dot", space: "none" }, { t: countdown, s: color });
+	}
+	return { ...view(input, spans, pieces, "time"), title: wakeupTitle(wakeups) };
+}
+
 /** The view of segment `id` in the active theme, or null while it shows nothing. */
 export function segmentView(
 	id: StatusLineSegmentId,
@@ -795,6 +845,8 @@ export function segmentView(
 			return vimSeg(input);
 		case "tree":
 			return treeSeg(input);
+		case "wakeups":
+			return wakeupsSeg(input);
 		default:
 			return null;
 	}

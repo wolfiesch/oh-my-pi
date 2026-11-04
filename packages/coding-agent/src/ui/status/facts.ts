@@ -7,7 +7,11 @@
 import type { StatusLineSettings } from "../../modes/view-model/status-line/types";
 import type { JobWidgetView } from "../../tools/details/job-widget";
 import type { LoopConditionConfig, LoopLimitRuntime } from "../../modes/view-model/status-line/loop";
-import type { PromptCacheStatus, SessionTreePosition } from "../../modes/view-model/status-line/host";
+import type {
+	PromptCacheStatus,
+	SessionTreePosition,
+	StatusLineWakeups,
+} from "../../modes/view-model/status-line/host";
 
 export type { StatusLineSettings };
 
@@ -165,6 +169,8 @@ export interface StatusFacts {
 	readonly awaitingAnswer?: boolean;
 	readonly treePosition?: SessionTreePosition;
 	readonly quota?: StatusQuota;
+	/** Scheduled checkbacks of the session, absent in display-only sessions. */
+	readonly wakeups?: StatusLineWakeups | null;
 	readonly promptCache?: PromptCacheStatus;
 	/** Extension statuses, ordered by key. */
 	readonly hooks: readonly string[];

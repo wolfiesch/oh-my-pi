@@ -1,3 +1,4 @@
+import type { StatusLineWakeups } from "../modes/view-model/status-line/host";
 import { logger, untilAborted } from "@oh-my-pi/pi-utils";
 import type { SessionManager } from "../session/session-manager";
 import {
@@ -160,6 +161,7 @@ export class WakeupManager {
 	#releaseLease: (() => void) | undefined;
 	// Only one conditional shell check may run in this session at a time.
 	#checkTail: Promise<void> = Promise.resolve();
+	readonly #listeners = new Set<() => void>();
 
 	constructor(host: WakeupHost) {
 		this.#host = host;
@@ -171,6 +173,47 @@ export class WakeupManager {
 		let pending = 0;
 		for (const live of this.#live.values()) if (live.accepted) pending++;
 		return pending;
+	}
+
+	/**
+	 * Observe changes to the accepted timer set (schedule, cancel, restore, suspend,
+	 * claim, conditional reschedule). Listeners run synchronously after the change,
+	 * so {@link statusSnapshot} already reflects it; a throwing listener is logged
+	 * and never alters scheduling.
+	 */
+	subscribe(listener: () => void): () => void {
+		this.#listeners.add(listener);
+		return () => {
+			this.#listeners.delete(listener);
+		};
+	}
+
+	/** Content-free view of accepted timers, earliest first: ids and due times, never prompts or commands. */
+	statusSnapshot(): StatusLineWakeups {
+		const items: { id: string; dueAt: number; conditional: boolean }[] = [];
+		let conditional = 0;
+		if (this.#owner && this.#isOwner(this.#owner)) {
+			for (const live of this.#live.values()) {
+				// Unaccepted entries are capacity reservations for a baseline still running, not timers.
+				if (!live.accepted) continue;
+				const isConditional = live.record.check !== undefined;
+				if (isConditional) conditional++;
+				items.push({ id: live.record.id, dueAt: live.record.dueAt, conditional: isConditional });
+			}
+		}
+		items.sort((a, b) => a.dueAt - b.dueAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+		return { pending: items.length, conditional, nextDueAt: items[0]?.dueAt ?? null, items };
+	}
+
+	#notify(): void {
+		for (const listener of this.#listeners) {
+			try {
+				listener();
+			} catch {
+				// Listener failures are the observer's; keep exception text out of logs like every wakeup path.
+				logger.warn("Wakeup status listener failed");
+			}
+		}
 	}
 
 	/** Resume only this exact persistent session, after acquiring its writer lease. */
@@ -217,6 +260,7 @@ export class WakeupManager {
 				this.#arm(live);
 			}
 			recordWakeupActivation("ok");
+			this.#notify();
 		} catch (error) {
 			if (epoch !== this.#epoch) return;
 			recordWakeupActivation("error");
@@ -230,6 +274,7 @@ export class WakeupManager {
 
 	/** Invalidate callbacks synchronously; saved schedules survive session transitions. */
 	suspend(): void {
+		const visible = this.pendingCount > 0;
 		this.#retryOwner = undefined;
 		if (this.#owner && activeOwners.get(this.#owner) === this) activeOwners.delete(this.#owner);
 		// A tool call not yet accepted must not become a surprise timer after restart.
@@ -256,6 +301,7 @@ export class WakeupManager {
 		this.#lease = undefined;
 		this.#releaseLease?.();
 		this.#releaseLease = undefined;
+		if (visible) this.#notify();
 	}
 
 	/** Snapshots exposed through proc:// cannot mutate the scheduler. */
@@ -372,6 +418,7 @@ export class WakeupManager {
 			this.#assertLive(live);
 			live.accepted = true;
 			this.#arm(live);
+			this.#notify();
 			return structuredClone(record);
 		} catch (error) {
 			this.#clearTimer(live);
@@ -445,6 +492,7 @@ export class WakeupManager {
 			this.#clearTimer(live);
 			live.controller.abort();
 			this.#live.delete(id);
+			if (live.accepted) this.#notify();
 		}
 		await this.#persist({ ...record, state: "cancelled" });
 		if (record.state === "cancelled") return false;
@@ -491,7 +539,10 @@ export class WakeupManager {
 				// Never leak command output or exception text through logs. Do not retry uncertain durable claims.
 				logger.warn("Wakeup stopped after a persistence or delivery failure", { id: live.record.id });
 				recordWakeupDelivery("failed");
-				if (this.#live.get(live.record.id) === live) this.#live.delete(live.record.id);
+				if (this.#live.get(live.record.id) === live) {
+					this.#live.delete(live.record.id);
+					if (live.accepted) this.#notify();
+				}
 			});
 		};
 		const delay = Math.max(0, live.record.dueAt - this.#now());
@@ -562,6 +613,7 @@ export class WakeupManager {
 				// but never replays an already claimed/cancelled timer or calls a model here.
 				this.#records.set(live.record.id, live.record);
 				this.#arm(live);
+				this.#notify();
 				return;
 			}
 		}
@@ -570,6 +622,7 @@ export class WakeupManager {
 		await this.#persist(record);
 		if (!this.#current(live) || this.#records.get(record.id)?.state !== "claimed") return;
 		this.#live.delete(record.id);
+		this.#notify();
 		recordWakeupFired(record.check ? "conditional" : "fixed", record.reason!, this.#now() - live.record.dueAt);
 		await this.#host.deliver({ record, reason: record.reason!, epoch: live.epoch });
 	}
