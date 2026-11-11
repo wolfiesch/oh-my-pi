@@ -55,6 +55,7 @@ function createMockSession(
 			onPersistenceError: () => () => {},
 			onPersistenceNotice: () => () => {},
 		},
+		completeExtensionStartup: async () => {},
 		extensionRunner: undefined,
 		subscribe: () => () => {},
 		prompt: async () => {},

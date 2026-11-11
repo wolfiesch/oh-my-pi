@@ -48,6 +48,7 @@ describe("startup timing after a headless runner starts", () => {
 		const manager = SessionManager.create(dir.path(), `${dir.path()}/sessions`);
 		let recordedDuringPrompt: boolean | undefined;
 		const session = {
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			model: { provider: "anthropic", id: "test-model" },
 			settings: Settings.isolated(),

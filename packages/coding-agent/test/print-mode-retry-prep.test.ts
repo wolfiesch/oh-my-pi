@@ -65,6 +65,7 @@ function createMockSession(): { session: AgentSession; spies: RetryPrepSpies } {
 		prepareForHeadlessAdvisorDrain: () => {},
 		setTextOutputCommitted: () => {},
 		waitForAdvisorCatchup: async () => true,
+		completeExtensionStartup: async () => {},
 		dispose: async () => {},
 	} as unknown as AgentSession;
 	return { session, spies };

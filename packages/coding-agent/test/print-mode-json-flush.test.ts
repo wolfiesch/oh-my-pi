@@ -43,6 +43,7 @@ function createFlushHarness(dispose: () => Promise<void> = async () => {}): Flus
 		},
 		settings: Settings.isolated(),
 		getLastAssistantMessage: () => undefined,
+		completeExtensionStartup: async () => {},
 		extensionRunner: undefined,
 		subscribe: (listener: (event: AgentSessionEvent) => void) => {
 			subscriber = listener;

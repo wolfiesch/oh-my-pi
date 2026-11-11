@@ -8,6 +8,7 @@ const marker = process.argv[2];
 if (!marker) throw new Error("Missing disposal marker path");
 
 const session = {
+	completeExtensionStartup: async () => {},
 	extensionRunner: undefined,
 	subscribe() {},
 	settings: Settings.isolated(),

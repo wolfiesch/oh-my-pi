@@ -43,6 +43,7 @@ async function createHost() {
 			syncExtensionLinks() {},
 			session: {
 				extensionRunner: runner,
+				completeExtensionStartup: async () => {},
 				get isStreaming() {
 					return state.streaming;
 				},

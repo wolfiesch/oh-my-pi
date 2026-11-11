@@ -71,6 +71,7 @@ function memoizingDispose(manager: SessionManager): () => Promise<void> {
 
 function assistantSession(manager: SessionManager, dispose: () => Promise<void>): AgentSession {
 	return {
+		completeExtensionStartup: async () => {},
 		extensionRunner: undefined,
 		subscribe: () => {},
 		settings: Settings.isolated(),
@@ -97,6 +98,7 @@ describe("headless persistence-failure surface", () => {
 		const stderr = captureStderr();
 
 		const session = {
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: () => {},
 			settings: Settings.isolated(),
@@ -146,6 +148,7 @@ describe("headless persistence-failure surface", () => {
 		const stderr = captureStderr();
 
 		const session = {
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: () => {},
 			settings: Settings.isolated(),
@@ -244,6 +247,7 @@ describe("headless persistence-failure surface", () => {
 		let notifyPersistenceError: ((error: Error) => void) | undefined;
 		const stderr = captureStderr();
 		const session = {
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: () => {},
 			settings: Settings.isolated(),
@@ -293,6 +297,7 @@ describe("headless persistence-failure surface", () => {
 		}) as never);
 
 		const session = {
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: () => {},
 			settings: Settings.isolated(),

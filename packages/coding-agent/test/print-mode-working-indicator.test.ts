@@ -105,6 +105,7 @@ function createDelayedSession(
 			thinkingLevel: undefined,
 			explicitThinkingLevel: false,
 		}),
+		completeExtensionStartup: async () => {},
 		extensionRunner: undefined,
 		markPlanInternalAbortPending: () => {},
 		clearPlanInternalAbortPending: () => {},
@@ -310,6 +311,7 @@ describe("print mode working indicator", () => {
 				onPersistenceNotice: () => () => {},
 			},
 			settings: Settings.isolated(),
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: (listener: (event: AgentSessionEvent) => void) => {
 				subscriber = listener;
@@ -375,6 +377,7 @@ describe("print mode working indicator", () => {
 				onPersistenceNotice: () => () => {},
 			},
 			settings: Settings.isolated(),
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: () => () => {},
 			prompt: async () => {
@@ -423,6 +426,7 @@ describe("print mode working indicator", () => {
 				onPersistenceNotice: () => () => {},
 			},
 			settings: Settings.isolated(),
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: () => () => {},
 			prompt: async () => {

@@ -18,6 +18,7 @@ import { removeWithRetries } from "@oh-my-pi/pi-utils";
 
 function printSession(cwd: string, prompts: string[]): AgentSession {
 	return {
+		completeExtensionStartup: async () => {},
 		extensionRunner: undefined,
 		subscribe: () => () => {},
 		settings: Settings.isolated(),
@@ -131,6 +132,7 @@ describe("print mode builtin exit codes", () => {
 		} as never;
 		const prompts: string[] = [];
 		const session = {
+			completeExtensionStartup: async () => {},
 			extensionRunner: undefined,
 			subscribe: () => () => {},
 			settings: Settings.isolated(),

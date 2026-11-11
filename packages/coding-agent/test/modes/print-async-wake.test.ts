@@ -72,6 +72,7 @@ function sessionWithJobs(
 		}
 	};
 	const session = {
+		completeExtensionStartup: async () => {},
 		extensionRunner: undefined,
 		subscribe: () => () => {},
 		settings,
