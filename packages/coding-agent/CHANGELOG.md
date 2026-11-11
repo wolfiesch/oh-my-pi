@@ -11,6 +11,7 @@
 ### Changed
 
 - Composer predictions follow the latest reply instead of the user's habits: the prediction prompt now works from what that reply left open and no longer proposes a message already sent or a request already done, and an alternative that repeats a message the user already typed is offered after the others (the `composer_prediction` session entry records the model's order as `modelOrder` when that moves any)
+- Composer predictions lead with a message the assistant can act on right away: a message that reports something done or changed, or asks to wait and check later, comes first only when the latest reply cannot continue without the user, and none reports an event the conversation shows no sign of. Prediction alternatives are no longer padded to four: the prompt asks for the most likely message and adds others only when they are also likely, counting the same request with a different duration, count, or name as one
 
 ## [19.2.1] - 2026-11-25
 

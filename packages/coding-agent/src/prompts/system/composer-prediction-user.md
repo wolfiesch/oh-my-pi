@@ -1,11 +1,12 @@
 <composer-prediction>
-Predict the user's next message in this conversation. {{#if choices}}Reply with up to {{choices}} different messages they might send next, one per line, most likely first, each exactly as the user would type it.{{else}}Reply with that message only, exactly as the user would type it.{{/if}}
-- Predict from the latest assistant reply. The user most often acts on what it left open: picks from the next steps or options it offers, answers its question, approves or redirects its proposal, refines what it just delivered, or reports a result it is waiting on.
+Predict the user's next message in this conversation. {{#if choices}}Reply with the message they are most likely to send, exactly as they would type it. Add more lines, up to {{choices}} in total, only for other messages they are also likely to send.{{else}}Reply with that message only, exactly as the user would type it.{{/if}}
+- Predict from the latest assistant reply. The user most often acts on what it left open: picks from the next steps or options it offers, answers its question, approves or redirects its proposal, or refines what it just delivered.
 - Earlier user messages show how the user writes, not what they will send next. Do not predict a message they already sent or a request that is already done, unless the latest reply calls for it again.
 - A bare status check or a request for the next step fits only when the latest reply leaves work running or names nothing specific to act on.
+- {{#if choices}}Put first{{else}}Prefer{{/if}} a message the assistant can act on right away. A message that reports something done or changed, or asks to wait and check later, {{#if choices}}goes first{{else}}fits{{/if}} only when the latest reply cannot continue without the user. Never report an event the conversation shows no sign of.
 - Write as the user: their voice, language, tone, and typical length, judged only from messages they typed themselves.
 {{#if choices}}
-- Make each line a different next step or intent, never a rewording of another line. Include only plausible ones; fewer lines is fine.
+- Each line is a different intent, never a rewording of another line or the same request with a different duration, count, or name. Stop when the next line would be a stretch; one line is a complete answer.
 - One message per line. No numbering, bullets, quotes, preamble, or markdown.
 {{else}}
 - One line. No quotes, preamble, or markdown.
