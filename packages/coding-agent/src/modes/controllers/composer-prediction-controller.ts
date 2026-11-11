@@ -67,6 +67,11 @@ export interface ComposerPredictionEntryData {
 	choices?: readonly string[];
 	/** For each of {@link choices}, its place in the model's reply; present only when repeats were moved. */
 	modelOrder?: readonly number[];
+	/**
+	 * Places in {@link choices} of the repeats left where the model put them, because they name an item of
+	 * the latest reply's numbered list; present only when there are any.
+	 */
+	keptRepeats?: readonly number[];
 }
 
 /**
@@ -206,36 +211,46 @@ function numberedItems(reply: string): Set<number> {
 	return items.size > 1 ? items : new Set();
 }
 
+/** How {@link orderComposerPredictions} arranged a reply's alternatives. */
+export interface ComposerPredictionOrder {
+	/** Indices into the alternatives, in the order to offer them. */
+	order: number[];
+	/** Places in {@link order} of the repeats left where the model put them. */
+	keptRepeats: number[];
+}
+
 /**
- * The order to offer `choices` in, as indices into it: alternatives repeating a message the user already
- * `typed` go behind the rest, and each group keeps the model's order. A message already sent is rarely
- * the next one, and it is what the model over-proposes; it stays reachable when it is.
+ * The order to offer `choices` in: alternatives repeating a message the user already `typed` go behind the
+ * rest, and each group keeps the model's order. A message already sent is rarely the next one, and it is
+ * what the model over-proposes; it stays reachable when it is.
  *
- * An alternative naming an item of a numbered list in `reply`, the latest assistant reply, stays where the
- * model put it: "do 2" picks from the list in front of the user, whichever list it picked from before.
+ * A repeat naming an item of a numbered list in `reply`, the latest assistant reply, stays where the model
+ * put it: "do 2" picks from the list in front of the user, whichever list it picked from before.
  */
 export function orderComposerPredictions(
 	choices: readonly string[],
 	typed: readonly string[],
 	reply: string,
-): number[] {
+): ComposerPredictionOrder {
 	const sent = typed.map(foldedWords);
 	const items = numberedItems(reply);
 	const fresh: number[] = [];
 	const repeats: number[] = [];
+	const keptRepeats: number[] = [];
 	for (const [i, choice] of choices.entries()) {
 		const words = foldedWords(choice);
-		const namesItem = items.size > 0 && choice.match(ITEM_REFERENCE)?.some(number => items.has(Number(number)));
-		const repeated =
-			!namesItem &&
-			sent.some(earlier => {
-				let shared = 0;
-				for (const word of words) if (earlier.has(word)) shared++;
-				return shared / (words.size + earlier.size - shared) >= REPEAT_WORD_OVERLAP;
-			});
-		(repeated ? repeats : fresh).push(i);
+		const repeated = sent.some(earlier => {
+			let shared = 0;
+			for (const word of words) if (earlier.has(word)) shared++;
+			return shared / (words.size + earlier.size - shared) >= REPEAT_WORD_OVERLAP;
+		});
+		const namesItem =
+			repeated && items.size > 0 && choice.match(ITEM_REFERENCE)?.some(number => items.has(Number(number)));
+		// The others kept ahead of the moved repeats come first, so its place among them is its place offered.
+		if (namesItem) keptRepeats.push(fresh.length);
+		(repeated && !namesItem ? repeats : fresh).push(i);
 	}
-	return fresh.concat(repeats);
+	return { order: fresh.concat(repeats), keptRepeats };
 }
 
 /** Whether the person at the keyboard sent `message`, rather than the harness or an agent. */
@@ -448,7 +463,9 @@ export class ComposerPredictionController {
 				onUsage: message => this.#recordUsage(source, message),
 			});
 			const parsed = parseReply(replyText, alternatives);
-			const order = parsed ? orderComposerPredictions(parsed, typed, lastReply) : [];
+			const { order, keptRepeats } = parsed
+				? orderComposerPredictions(parsed, typed, lastReply)
+				: { order: [], keptRepeats: [] };
 			const choices = parsed && order.map(i => parsed[i]!);
 			outcome = this.#offer(source, abort, choices);
 			const data: ComposerPredictionEntryData = {
@@ -459,6 +476,7 @@ export class ComposerPredictionController {
 				maxChoices: alternatives ? MAX_PREDICTION_CHOICES : 1,
 				...(choices ? { choices } : {}),
 				...(order.some((from, to) => from !== to) ? { modelOrder: order } : {}),
+				...(keptRepeats.length > 0 ? { keptRepeats } : {}),
 			};
 			const journaled = this.#journal(source, COMPOSER_PREDICTION_ENTRY_TYPE, data);
 			if (outcome === "offered") {

@@ -203,14 +203,17 @@ describe("orderComposerPredictions", () => {
 
 	it("moves alternatives repeating a typed message behind the rest, each group in the model's order", () => {
 		const choices = ["Push it.", "run the tests", "Show the diff now.", "ship it", "check on it now how are things"];
-		expect(orderComposerPredictions(choices, typed, "")).toEqual([1, 3, 0, 2, 4]);
+		expect(orderComposerPredictions(choices, typed, "").order).toEqual([1, 3, 0, 2, 4]);
 	});
 
 	it("leaves alternatives that only share words with a typed message, or all repeat one, where they are", () => {
-		expect(orderComposerPredictions(["yes do 2 and 3", "check on it", "push it to staging"], typed, "")).toEqual([
-			0, 1, 2,
-		]);
-		expect(orderComposerPredictions(["push it", "yes, do 1 and 2"], typed, "")).toEqual([0, 1]);
+		expect(
+			orderComposerPredictions(["yes do 2 and 3", "check on it", "push it to staging"], typed, "").order,
+		).toEqual([0, 1, 2]);
+		expect(orderComposerPredictions(["push it", "yes, do 1 and 2"], typed, "")).toEqual({
+			order: [0, 1],
+			keptRepeats: [],
+		});
 	});
 
 	it("keeps a repeat that names an item of the latest reply's numbered list where the model put it", () => {
@@ -219,13 +222,15 @@ describe("orderComposerPredictions", () => {
 		const list = "Two things are left:\n\n1. **Rename the flag**\n2. Drop the shim\n\nWhich one first?";
 
 		// "do 3" names no item of this list; the 2 of "2 minutes" and of "1.2" names nothing.
-		expect(orderComposerPredictions(choices, sent, list)).toEqual([0, 4, 1, 2, 3]);
-		expect(orderComposerPredictions(choices, sent, "Renamed the flag in 2 files.\n\n1. Only one step left")).toEqual([
-			4, 0, 1, 2, 3,
-		]);
-		expect(orderComposerPredictions(["yes, do 1 and 2", "ship it"], typed, "- **1)** Rename\n- **2)** Drop")).toEqual(
-			[0, 1],
-		);
+		expect(orderComposerPredictions(choices, sent, list)).toEqual({ order: [0, 4, 1, 2, 3], keptRepeats: [0] });
+		expect(orderComposerPredictions(choices, sent, "Renamed the flag in 2 files.\n\n1. Only one step left")).toEqual({
+			order: [4, 0, 1, 2, 3],
+			keptRepeats: [],
+		});
+		// Reported by its place among the offered alternatives, not in the model's reply.
+		expect(
+			orderComposerPredictions(["push it", "ship it", "yes, do 1 and 2"], typed, "- **1)** Rename\n- **2)** Drop"),
+		).toEqual({ order: [1, 2, 0], keptRepeats: [1] });
 	});
 });
 
@@ -465,7 +470,11 @@ describe("ComposerPredictionController", () => {
 
 		expect(controller.choices).toEqual(["do 2", "run the tests", "fix the bug"]);
 		expect(journaled("composer_prediction")).toEqual([
-			expect.objectContaining({ choices: ["do 2", "run the tests", "fix the bug"], modelOrder: [0, 2, 1] }),
+			expect.objectContaining({
+				choices: ["do 2", "run the tests", "fix the bug"],
+				modelOrder: [0, 2, 1],
+				keptRepeats: [0],
+			}),
 		]);
 	});
 
