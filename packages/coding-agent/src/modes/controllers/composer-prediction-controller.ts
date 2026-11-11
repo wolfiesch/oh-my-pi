@@ -54,8 +54,13 @@ export interface ComposerPredictionEntryData {
 	request: PredictionOutcome;
 	/** Alternatives the prompt asked for at most. */
 	maxChoices: number;
-	/** The parsed alternatives, most likely first; absent when the model skipped or nothing usable remained. */
+	/**
+	 * The parsed alternatives in the order offered: the model's, most likely first, with those repeating a
+	 * message the user already typed moved last. Absent when the model skipped or nothing usable remained.
+	 */
 	choices?: readonly string[];
+	/** For each of {@link choices}, its place in the model's reply; present only when repeats were moved. */
+	modelOrder?: readonly number[];
 }
 
 /**
@@ -79,6 +84,12 @@ const WRAPPING_QUOTES = /^(?:"([^"]*)"|“([^“”]*)”|`([^`]*)`)$/;
 const LIST_MARKER = /^\s*(?:[-*•]|\d{1,2}[.)])\s+/;
 /** Everything but letters and digits, so alternatives differing only in case or punctuation fold together. */
 const NON_WORD = /[^\p{L}\p{N}]+/gu;
+/**
+ * Share of their combined distinct words two messages must have in common for one to repeat the other.
+ * Short messages have to match nearly word for word: "run the tests now" repeats "run the tests", while
+ * "yes do 2 and 3" does not repeat "yes do 1 and 2".
+ */
+const REPEAT_WORD_OVERLAP = 0.75;
 
 /**
  * The message a prediction is keyed on: the last one before `end` that reaches the model and is not an advisor
@@ -164,6 +175,38 @@ export function parseComposerPredictions(reply: string, max: number): string[] |
 		choices.push(text);
 	}
 	return choices.length > 0 ? choices : undefined;
+}
+
+/** The distinct words of a message, folded for comparison; a message with none is its own single word. */
+function foldedWords(text: string): Set<string> {
+	const folded = text.toLowerCase().replace(NON_WORD, " ").trim();
+	return new Set(folded ? folded.split(" ") : [text]);
+}
+
+/**
+ * The order to offer `choices` in, as indices into it: alternatives repeating a message the user already
+ * `typed` go behind the rest, and each group keeps the model's order. A message already sent is rarely
+ * the next one, and it is what the model over-proposes; it stays reachable when it is.
+ */
+export function orderComposerPredictions(choices: readonly string[], typed: readonly string[]): number[] {
+	const sent = typed.map(foldedWords);
+	const fresh: number[] = [];
+	const repeats: number[] = [];
+	for (const [i, choice] of choices.entries()) {
+		const words = foldedWords(choice);
+		const repeated = sent.some(earlier => {
+			let shared = 0;
+			for (const word of words) if (earlier.has(word)) shared++;
+			return shared / (words.size + earlier.size - shared) >= REPEAT_WORD_OVERLAP;
+		});
+		(repeated ? repeats : fresh).push(i);
+	}
+	return fresh.concat(repeats);
+}
+
+/** Whether the person at the keyboard sent `message`, rather than the harness or an agent. */
+function isTypedByUser(message: AgentMessage): message is Extract<AgentMessage, { role: "user" }> {
+	return message.role === "user" && !message.synthetic && message.attribution !== "agent";
 }
 
 /** The reply's alternatives, or its single prediction as the only one when alternatives are off. */
@@ -293,7 +336,7 @@ export class ComposerPredictionController {
 	 * conversation point it follows. Messages after any other point leave the prediction alone.
 	 */
 	settle(message: AgentMessage): void {
-		if (message.role !== "user" || message.synthetic || message.attribution === "agent") return;
+		if (!isTypedByUser(message)) return;
 		const live = this.#prediction.peek();
 		const record = (live && unsettled(live)) ?? this.#unsettled;
 		if (!record || this.#ctx.viewSession !== record.source.session) return;
@@ -320,6 +363,8 @@ export class ComposerPredictionController {
 		modelOverride: SideRequestModelOverride | undefined,
 	): Promise<void> {
 		const startedAt = performance.now();
+		// Read before the reply: a message sent while it is pending is not one the prediction could repeat.
+		const typed = source.session.messages.filter(isTypedByUser).map(message => textContent(message.content));
 		const deadline = AbortSignal.timeout(this.#deadlineMs);
 		let outcome: PredictionOutcome;
 		let offered: number | undefined;
@@ -337,7 +382,9 @@ export class ComposerPredictionController {
 				signal: AbortSignal.any([abort.signal, deadline]),
 				onUsage: message => this.#recordUsage(source, message),
 			});
-			const choices = parseReply(replyText, alternatives);
+			const parsed = parseReply(replyText, alternatives);
+			const order = parsed ? orderComposerPredictions(parsed, typed) : [];
+			const choices = parsed && order.map(i => parsed[i]!);
 			outcome = this.#offer(source, abort, choices);
 			const data: ComposerPredictionEntryData = {
 				id: crypto.randomUUID(),
@@ -346,6 +393,7 @@ export class ComposerPredictionController {
 				request: outcome,
 				maxChoices: alternatives ? MAX_PREDICTION_CHOICES : 1,
 				...(choices ? { choices } : {}),
+				...(order.some((from, to) => from !== to) ? { modelOrder: order } : {}),
 			};
 			const journaled = this.#journal(source, COMPOSER_PREDICTION_ENTRY_TYPE, data);
 			if (outcome === "offered") {

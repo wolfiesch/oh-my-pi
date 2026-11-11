@@ -13,6 +13,7 @@ import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import {
 	ComposerPredictionController,
 	parseComposerPrediction,
+	orderComposerPredictions,
 	parseComposerPredictions,
 } from "@oh-my-pi/pi-coding-agent/modes/controllers/composer-prediction-controller";
 import type { EphemeralTurnOptions, EphemeralTurnResult } from "@oh-my-pi/pi-coding-agent/session/agent-session-types";
@@ -192,6 +193,22 @@ function harness(options: HarnessOptions = {}) {
 		},
 	};
 }
+
+describe("orderComposerPredictions", () => {
+	const typed = ["Check on it now, how are things going?", "push it", "yes do 1 and 2", "show the diff"];
+
+	it("moves alternatives repeating a typed message behind the rest, each group in the model's order", () => {
+		const choices = ["Push it.", "run the tests", "Show the diff now.", "ship it", "check on it now how are things"];
+		expect(orderComposerPredictions(choices, typed)).toEqual([1, 3, 0, 2, 4]);
+	});
+
+	it("leaves alternatives that only share words with a typed message, or all repeat one, where they are", () => {
+		expect(orderComposerPredictions(["yes do 2 and 3", "check on it", "push it to staging"], typed)).toEqual([
+			0, 1, 2,
+		]);
+		expect(orderComposerPredictions(["push it", "yes, do 1 and 2"], typed)).toEqual([0, 1]);
+	});
+});
 
 describe("ComposerPredictionController", () => {
 	it("offers the reply for the conversation it was predicted from", async () => {
@@ -383,6 +400,19 @@ describe("ComposerPredictionController", () => {
 		await stale.reply(0, "too late");
 		expect(stale.journaled("composer_prediction")).toEqual([
 			expect.objectContaining({ leafId: stale.firstLeafId, request: "stale", choices: ["too late"] }),
+		]);
+	});
+
+	it("offers a repeat of a message the user typed after the other alternatives and journals the model's order", async () => {
+		const { controller, messages, reply, journaled } = harness({ alternatives: true });
+		// Relayed by an agent: in the user role, but not something the user typed.
+		messages.push({ ...userMessage("ship it", 2), attribution: "agent" } as AgentMessage);
+		controller.request();
+		await reply(0, "Fix the bug!\nship it\nrun the tests");
+
+		expect(controller.choices).toEqual(["ship it", "run the tests", "Fix the bug!"]);
+		expect(journaled("composer_prediction")).toEqual([
+			expect.objectContaining({ choices: ["ship it", "run the tests", "Fix the bug!"], modelOrder: [1, 2, 0] }),
 		]);
 	});
 

@@ -8,6 +8,10 @@
 - While a draft equals one of two or more predictions, the native composer bar shows `N more`; tapping it opens the same prediction alternatives list Tab does, and tapping a row there swaps the draft (role `omp.composer.alternatives`, action `alternatives`) ([#17810](https://github.com/can1357/oh-my-pi/pull/17810) by [@wolfiesch](https://github.com/wolfiesch))
 - The session log now keeps each composer prediction (a `composer_prediction` entry: the parsed alternatives, the entry it was predicted from, how the request settled, and a prompt version) and what the next sent message did with it (a `composer_prediction_outcome` entry with the same `id`: `accepted` or `edited` with the rank inserted, `ignored`, or `unseen`), so prediction quality can be measured from session files ([#17187](https://github.com/can1357/oh-my-pi/issues/17187))
 
+### Changed
+
+- Composer predictions follow the latest reply instead of the user's habits: the prediction prompt now works from what that reply left open and no longer proposes a message already sent or a request already done, and an alternative that repeats a message the user already typed is offered after the others (the `composer_prediction` session entry records the model's order as `modelOrder` when that moves any)
+
 ## [19.2.1] - 2026-11-25
 
 ### Breaking Changes
