@@ -203,14 +203,29 @@ describe("orderComposerPredictions", () => {
 
 	it("moves alternatives repeating a typed message behind the rest, each group in the model's order", () => {
 		const choices = ["Push it.", "run the tests", "Show the diff now.", "ship it", "check on it now how are things"];
-		expect(orderComposerPredictions(choices, typed)).toEqual([1, 3, 0, 2, 4]);
+		expect(orderComposerPredictions(choices, typed, "")).toEqual([1, 3, 0, 2, 4]);
 	});
 
 	it("leaves alternatives that only share words with a typed message, or all repeat one, where they are", () => {
-		expect(orderComposerPredictions(["yes do 2 and 3", "check on it", "push it to staging"], typed)).toEqual([
+		expect(orderComposerPredictions(["yes do 2 and 3", "check on it", "push it to staging"], typed, "")).toEqual([
 			0, 1, 2,
 		]);
-		expect(orderComposerPredictions(["push it", "yes, do 1 and 2"], typed)).toEqual([0, 1]);
+		expect(orderComposerPredictions(["push it", "yes, do 1 and 2"], typed, "")).toEqual([0, 1]);
+	});
+
+	it("keeps a repeat that names an item of the latest reply's numbered list where the model put it", () => {
+		const sent = ["do 2", "do 3", "check again in 2 minutes", "bump it to 1.2"];
+		const choices = ["do 2", "do 3", "Check again in 2 minutes.", "bump it to 1.2", "ship it"];
+		const list = "Two things are left:\n\n1. **Rename the flag**\n2. Drop the shim\n\nWhich one first?";
+
+		// "do 3" names no item of this list; the 2 of "2 minutes" and of "1.2" names nothing.
+		expect(orderComposerPredictions(choices, sent, list)).toEqual([0, 4, 1, 2, 3]);
+		expect(orderComposerPredictions(choices, sent, "Renamed the flag in 2 files.\n\n1. Only one step left")).toEqual([
+			4, 0, 1, 2, 3,
+		]);
+		expect(orderComposerPredictions(["yes, do 1 and 2", "ship it"], typed, "- **1)** Rename\n- **2)** Drop")).toEqual(
+			[0, 1],
+		);
 	});
 });
 
@@ -433,6 +448,24 @@ describe("ComposerPredictionController", () => {
 		expect(controller.choices).toEqual(["ship it", "run the tests", "Fix the bug!"]);
 		expect(journaled("composer_prediction")).toEqual([
 			expect.objectContaining({ choices: ["ship it", "run the tests", "Fix the bug!"], modelOrder: [1, 2, 0] }),
+		]);
+	});
+
+	it("does not move a repeat that picks from the numbered list of the latest reply with text", async () => {
+		const { controller, messages, reply, journaled } = harness({ alternatives: true });
+		const assistant = (content: object[], timestamp: number) =>
+			({ role: "assistant", content, timestamp }) as AgentMessage;
+		messages.push(
+			userMessage("do 2", 2),
+			assistant([{ type: "text", text: "Next:\n1. Rename the flag\n2. Drop the shim" }], 3),
+			assistant([{ type: "toolCall", id: "call-1", name: "bash", arguments: {} }], 4),
+		);
+		controller.request();
+		await reply(0, "do 2\nfix the bug\nrun the tests");
+
+		expect(controller.choices).toEqual(["do 2", "run the tests", "fix the bug"]);
+		expect(journaled("composer_prediction")).toEqual([
+			expect.objectContaining({ choices: ["do 2", "run the tests", "fix the bug"], modelOrder: [0, 2, 1] }),
 		]);
 	});
 

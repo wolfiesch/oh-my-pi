@@ -97,6 +97,16 @@ const NON_WORD = /[^\p{L}\p{N}]+/gu;
  */
 const REPEAT_WORD_OVERLAP = 0.75;
 
+/** A numbered list item opening a line of a reply (`1.`, `2)`, `(3)`), after any bullet, heading, quote, or bold marker. */
+const NUMBERED_ITEM = /^[ \t]*(?:[-*+>•][ \t]+)?(?:#{1,6}[ \t]+)?(?:\*\*|__)?\(?(\d{1,2})[.)](?:\*\*|__)?[ \t]+\S/gm;
+/**
+ * A number standing alone in a message, the way "do 2" or "1, 3 and #4" name list items. A number inside a
+ * version, time, date, path, amount, or name ("1.2", "7:41", "$30", "gpt-5") does not count, nor does one
+ * counting a unit ("5 minutes", "3 more").
+ */
+const ITEM_REFERENCE =
+	/(?<![\p{L}\p{N}_./:$-])\d{1,2}(?![\p{L}\p{N}_/:%-]|\.\d|,\d{3}|\s+(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|times|more|percent)\b)/giu;
+
 /**
  * The message a prediction is keyed on: the last one before `end` that reaches the model and is not an advisor
  * card. Silent advisor notes and rows kept out of context (an extension's stats line sent with
@@ -189,22 +199,40 @@ function foldedWords(text: string): Set<string> {
 	return new Set(folded ? folded.split(" ") : [text]);
 }
 
+/** The numbers of the items in the numbered lists of `reply`; none unless it numbers at least two. */
+function numberedItems(reply: string): Set<number> {
+	const items = new Set<number>();
+	for (const item of reply.matchAll(NUMBERED_ITEM)) items.add(Number(item[1]));
+	return items.size > 1 ? items : new Set();
+}
+
 /**
  * The order to offer `choices` in, as indices into it: alternatives repeating a message the user already
  * `typed` go behind the rest, and each group keeps the model's order. A message already sent is rarely
  * the next one, and it is what the model over-proposes; it stays reachable when it is.
+ *
+ * An alternative naming an item of a numbered list in `reply`, the latest assistant reply, stays where the
+ * model put it: "do 2" picks from the list in front of the user, whichever list it picked from before.
  */
-export function orderComposerPredictions(choices: readonly string[], typed: readonly string[]): number[] {
+export function orderComposerPredictions(
+	choices: readonly string[],
+	typed: readonly string[],
+	reply: string,
+): number[] {
 	const sent = typed.map(foldedWords);
+	const items = numberedItems(reply);
 	const fresh: number[] = [];
 	const repeats: number[] = [];
 	for (const [i, choice] of choices.entries()) {
 		const words = foldedWords(choice);
-		const repeated = sent.some(earlier => {
-			let shared = 0;
-			for (const word of words) if (earlier.has(word)) shared++;
-			return shared / (words.size + earlier.size - shared) >= REPEAT_WORD_OVERLAP;
-		});
+		const namesItem = items.size > 0 && choice.match(ITEM_REFERENCE)?.some(number => items.has(Number(number)));
+		const repeated =
+			!namesItem &&
+			sent.some(earlier => {
+				let shared = 0;
+				for (const word of words) if (earlier.has(word)) shared++;
+				return shared / (words.size + earlier.size - shared) >= REPEAT_WORD_OVERLAP;
+			});
 		(repeated ? repeats : fresh).push(i);
 	}
 	return fresh.concat(repeats);
@@ -213,6 +241,17 @@ export function orderComposerPredictions(choices: readonly string[], typed: read
 /** Whether the person at the keyboard sent `message`, rather than the harness or an agent. */
 function isTypedByUser(message: AgentMessage): message is Extract<AgentMessage, { role: "user" }> {
 	return message.role === "user" && !message.synthetic && message.attribution !== "agent";
+}
+
+/** Text of the latest assistant message that has any: the reply the next message answers. */
+function latestReply(messages: readonly AgentMessage[]): string {
+	for (let i = messages.length - 1; i >= 0; i--) {
+		const message = messages[i]!;
+		if (message.role !== "assistant") continue;
+		const text = textContent(message.content, "\n");
+		if (text.trim()) return text;
+	}
+	return "";
 }
 
 /**
@@ -391,6 +430,7 @@ export class ComposerPredictionController {
 		const startedAt = performance.now();
 		// Read before the reply: a message sent while it is pending is not one the prediction could repeat.
 		const typed = source.session.messages.filter(isTypedByUser).map(message => textContent(message.content));
+		const lastReply = latestReply(source.session.messages);
 		const deadline = AbortSignal.timeout(this.#deadlineMs);
 		let outcome: PredictionOutcome;
 		let offered: number | undefined;
@@ -408,7 +448,7 @@ export class ComposerPredictionController {
 				onUsage: message => this.#recordUsage(source, message),
 			});
 			const parsed = parseReply(replyText, alternatives);
-			const order = parsed ? orderComposerPredictions(parsed, typed) : [];
+			const order = parsed ? orderComposerPredictions(parsed, typed, lastReply) : [];
 			const choices = parsed && order.map(i => parsed[i]!);
 			outcome = this.#offer(source, abort, choices);
 			const data: ComposerPredictionEntryData = {
