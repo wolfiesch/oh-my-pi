@@ -9,6 +9,7 @@ import { completionRecord } from "../../session/model-usage-journal";
 import { resolveSideRequestModel, type SideRequestModelOverride } from "../../session/antigravity-side-requests";
 import { isAdvisorCard } from "../../session/queued-messages";
 import { textContent } from "../../session/transcript/transcript-entry";
+import { shouldDisableReasoning } from "../../thinking/levels";
 import { cfgComposerPredictionAlternatives, cfgComposerPredictions } from "../settings";
 import type { InteractiveModeContext } from "../types";
 import {
@@ -31,6 +32,11 @@ export const MAX_PREDICTION_CHOICES = 4;
  * leaves reasoning unchanged. Leaves room for a short reasoning pass on effort models.
  */
 const PREDICTION_MAX_TOKENS = 1024;
+/**
+ * The cap where `minimizeEffort` cannot lower the side turn's effort, so it reasons at the
+ * session's: room for that longer pass, which otherwise spends the cap before the first line.
+ */
+const PREDICTION_MAX_TOKENS_AT_SESSION_EFFORT = 2048;
 /** A prediction that has not arrived by then is no longer worth paying for or showing. */
 const PREDICTION_DEADLINE_MS = 15_000;
 /** Usage-ledger purpose, so session totals and `/stats` include prediction requests. */
@@ -209,6 +215,26 @@ function isTypedByUser(message: AgentMessage): message is Extract<AgentMessage, 
 	return message.role === "user" && !message.synthetic && message.attribution !== "agent";
 }
 
+/**
+ * Output cap for a prediction on `session`, or `undefined` where a cap would change the request.
+ * The side turn reasons at the session's effort when the session thinks and the model's transport
+ * has no per-message control to lower it (Anthropic per-message effort, OpenAI Responses and
+ * Codex `configuration_update`); at the lowest effort it needs less room.
+ */
+export function composerPredictionMaxTokens(
+	session: Pick<AgentViewSession, "model" | "thinkingLevel" | "ephemeralMaxTokensPreservesRequest">,
+): number | undefined {
+	if (!session.ephemeralMaxTokensPreservesRequest()) return undefined;
+	const { model } = session;
+	if (!model?.reasoning || shouldDisableReasoning(session.thinkingLevel)) return PREDICTION_MAX_TOKENS;
+	const { compat } = model;
+	const lowersEffort =
+		model.api === "openai-responses" ||
+		model.api === "openai-codex-responses" ||
+		(compat !== undefined && "supportsPerMessageEffort" in compat && compat.supportsPerMessageEffort === true);
+	return lowersEffort ? PREDICTION_MAX_TOKENS : PREDICTION_MAX_TOKENS_AT_SESSION_EFFORT;
+}
+
 /** The reply's alternatives, or its single prediction as the only one when alternatives are off. */
 function parseReply(reply: string, alternatives: boolean): string[] | undefined {
 	if (alternatives) return parseComposerPredictions(reply, MAX_PREDICTION_CHOICES);
@@ -375,8 +401,7 @@ export class ComposerPredictionController {
 					choices: alternatives ? MAX_PREDICTION_CHOICES : undefined,
 				}),
 				// The output cap only keeps the session model's request unchanged; an override has no cache to keep.
-				maxTokens:
-					modelOverride || !source.session.ephemeralMaxTokensPreservesRequest() ? undefined : PREDICTION_MAX_TOKENS,
+				maxTokens: modelOverride ? undefined : composerPredictionMaxTokens(source.session),
 				...(modelOverride ? { modelOverride } : {}),
 				minimizeEffort: true,
 				signal: AbortSignal.any([abort.signal, deadline]),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { AgentMessage } from "@oh-my-pi/pi-agent-core";
+import { type AgentMessage, ThinkingLevel } from "@oh-my-pi/pi-agent-core";
 import type { Message, Model } from "@oh-my-pi/pi-ai";
 import {
 	AggregationTemporality,
@@ -79,6 +79,9 @@ interface HarnessOptions {
 	focusedAgentId?: string;
 	/** What `ephemeralMaxTokensPreservesRequest()` reports for the session. */
 	capPreservesRequest?: boolean;
+	/** Model and effort of the session; a non-reasoning Anthropic model by default. */
+	model?: Model;
+	thinkingLevel?: ThinkingLevel;
 	deadlineMs?: number;
 	meterProvider?: MeterProvider;
 }
@@ -95,7 +98,8 @@ function harness(options: HarnessOptions = {}) {
 	const firstLeafId = sessionManager.appendMessage(userMessage("fix the bug", 1));
 	const messages: AgentMessage[] = [userMessage("fix the bug", 1)];
 	const session = {
-		model: MODEL,
+		model: options.model ?? MODEL,
+		thinkingLevel: options.thinkingLevel,
 		// Provider-facing id, as after `/fresh` or with an SDK `providerSessionId`: not the journal's.
 		sessionId: "provider-session",
 		isStreaming: false,
@@ -256,6 +260,22 @@ describe("ComposerPredictionController", () => {
 		expect(capped.turns[0]!.options.maxTokens).toBe(1024);
 		expect(uncapped.turns).toHaveLength(1);
 		expect(uncapped.turns[0]!.options.maxTokens).toBeUndefined();
+	});
+
+	it("doubles the output cap only where the side turn reasons at the session's effort", () => {
+		const reasoning = { ...MODEL, reasoning: true };
+		const cap = (model: object, thinkingLevel: ThinkingLevel) => {
+			const h = harness({ model: model as Model, thinkingLevel });
+			h.controller.request();
+			return h.turns[0]!.options.maxTokens;
+		};
+
+		// No per-message effort control: the session's reasoning runs before the reply.
+		expect(cap({ ...reasoning, api: "openai-completions" }, ThinkingLevel.High)).toBe(2048);
+		expect(cap({ ...reasoning, api: "openai-completions" }, ThinkingLevel.Off)).toBe(1024);
+		// Effort lowered for the side turn alone.
+		expect(cap({ ...reasoning, compat: { supportsPerMessageEffort: true } }, ThinkingLevel.High)).toBe(1024);
+		expect(cap({ ...reasoning, api: "openai-codex-responses" }, ThinkingLevel.High)).toBe(1024);
 	});
 
 	it("aborts a stalled prediction at the deadline", async () => {
