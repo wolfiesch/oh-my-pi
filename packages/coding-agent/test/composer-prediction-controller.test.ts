@@ -16,6 +16,7 @@ import {
 	parseComposerPredictions,
 } from "@oh-my-pi/pi-coding-agent/modes/controllers/composer-prediction-controller";
 import type { EphemeralTurnOptions, EphemeralTurnResult } from "@oh-my-pi/pi-coding-agent/session/agent-session-types";
+import type { CustomEntry } from "@oh-my-pi/pi-coding-agent/session/session-entries";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
 import { createRoot, effect } from "@oh-my-pi/pi-tui";
 import { Composer } from "../src/ui/composer/composer";
@@ -170,6 +171,20 @@ function harness(options: HarnessOptions = {}) {
 		},
 		renders: () => renders,
 		usageEntries: () => sessionManager.getEntries().filter(entry => entry.type === "model_usage"),
+		/** Data of the journaled custom entries of one type, oldest first. */
+		journaled: (customType: string) =>
+			sessionManager
+				.getEntries()
+				.filter((entry): entry is CustomEntry => entry.type === "custom" && entry.customType === customType)
+				.map(entry => entry.data),
+		/** The user sends `content`: the run retires the prediction before its input message arrives. */
+		send: (content: string) => {
+			controller.cancel();
+			const message = userMessage(content, 2);
+			messages.push(message);
+			controller.settle(message);
+			return message;
+		},
 		/** A new message lands on the journal and in the live history. */
 		advance: (content: string) => {
 			sessionManager.appendMessage(userMessage(content, 2));
@@ -337,6 +352,89 @@ describe("ComposerPredictionController", () => {
 		expect(controller.choices).toBeUndefined();
 		await reply(2, "latest prediction");
 		expect(controller.choices).toEqual(["latest prediction"]);
+	});
+
+	it("journals each reply's alternatives with the conversation point and how the request settled", async () => {
+		const offered = harness({ alternatives: true });
+		offered.controller.request();
+		await offered.reply(0, "run the tests\nship it");
+		expect(offered.journaled("composer_prediction")).toEqual([
+			{
+				id: expect.any(String),
+				leafId: offered.firstLeafId,
+				promptVersion: expect.stringMatching(/^[0-9a-f]{12}$/),
+				request: "offered",
+				maxChoices: 4,
+				choices: ["run the tests", "ship it"],
+			},
+		]);
+
+		const skipped = harness();
+		skipped.controller.request();
+		await skipped.reply(0, "NO_PREDICTION");
+		expect(skipped.journaled("composer_prediction")).toEqual([
+			expect.objectContaining({ request: "skipped", maxChoices: 1 }),
+		]);
+		expect(skipped.journaled("composer_prediction")[0]).not.toHaveProperty("choices");
+
+		const stale = harness();
+		stale.controller.request();
+		stale.advance("something else");
+		await stale.reply(0, "too late");
+		expect(stale.journaled("composer_prediction")).toEqual([
+			expect.objectContaining({ leafId: stale.firstLeafId, request: "stale", choices: ["too late"] }),
+		]);
+	});
+
+	it("journals what the next sent message did with the prediction, joined by the prediction's id", async () => {
+		const OUTCOME = "composer_prediction_outcome";
+		const kept = harness({ alternatives: true });
+		kept.controller.request();
+		await kept.reply(0, "run the tests\nship it\nshow the diff");
+		kept.paint();
+		// Tab inserts the first alternative; Tab again lists them, and picking the second swaps the line.
+		kept.accept(0);
+		kept.accept(1);
+		kept.send(kept.editor.text());
+		const prediction = kept.journaled("composer_prediction")[0] as { id: string };
+		expect(kept.journaled(OUTCOME)).toEqual([{ id: prediction.id, outcome: "accepted", rank: 1 }]);
+
+		const edited = harness();
+		edited.controller.request();
+		await edited.reply(0, "run the tests");
+		edited.paint();
+		edited.accept(0);
+		edited.send("run the tests in watch mode");
+		expect(edited.journaled(OUTCOME)).toEqual([{ id: expect.any(String), outcome: "edited", rank: 0 }]);
+
+		const ignored = harness();
+		ignored.controller.request();
+		await ignored.reply(0, "run the tests");
+		ignored.paint();
+		ignored.send("revert that");
+		expect(ignored.journaled(OUTCOME)).toEqual([{ id: expect.any(String), outcome: "ignored" }]);
+
+		const unseen = harness();
+		unseen.controller.request();
+		await unseen.reply(0, "run the tests");
+		unseen.send("revert that");
+		expect(unseen.journaled(OUTCOME)).toEqual([{ id: expect.any(String), outcome: "unseen" }]);
+	});
+
+	it("settles a prediction once, and only for the message that follows its conversation point", async () => {
+		const moved = harness();
+		moved.controller.request();
+		await moved.reply(0, "run the tests");
+		moved.advance("something else");
+		moved.send("run the tests");
+		expect(moved.journaled("composer_prediction_outcome")).toEqual([]);
+
+		const once = harness();
+		once.controller.request();
+		await once.reply(0, "run the tests");
+		const message = once.send("run the tests");
+		once.controller.settle(message);
+		expect(once.journaled("composer_prediction_outcome")).toHaveLength(1);
 	});
 });
 

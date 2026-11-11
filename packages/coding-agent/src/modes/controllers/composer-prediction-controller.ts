@@ -8,6 +8,7 @@ import type { AgentViewSession } from "../../session/agent-session-handle";
 import { completionRecord } from "../../session/model-usage-journal";
 import { resolveSideRequestModel, type SideRequestModelOverride } from "../../session/antigravity-side-requests";
 import { isAdvisorCard } from "../../session/queued-messages";
+import { textContent } from "../../session/transcript/transcript-entry";
 import { cfgComposerPredictionAlternatives, cfgComposerPredictions } from "../settings";
 import type { InteractiveModeContext } from "../types";
 import {
@@ -34,6 +35,44 @@ const PREDICTION_MAX_TOKENS = 1024;
 const PREDICTION_DEADLINE_MS = 15_000;
 /** Usage-ledger purpose, so session totals and `/stats` include prediction requests. */
 const USAGE_PURPOSE = "composer-prediction";
+/** Custom entry for a prediction reply. */
+export const COMPOSER_PREDICTION_ENTRY_TYPE = "composer_prediction";
+/** Custom entry for what the next sent message did with an offered prediction. */
+export const COMPOSER_PREDICTION_OUTCOME_ENTRY_TYPE = "composer_prediction_outcome";
+/** Short digest of the prompt template; it changes whenever the template does. */
+const PROMPT_VERSION = new Bun.CryptoHasher("sha256").update(composerPredictionPrompt).digest("hex").slice(0, 12);
+
+/** Data of a {@link COMPOSER_PREDICTION_ENTRY_TYPE} entry. */
+export interface ComposerPredictionEntryData {
+	/** Joins the prediction to its {@link ComposerPredictionOutcomeEntryData outcome}. */
+	id: string;
+	/** Entry the request branched from: the conversation point predicted for, and its usage entry's parent. */
+	leafId: string | null;
+	/** Identifies the prompt template, so results can be compared across prompt changes. */
+	promptVersion: string;
+	/** How the request settled; only an `offered` reply reached the composer. */
+	request: PredictionOutcome;
+	/** Alternatives the prompt asked for at most. */
+	maxChoices: number;
+	/** The parsed alternatives, most likely first; absent when the model skipped or nothing usable remained. */
+	choices?: readonly string[];
+}
+
+/**
+ * What the next sent message did with an offered prediction: `accepted` sent an alternative as
+ * inserted by Tab or Right, `edited` changed it after that insertion, `ignored` never inserted a
+ * painted one, and `unseen` never painted it.
+ */
+export type ComposerPredictionSentOutcome = "accepted" | "edited" | "ignored" | "unseen";
+
+/** Data of a {@link COMPOSER_PREDICTION_OUTCOME_ENTRY_TYPE} entry. */
+export interface ComposerPredictionOutcomeEntryData {
+	/** The {@link ComposerPredictionEntryData.id} it settles. */
+	id: string;
+	outcome: ComposerPredictionSentOutcome;
+	/** Rank (0 is most likely) of the alternative inserted last; absent when none was inserted. */
+	rank?: number;
+}
 /** One pair of double quotes or backticks around the whole reply. */
 const WRAPPING_QUOTES = /^(?:"([^"]*)"|“([^“”]*)”|`([^`]*)`)$/;
 /** A list marker some models put before each alternative despite the prompt. */
@@ -42,13 +81,12 @@ const LIST_MARKER = /^\s*(?:[-*•]|\d{1,2}[.)])\s+/;
 const NON_WORD = /[^\p{L}\p{N}]+/gu;
 
 /**
- * The message a prediction is keyed on: the last one that reaches the model and is not an advisor
+ * The message a prediction is keyed on: the last one before `end` that reaches the model and is not an advisor
  * card. Silent advisor notes and rows kept out of context (an extension's stats line sent with
  * `excludeFromContext`) land after the turn without changing what the user would reply to.
  */
-function predictionAnchor(session: AgentViewSession): AgentMessage | undefined {
-	const messages = session.messages;
-	for (let i = messages.length - 1; i >= 0; i--) {
+function predictionAnchor(messages: readonly AgentMessage[], end = messages.length): AgentMessage | undefined {
+	for (let i = end - 1; i >= 0; i--) {
 		const message = messages[i];
 		if (isAdvisorCard(message) || isExcludedFromContext(message)) continue;
 		return message;
@@ -77,7 +115,12 @@ interface Prediction {
 	acceptDelayMs: number | undefined;
 	/** Rank of the alternative the user inserted last; unset while none was inserted. */
 	rank: number | undefined;
+	/** `id` of the journal entry recording it. Unset once settled, or when it was never journaled. */
+	journalId: string | undefined;
 }
+
+/** What {@link ComposerPredictionController.settle} needs of a prediction, kept past its retirement. */
+type UnsettledPrediction = Pick<Prediction, "choices" | "source" | "rank"> & { journalId: string; shown: boolean };
 
 type PredictionContext = Pick<InteractiveModeContext, "settings" | "viewSession" | "focusedAgentId" | "composer">;
 
@@ -145,6 +188,11 @@ export class ComposerPredictionController {
 	#abort: AbortController | undefined;
 	/** Reactive: the composer's ghost reads {@link choices}, so offering or retiring repaints it. */
 	readonly #prediction = signal<Prediction | undefined>(undefined);
+	/**
+	 * The last retired prediction that was journaled. A run retires its prediction when it starts,
+	 * before its input message arrives, so the record outlives retirement until that message settles it.
+	 */
+	#unsettled: UnsettledPrediction | undefined;
 
 	constructor(ctx: PredictionContext, options: { deadlineMs?: number; meterProvider?: MeterProvider } = {}) {
 		this.#ctx = ctx;
@@ -179,7 +227,7 @@ export class ComposerPredictionController {
 		this.#abort = abort;
 		const source: PredictionSource = {
 			session,
-			lastMessage: predictionAnchor(session),
+			lastMessage: predictionAnchor(session.messages),
 			// The journal id: after `/fresh` or with an SDK provider id, `session.sessionId` is the
 			// provider-facing id, which the usage ledger rejects.
 			sessionId: session.sessionManager.getSessionId(),
@@ -214,6 +262,7 @@ export class ComposerPredictionController {
 		this.#abort = undefined;
 		const prediction = this.#prediction.peek();
 		if (!prediction) return;
+		this.#unsettled = unsettled(prediction) ?? this.#unsettled;
 		// Resolved on retirement, so an accepted prediction counts the alternative the user kept.
 		const { source, choices, shownAt, rank, acceptDelayMs } = prediction;
 		if (rank === undefined) {
@@ -237,6 +286,31 @@ export class ComposerPredictionController {
 			);
 		}
 		this.#prediction.set(undefined);
+	}
+
+	/**
+	 * Journal what `message`, a user message just sent, did with the prediction offered for the
+	 * conversation point it follows. Messages after any other point leave the prediction alone.
+	 */
+	settle(message: AgentMessage): void {
+		if (message.role !== "user" || message.synthetic || message.attribution === "agent") return;
+		const live = this.#prediction.peek();
+		const record = (live && unsettled(live)) ?? this.#unsettled;
+		if (!record || this.#ctx.viewSession !== record.source.session) return;
+		// The session may or may not hold the message yet when its start event arrives.
+		const messages = record.source.session.messages;
+		const index = messages.lastIndexOf(message);
+		if (predictionAnchor(messages, index >= 0 ? index : messages.length) !== record.source.lastMessage) return;
+		// Settled once: a still-live prediction keeps offering and resolving, without its journal id.
+		if (live?.journalId === record.journalId) live.journalId = undefined;
+		this.#unsettled = undefined;
+		const { choices, rank, shown, journalId: id } = record;
+		const sent = textContent(message.content).trim();
+		const data: ComposerPredictionOutcomeEntryData =
+			rank === undefined
+				? { id, outcome: shown ? "ignored" : "unseen" }
+				: { id, outcome: sent === choices[rank] ? "accepted" : "edited", rank };
+		this.#journal(record.source, COMPOSER_PREDICTION_OUTCOME_ENTRY_TYPE, data);
 	}
 
 	async #run(
@@ -265,7 +339,20 @@ export class ComposerPredictionController {
 			});
 			const choices = parseReply(replyText, alternatives);
 			outcome = this.#offer(source, abort, choices);
-			if (outcome === "offered") offered = choices?.length;
+			const data: ComposerPredictionEntryData = {
+				id: crypto.randomUUID(),
+				leafId: source.leafId,
+				promptVersion: PROMPT_VERSION,
+				request: outcome,
+				maxChoices: alternatives ? MAX_PREDICTION_CHOICES : 1,
+				...(choices ? { choices } : {}),
+			};
+			const journaled = this.#journal(source, COMPOSER_PREDICTION_ENTRY_TYPE, data);
+			if (outcome === "offered") {
+				offered = choices?.length;
+				const live = this.#prediction.peek();
+				if (journaled && live) live.journalId = data.id;
+			}
 		} catch (error) {
 			outcome = abort.signal.aborted ? "cancelled" : deadline.aborted ? "timeout" : "error";
 			if (outcome === "error") logger.debug("Composer prediction failed", { error: String(error) });
@@ -281,7 +368,14 @@ export class ComposerPredictionController {
 		if (!this.#isCurrent(source)) return "stale";
 		if (!choices) return "skipped";
 		// Counted as shown by the composer's first frame that paints it (`shown()`), not here.
-		this.#prediction.set({ choices, source, shownAt: undefined, acceptDelayMs: undefined, rank: undefined });
+		this.#prediction.set({
+			choices,
+			source,
+			shownAt: undefined,
+			acceptDelayMs: undefined,
+			rank: undefined,
+			journalId: undefined,
+		});
 		return "offered";
 	}
 
@@ -308,7 +402,29 @@ export class ComposerPredictionController {
 		}
 	}
 
-	#isCurrent(source: PredictionSource): boolean {
-		return this.#ctx.viewSession === source.session && predictionAnchor(source.session) === source.lastMessage;
+	/** Append a custom entry to the session the prediction was requested in; false when it no longer can. */
+	#journal(source: PredictionSource, customType: string, data: unknown): boolean {
+		try {
+			const manager = source.session.sessionManager;
+			// The view moved to another session file since the request: that journal is not this prediction's.
+			if (manager.getSessionId() !== source.sessionId) return false;
+			manager.appendCustomEntry(customType, data);
+			return true;
+		} catch (error) {
+			logger.debug("Failed to persist composer prediction entry", { customType, error: String(error) });
+			return false;
+		}
 	}
+
+	#isCurrent(source: PredictionSource): boolean {
+		return (
+			this.#ctx.viewSession === source.session && predictionAnchor(source.session.messages) === source.lastMessage
+		);
+	}
+}
+
+/** The settlement record of a journaled prediction; none for one never journaled or already settled. */
+function unsettled(prediction: Prediction): UnsettledPrediction | undefined {
+	const { choices, source, rank, journalId, shownAt } = prediction;
+	return journalId === undefined ? undefined : { choices, source, rank, journalId, shown: shownAt !== undefined };
 }
