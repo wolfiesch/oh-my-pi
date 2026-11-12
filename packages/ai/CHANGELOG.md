@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added an optional `UserMessage.inheritedContext` marker for a task subagent's inherited parent tail; a provider transform may render that turn as image frames, and provider mappers ignore the field ([#19033](https://github.com/can1357/oh-my-pi/pull/19033) by [@wolfiesch](https://github.com/wolfiesch))
+
 ## [19.2.1] - 2026-11-25
 
 ### Added

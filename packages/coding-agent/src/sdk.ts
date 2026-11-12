@@ -2856,7 +2856,7 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 			},
 			getContextMessages: () => convertToLlm(session?.messages ?? [], session?.model),
 			noteEvalPreludeCall: name => session?.noteEvalPreludeCall(name),
-			obfuscateForProvider: text => obfuscator?.obfuscate(text) ?? text,
+			providerSecrets: obfuscator,
 			setWorkPoolYieldItems: items => session.setWorkPoolYieldItems(items),
 			getCheckpointState: () => session.getCheckpointState(),
 			setCheckpointState: state => session.setCheckpointState(state ?? undefined),
@@ -5042,7 +5042,7 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 			costGate: currentCostGate(),
 			usageLedger: sessionManager,
 		}));
-		// A task child's inherited parent tail, drawn as frames for vision models (after obfuscation).
+				// A task child's inherited parent tail, drawn as frames for vision models (after obfuscation, before inline snapcompact).
 		const inheritedContextFrames = new InheritedContextFrames();
 		// One transform per conversation: the date/cwd reminder remembers what each
 		// conversation was sent, so the main loop and every advisor get their own.
@@ -5055,12 +5055,13 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 				transformed = obfuscator ? obfuscateProviderContext(obfuscator, transformed) : transformed;
 				// The archive was sized for the model active at the last context build; a model switch may have lowered the budget.
 				transformed = capArchiveFrameBytes(transformed, transformModel);
-				transformed = await snapcompactInline.transform(transformed, transformModel);
+				// Before inline snapcompact: its planner counts these frames against the image budget.
 				transformed = await inheritedContextFrames.transform(
 					transformed,
 					transformModel,
 					cfgImagesBlockImages.get(settings),
 				);
+				transformed = await snapcompactInline.transform(transformed, transformModel);
 				transformed = clampProviderContextImages(transformed, transformModel);
 				transformed = await normalizeProviderContextImagesForModel(transformed, transformModel);
 				// After the model-specific normalizers: they carry better wording for the
