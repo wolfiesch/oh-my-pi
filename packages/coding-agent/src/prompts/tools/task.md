@@ -39,11 +39,11 @@ Run one agent synchronously.
   - First step carries `# Target` files/non-goals{{#if batchEnabled}} beyond `context`{{/if}}.
   - Each step: one `# Change` stage.
   - Last step adds `# Acceptance` observable result.
-  - Children start blank;{{#if ircEnabled}} parent IRC steers immediately;{{/if}} large payloads via local://<path>, NEVER inline.
+  - Children start blank{{#if inheritContextEnabled}} unless `inheritContext` is set{{/if}};{{#if ircEnabled}} parent IRC steers immediately;{{/if}} large payloads via local://<path>, NEVER inline.
   - Independent work → separate tasks.
 {{else}}
 - `task`: self-contained (`# Target` files/non-goals, `# Change` steps/APIs, `# Acceptance` observable result).
-  - Children start blank;{{#if ircEnabled}} parent IRC steers immediately;{{/if}} large payloads via local://<path>, NEVER inline.
+  - Children start blank{{#if inheritContextEnabled}} unless `inheritContext` is set{{/if}};{{#if ircEnabled}} parent IRC steers immediately;{{/if}} large payloads via local://<path>, NEVER inline.
 {{/if}}
 - `name`: CamelCase ≤32, auto-generated if omitted; address agent by name.{{#if structured}} `outputSchema` overrides agent/session schemas.{{/if}}
 - `solutionSpace`: how open-ended the child's problem is: fix or design given, or which causes or designs remain open.
@@ -57,7 +57,7 @@ Run one agent synchronously.
 - `effort`: `"lo"`|`"med"`|`"hi"` by how open-ended the problem is.
 {{/if}}
 {{#if inheritContextEnabled}}
-- `inheritContext`: `true` starts the child with your recent conversation (images plus exact identifiers). Only when the brief cannot carry the state the child needs; still write a self-contained brief. Agents declaring `inheritContext: false` (reviewers, independent judges) ignore it.
+- `inheritContext`: `true` starts the child with your recent conversation as background. Only when the brief cannot carry the state the child needs; still write a self-contained brief. Agents declaring `inheritContext: false` (reviewers, independent judges) ignore it.
 {{/if}}
 {{#if perCallModelEnabled}}
 - `model`: one exact `provider/model-id[@upstream][:level]` string for this spawn only{{#if batchEnabled}}; per `tasks[]` item{{/if}}.
