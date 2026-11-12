@@ -536,6 +536,11 @@ export interface ToolSession {
 	getContextMessages?: () => readonly Message[];
 	/** Records a call into an eval prelude, so the session can send that prelude's first-call guide. */
 	noteEvalPreludeCall?: (name: string) => void;
+	/**
+	 * Encode secrets in `text` exactly as outbound provider text is encoded (identity while redaction is off).
+	 * For content that leaves as something the provider-boundary encoder cannot rewrite, such as rendered frames.
+	 */
+	obfuscateForProvider?: (text: string) => string;
 	/** The Spotlight experiment's handle on this session; present only while `spotlight.experiment.enabled`. */
 	spotlight?: SpotlightSession;
 	/** Replace the active workpool item contract and refresh its provider-facing prompt. */
