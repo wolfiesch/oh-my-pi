@@ -2856,7 +2856,10 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 			},
 			getContextMessages: () => convertToLlm(session?.messages ?? [], session?.model),
 			noteEvalPreludeCall: name => session?.noteEvalPreludeCall(name),
-			providerSecrets: obfuscator,
+			// A getter: `obfuscator` is rebuilt when secret hiding is switched on mid-session.
+			get providerSecrets() {
+				return obfuscator;
+			},
 			setWorkPoolYieldItems: items => session.setWorkPoolYieldItems(items),
 			getCheckpointState: () => session.getCheckpointState(),
 			setCheckpointState: state => session.setCheckpointState(state ?? undefined),
