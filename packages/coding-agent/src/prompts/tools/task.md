@@ -57,7 +57,7 @@ Run one agent synchronously.
 - `effort`: `"lo"`|`"med"`|`"hi"` by how open-ended the problem is.
 {{/if}}
 {{#if inheritContextEnabled}}
-- `inheritContext`: `true` starts the child with your recent conversation as background. Only when the brief cannot carry the state the child needs; still write a self-contained brief. Agents declaring `inheritContext: false` (reviewers, independent judges) ignore it.
+- `inheritContext`: `true` starts the child with your recent conversation as background. Only when the brief cannot carry the state the child needs; still write a self-contained brief. Agents marked (ignores inheritContext) start with only their brief.
 {{/if}}
 {{#if perCallModelEnabled}}
 - `model`: one exact `provider/model-id[@upstream][:level]` string for this spawn only{{#if batchEnabled}}; per `tasks[]` item{{/if}}.
@@ -97,5 +97,5 @@ Every task MUST skip build/lint/tests/formatters mid-flight; run once afterward.
 # Available Agents
 {{#if spawningDisabled}}Agent spawning is currently disabled.
 {{else}}{{#if hasModelMentions}}`m<N>` = user-tagged model (`<model agent="m<N>" name="…"/>`), not specialist; spawn only when user names it.
-{{/if}}{{#list agents join=""}}- `{{name}}`{{#if readOnly}} (read-only, no edits){{/if}}{{#if blocking}} (BLOCKING; inline result){{/if}}{{#if structured}} (STRUCTURED; schema result){{/if}}: {{description}}
+{{/if}}{{#list agents join=""}}- `{{name}}`{{#if readOnly}} (read-only, no edits){{/if}}{{#if blocking}} (BLOCKING; inline result){{/if}}{{#if structured}} (STRUCTURED; schema result){{/if}}{{#if noInheritContext}} (ignores inheritContext){{/if}}: {{description}}
 {{/list}}{{/if}}
