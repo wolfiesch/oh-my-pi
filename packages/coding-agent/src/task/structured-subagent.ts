@@ -87,7 +87,7 @@ import {
 	ovnfsCommand,
 	perCallModelEnabled,
 } from "./settings";
-import { buildInheritedContext } from "./inherited-context";
+import type { InheritedContext } from "./inherited-context";
 import {
 	assertPerCallModelApproved,
 	parentModelGrantPattern,
@@ -160,8 +160,11 @@ export interface StructuredSubagentRequest {
 	structured?: boolean;
 	/** Per-spawn thinking effort mapped onto the resolved model's supported range; overrides the agent's default selector. */
 	effort?: TaskEffort;
-	/** Start the child with the parent's conversation tail; agents declaring `inheritContext: false` ignore it. */
-	inheritContext?: boolean;
+	/**
+	 * Parent conversation tail captured when the spawn was requested (a task item's `inheritContext`).
+	 * Agents declaring `inheritContext: false` ignore it.
+	 */
+	inheritedContext?: InheritedContext;
 	/** Caller's description of how open-ended the work is; steers the child's `auto` thinking classification. */
 	solutionSpace?: string;
 	identity?: StructuredSubagentIdentity;
@@ -813,14 +816,11 @@ function buildExecutorOptions(
 		skills,
 		autoloadSkills,
 		workspaceTree: session.workspaceTree,
-		// Per-item opt-in. Seance children read their own source session, and agents declaring
-		// `inheritContext: false` (reviewers, independent judges) stay blind to the parent's tail.
+		// Seance children read their own source session, and agents declaring `inheritContext: false`
+		// (reviewers, independent judges) stay blind to the parent's tail.
 		inheritedContext:
-			request.inheritContext === true &&
-			preparedSession === undefined &&
-			request.invocationKind === "task" &&
-			policy.agent.inheritContext !== false
-				? buildInheritedContext(session.getContextMessages?.() ?? [], session.obfuscateForProvider)
+			preparedSession === undefined && request.invocationKind === "task" && policy.agent.inheritContext !== false
+				? request.inheritedContext
 				: undefined,
 		promptTemplates: session.promptTemplates,
 		rules: session.rules,
