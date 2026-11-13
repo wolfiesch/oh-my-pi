@@ -27,6 +27,7 @@
 
 ### Fixed
 
+- `Ctrl+Shift+O` now shows or hides tool activity for the current session only; it no longer rewrites `display.hideToolActivity`, so other open sessions and new sessions keep the default set in `/settings`.
 - SDK sessions now forward disposal options (deadlines, memory-consolidation budgets, shutdown reasons) through the session wrapper and memoize disposal so the first caller's options win. ([#12284](https://github.com/can1357/oh-my-pi/pull/12284) by [@iliaal](https://github.com/iliaal))
 
 ## [19.2.1] - 2026-11-25

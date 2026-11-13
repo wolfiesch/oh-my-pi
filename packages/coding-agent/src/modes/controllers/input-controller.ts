@@ -67,7 +67,6 @@ import { createModelBrowserSource } from "../model-browser-source";
 import {
 	cfgBareExitOnEmptySession,
 	cfgBareSlashCommands,
-	cfgDisplayHideToolActivity,
 	cfgDoubleEscapeAction,
 	cfgEmojiAutocomplete,
 	cfgImagesAutoResize,
@@ -3204,9 +3203,9 @@ export class InputController {
 		this.ctx.showStatus(`Tool output expansion: ${this.ctx.toolOutputExpanded ? "enabled" : "disabled"}`);
 	}
 
+	/** Flips tool activity for this session only; `display.hideToolActivity` stays the saved default. */
 	toggleToolActivityVisibility(): void {
 		this.ctx.hideToolActivity = !this.ctx.hideToolActivity;
-		cfgDisplayHideToolActivity.set(this.ctx.settings, this.ctx.hideToolActivity);
 		if (!this.ctx.hideToolActivity) this.ctx.toolOutputExpanded = false;
 		// Live blocks follow the flag; tool rows already retired to terminal history change only
 		// when the scrollback is rebuilt.

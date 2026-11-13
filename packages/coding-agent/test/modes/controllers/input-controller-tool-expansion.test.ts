@@ -37,7 +37,7 @@ describe("InputController tool output expansion", () => {
 });
 
 describe("InputController tool activity visibility", () => {
-	it("persists the toggle, rebuilds scrollback, and reveals tools collapsed", () => {
+	it("toggles for this session only, rebuilds scrollback, and reveals tools collapsed", () => {
 		const settings = Settings.isolated();
 		const replayHistory = vi.fn();
 		const showStatus = vi.fn();
@@ -53,7 +53,7 @@ describe("InputController tool activity visibility", () => {
 		controller.toggleToolActivityVisibility();
 
 		expect(ctx.hideToolActivity).toBe(true);
-		expect(cfgDisplayHideToolActivity.get(settings)).toBe(true);
+		expect(cfgDisplayHideToolActivity.get(settings)).toBe(false);
 		expect(replayHistory).toHaveBeenCalledTimes(1);
 		expect(showStatus).toHaveBeenLastCalledWith("Tool activity: hidden");
 
