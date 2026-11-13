@@ -417,11 +417,13 @@ export class EventController {
 	#vocalizedMessageUpdates = new WeakSet<object>();
 	/**
 	 * Caption service for {@link #stepSummaryOwner}, built on its first captioned step
-	 * (`display.stepSummaries`) and rebuilt when the view moves to another session, so
-	 * credentials, secret obfuscation, and earlier-caption context never cross sessions.
+	 * (`display.stepSummaries`) and rebuilt when the view moves to another session or the
+	 * session itself changes (`/new`, switching saved sessions), so credentials, secret
+	 * obfuscation, and earlier-caption context never cross sessions.
 	 */
 	#stepSummarizer: StepSummarizer | undefined = undefined;
 	#stepSummaryOwner: AgentViewSession | undefined = undefined;
+	#stepSummarySessionId: string | undefined = undefined;
 	/** Callbacks that caption a step's usage row (standalone or nested in a read group), by assistant-message timestamp; drained at `turn_end`. */
 	#uncaptionedUsageRows = new Map<number, (summary: string) => void>();
 	/** Latest user message text and the session it was sent in: the request step captions are written against. */
@@ -1234,6 +1236,11 @@ export class EventController {
 		this.#lastVisibleBlockCount = 0;
 		this.#renderedCustomMessages.clear();
 		this.#lastIntent = undefined;
+		// Captions still in flight belong to the previous transcript.
+		this.#stepSummarizer?.dispose();
+		this.#stepSummarizer = undefined;
+		this.#stepSummaryOwner = undefined;
+		this.#stepSummarySessionId = undefined;
 		this.#toolTimelineComponents.clear();
 		this.#streamedToolCallIdByIndex.clear();
 		this.#pendingStreamPreviews.clear();
@@ -1797,15 +1804,36 @@ export class EventController {
 		const owner = this.ctx.viewSession;
 		// Remote-focused views do not expose their provider metadata or secret obfuscator.
 		if (!owner || !isLocalAgentSession(owner) || !owner.modelRegistry || !owner.agent) return;
-		if (this.#stepSummaryOwner !== owner) {
+		if (this.#stepSummaryOwner !== owner || this.#stepSummarySessionId !== owner.sessionId) {
 			this.#stepSummarizer?.dispose();
 			this.#stepSummaryOwner = owner;
+			this.#stepSummarySessionId = owner.sessionId;
 			this.#stepSummarizer = new StepSummarizer({
 				settings: owner.settings,
 				registry: owner.modelRegistry,
 				sessionId: owner.sessionId,
 				metadataResolver: provider => owner.agent.metadataForProvider(provider),
 				obfuscator: () => owner.obfuscator,
+				costGate: () => owner.costGate,
+				telemetry: () => owner.agent.telemetry,
+				onUsage: reply => {
+					try {
+						owner.sessionManager.appendModelUsage(
+							{
+								purpose: STEP_SUMMARY_CUSTOM_TYPE,
+								api: reply.api,
+								provider: reply.provider,
+								model: reply.model,
+								usage: reply.usage,
+								stopReason: reply.stopReason,
+								errorMessage: reply.errorMessage,
+							},
+							{ sessionId: owner.sessionManager.getSessionId(), parentId: owner.sessionManager.getLeafId() },
+						);
+					} catch (error) {
+						logger.debug("step-summary: usage accounting failed", { error: String(error) });
+					}
+				},
 				onUnavailable: message => {
 					if (this.ctx.viewSession === owner) this.ctx.showWarning(message);
 				},

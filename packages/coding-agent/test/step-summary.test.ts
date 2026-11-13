@@ -3,6 +3,7 @@ import * as ai from "@oh-my-pi/pi-ai";
 import type { AssistantMessage, Model, ToolResultMessage } from "@oh-my-pi/pi-ai";
 import type { ModelRegistry } from "@oh-my-pi/pi-coding-agent/config/model-registry";
 import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
+import type { CostGateApi } from "@oh-my-pi/pi-coding-agent/session/cost-gate";
 import {
 	buildStepDigest,
 	normalizeStepSummary,
@@ -101,7 +102,7 @@ describe("stepSummariesFromEntries", () => {
 	});
 });
 
-describe("StepSummarizer account failures", () => {
+describe("StepSummarizer requests", () => {
 	afterEach(() => vi.restoreAllMocks());
 
 	const model = { provider: "deepseek", id: "deepseek-flash", api: "openai-completions" } as Model;
@@ -149,5 +150,44 @@ describe("StepSummarizer account failures", () => {
 		expect(await summarizer(onUnavailable).summarize(step)).toBeUndefined();
 
 		expect(onUnavailable).not.toHaveBeenCalled();
+	});
+
+	it("sends nothing once the session's cost cap is reached", async () => {
+		const complete = vi.spyOn(ai, "completeSimple");
+		const costGate = { check: () => ({ reason: "cap" }), record: vi.fn() } as unknown as CostGateApi;
+		const service = new StepSummarizer({
+			settings: Settings.isolated({ modelRoles: { summary: "deepseek/deepseek-flash" } }),
+			registry,
+			sessionId: "s",
+			costGate: () => costGate,
+		});
+
+		expect(await service.summarize(step)).toBeUndefined();
+
+		expect(complete).not.toHaveBeenCalled();
+	});
+
+	it("charges each reply to the cost gate and hands it over for the usage journal", async () => {
+		const reply = {
+			role: "assistant",
+			content: [{ type: "text", text: "Ran the build checks; all passed" }],
+			stopReason: "stop",
+			usage: { cost: { total: 0.002 } },
+		} as never;
+		vi.spyOn(ai, "completeSimple").mockResolvedValue(reply);
+		const record = vi.fn();
+		const onUsage = vi.fn();
+		const service = new StepSummarizer({
+			settings: Settings.isolated({ modelRoles: { summary: "deepseek/deepseek-flash" } }),
+			registry,
+			sessionId: "s",
+			costGate: () => ({ check: () => undefined, record }) as unknown as CostGateApi,
+			onUsage,
+		});
+
+		expect(await service.summarize(step)).toBe("Ran the build checks; all passed");
+
+		expect(record).toHaveBeenCalledWith(0.002);
+		expect(onUsage).toHaveBeenCalledWith(reply);
 	});
 });

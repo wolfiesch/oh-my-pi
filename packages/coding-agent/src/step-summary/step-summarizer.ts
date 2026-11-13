@@ -10,9 +10,11 @@
  * `summary` role when configured, else the `tiny` role. Any failure, timeout,
  * or missing model yields no caption: the row stays as it was.
  */
-import { type AssistantMessage, completeSimple, type TextContent, type ToolResultMessage } from "@oh-my-pi/pi-ai";
+import { type AgentTelemetryConfig, instrumentedCompleteSimple, resolveTelemetry } from "@oh-my-pi/pi-agent-core";
+import type { AssistantMessage, TextContent, ToolResultMessage } from "@oh-my-pi/pi-ai";
 import * as AIError from "@oh-my-pi/pi-ai/error";
 import { parseTextSignature } from "@oh-my-pi/pi-ai/providers/openai-shared";
+import { withCredentialRedaction } from "@oh-my-pi/pi-ai/providers/transform-messages";
 import { isRecord, logger, prompt } from "@oh-my-pi/pi-utils";
 import type { ModelRegistry } from "../config/model-registry";
 import { roleCandidatePool } from "../config/model-roles";
@@ -20,6 +22,8 @@ import { getModelMatchPreferences, resolveModelRoleValue } from "../config/model
 import type { Settings } from "../config/settings";
 import stepSummaryPrompt from "../prompts/system/step-summary.md" with { type: "text" };
 import type { SecretObfuscator } from "../secrets/obfuscator";
+import { cfgSecretsEnabled } from "../secrets/settings";
+import type { CostGateApi } from "../session/cost-gate";
 
 const SYSTEM_PROMPT = prompt.render(stepSummaryPrompt);
 
@@ -62,6 +66,11 @@ export interface StepSummarizerDeps {
 	metadataResolver?: (provider: string) => Record<string, unknown> | undefined;
 	/** The session's secret obfuscator, read per request so toggles apply. */
 	obfuscator?: () => SecretObfuscator | undefined;
+	/** The session's cost gate: a capped session sends no captions, and each reply's cost is charged to it. */
+	costGate?: () => CostGateApi | undefined;
+	/** Receives every reply, failed ones included, so its usage can be journaled for `/usage` and `omp stats`. */
+	onUsage?: (message: AssistantMessage) => void;
+	telemetry?: () => AgentTelemetryConfig | undefined;
 	/**
 	 * Told once per summarizer when the caption model's provider rejects the
 	 * account (bad key, no credit, usage limit), since every later step would
@@ -182,25 +191,36 @@ export class StepSummarizer {
 			}).model;
 			if (!model) return undefined;
 			modelLabel = `${model.provider}/${model.id}`;
-			const apiKey = await registry.getApiKey(model, sessionId);
-			if (!apiKey || this.#abort.signal.aborted) return undefined;
+			const signal = AbortSignal.any([this.#abort.signal, AbortSignal.timeout(TIMEOUT_MS)]);
+			const apiKey = await registry.getApiKey(model, sessionId, { signal });
+			if (!apiKey || signal.aborted) return undefined;
+			// Captions run outside the session's metered stream, so they pass its cost gate here.
+			const costGate = this.#deps.costGate?.();
+			if (costGate?.check()) return undefined;
 			const obfuscator = this.#deps.obfuscator?.();
-			const response = await completeSimple(
-				model,
-				{
-					systemPrompt: [SYSTEM_PROMPT],
-					messages: [{ role: "user", content: obfuscator?.obfuscate(digest) ?? digest, timestamp: Date.now() }],
-				},
-				{
-					apiKey: registry.resolver(model, sessionId),
-					sessionId,
-					maxTokens: MAX_TOKENS,
-					disableReasoning: true,
-					temperature: 0,
-					metadata: this.#deps.metadataResolver?.(model.provider),
-					signal: AbortSignal.any([this.#abort.signal, AbortSignal.timeout(TIMEOUT_MS)]),
-				},
+			// The digest carries the user's request and tool output, so it follows the session's
+			// credential redaction policy like its conversation requests.
+			const response = await withCredentialRedaction(cfgSecretsEnabled.get(settings), () =>
+				instrumentedCompleteSimple(
+					model,
+					{
+						systemPrompt: [SYSTEM_PROMPT],
+						messages: [{ role: "user", content: obfuscator?.obfuscate(digest) ?? digest, timestamp: Date.now() }],
+					},
+					{
+						apiKey: registry.resolver(model, sessionId),
+						sessionId,
+						maxTokens: MAX_TOKENS,
+						disableReasoning: true,
+						temperature: 0,
+						metadata: this.#deps.metadataResolver?.(model.provider),
+						signal,
+					},
+					{ telemetry: resolveTelemetry(this.#deps.telemetry?.(), sessionId), oneshotKind: "step_summary" },
+				),
 			);
+			costGate?.record(response.usage.cost.total);
+			this.#deps.onUsage?.(response);
 			if (response.stopReason === "error" || response.stopReason === "aborted") {
 				logger.debug("step-summary: request failed", { model: model.id, error: response.errorMessage });
 				if (response.stopReason === "error") this.#reportIfUnavailable(response, modelLabel, response.errorMessage);
