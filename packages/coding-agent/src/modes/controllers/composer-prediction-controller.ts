@@ -277,16 +277,18 @@ function latestReply(messages: readonly AgentMessage[]): string {
 
 /**
  * Whether the side turn reasons at the session's effort: the session thinks and the model's
- * transport has no per-message control to lower it (Anthropic per-message effort, OpenAI
- * Responses and Codex `configuration_update`).
+ * transport has no per-message control to lower it (Anthropic per-message effort; OpenAI
+ * Responses and Codex `configuration_update`, which Responses skips in pro mode).
  */
 function reasonsAtSessionEffort(session: Pick<AgentViewSession, "model" | "thinkingLevel">): boolean {
 	const { model } = session;
 	if (!model?.reasoning || shouldDisableReasoning(session.thinkingLevel)) return false;
 	const { compat } = model;
+	const configurationUpdate =
+		compat !== undefined && "supportsConfigurationUpdate" in compat && compat.supportsConfigurationUpdate === true;
 	return !(
-		model.api === "openai-responses" ||
-		model.api === "openai-codex-responses" ||
+		(model.api === "openai-responses" && configurationUpdate && model.reasoningMode !== "pro") ||
+		(model.api === "openai-codex-responses" && configurationUpdate) ||
 		(compat !== undefined && "supportsPerMessageEffort" in compat && compat.supportsPerMessageEffort === true)
 	);
 }
