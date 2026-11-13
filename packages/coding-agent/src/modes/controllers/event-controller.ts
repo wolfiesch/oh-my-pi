@@ -1806,6 +1806,9 @@ export class EventController {
 				sessionId: owner.sessionId,
 				metadataResolver: provider => owner.agent.metadataForProvider(provider),
 				obfuscator: () => owner.obfuscator,
+				onUnavailable: message => {
+					if (this.ctx.viewSession === owner) this.ctx.showWarning(message);
+				},
 			});
 		}
 		const summarizer = this.#stepSummarizer;

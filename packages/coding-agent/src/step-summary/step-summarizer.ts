@@ -11,6 +11,7 @@
  * or missing model yields no caption: the row stays as it was.
  */
 import { type AssistantMessage, completeSimple, type TextContent, type ToolResultMessage } from "@oh-my-pi/pi-ai";
+import * as AIError from "@oh-my-pi/pi-ai/error";
 import { parseTextSignature } from "@oh-my-pi/pi-ai/providers/openai-shared";
 import { isRecord, logger, prompt } from "@oh-my-pi/pi-utils";
 import type { ModelRegistry } from "../config/model-registry";
@@ -61,6 +62,12 @@ export interface StepSummarizerDeps {
 	metadataResolver?: (provider: string) => Record<string, unknown> | undefined;
 	/** The session's secret obfuscator, read per request so toggles apply. */
 	obfuscator?: () => SecretObfuscator | undefined;
+	/**
+	 * Told once per summarizer when the caption model's provider rejects the
+	 * account (bad key, no credit, usage limit), since every later step would
+	 * fail the same way and leave its row uncaptioned.
+	 */
+	onUnavailable?: (message: string) => void;
 }
 
 function clip(text: string, max: number): string {
@@ -153,6 +160,7 @@ export class StepSummarizer {
 	readonly #deps: StepSummarizerDeps;
 	readonly #abort = new AbortController();
 	readonly #recent: string[] = [];
+	#reportedUnavailable = false;
 
 	constructor(deps: StepSummarizerDeps) {
 		this.#deps = deps;
@@ -165,6 +173,7 @@ export class StepSummarizer {
 		const { settings, registry } = this.#deps;
 		// A dedicated id keeps caption traffic out of the foreground session's provider state and prompt cache.
 		const sessionId = `${this.#deps.sessionId}-step-summary`;
+		let modelLabel: string | undefined;
 		try {
 			const role = settings.getModelRole("summary") ? "summary" : "tiny";
 			const model = resolveModelRoleValue(`@${role}`, roleCandidatePool(role, settings, registry), {
@@ -172,6 +181,7 @@ export class StepSummarizer {
 				matchPreferences: getModelMatchPreferences(settings),
 			}).model;
 			if (!model) return undefined;
+			modelLabel = `${model.provider}/${model.id}`;
 			const apiKey = await registry.getApiKey(model, sessionId);
 			if (!apiKey || this.#abort.signal.aborted) return undefined;
 			const obfuscator = this.#deps.obfuscator?.();
@@ -193,6 +203,7 @@ export class StepSummarizer {
 			);
 			if (response.stopReason === "error" || response.stopReason === "aborted") {
 				logger.debug("step-summary: request failed", { model: model.id, error: response.errorMessage });
+				if (response.stopReason === "error") this.#reportIfUnavailable(response, modelLabel, response.errorMessage);
 				return undefined;
 			}
 			const reply = replyText(response.content);
@@ -203,12 +214,23 @@ export class StepSummarizer {
 			return summary;
 		} catch (error) {
 			if (!this.#abort.signal.aborted) {
-				logger.debug("step-summary: request threw", {
-					error: error instanceof Error ? error.message : String(error),
-				});
+				const message = error instanceof Error ? error.message : String(error);
+				logger.debug("step-summary: request threw", { error: message });
+				this.#reportIfUnavailable(error, modelLabel, message);
 			}
 			return undefined;
 		}
+	}
+
+	/** Surface an account-level rejection once; transient failures stay in the debug log. */
+	#reportIfUnavailable(error: unknown, modelLabel: string | undefined, detail: string | undefined): void {
+		if (this.#reportedUnavailable || !this.#deps.onUnavailable || !AIError.isAuthRetryableError(error)) return;
+		this.#reportedUnavailable = true;
+		const source = modelLabel ?? "The step summary model";
+		const reason = detail ? `: ${detail}` : "";
+		this.#deps.onUnavailable(
+			`Step summaries paused: ${source} rejected the request${reason}. Fix that account or set another summary (or tiny) model role.`,
+		);
 	}
 
 	dispose(): void {

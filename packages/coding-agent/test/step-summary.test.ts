@@ -1,10 +1,14 @@
-import { describe, expect, it } from "bun:test";
-import type { AssistantMessage, ToolResultMessage } from "@oh-my-pi/pi-ai";
+import { afterEach, describe, expect, it, vi } from "bun:test";
+import * as ai from "@oh-my-pi/pi-ai";
+import type { AssistantMessage, Model, ToolResultMessage } from "@oh-my-pi/pi-ai";
+import type { ModelRegistry } from "@oh-my-pi/pi-coding-agent/config/model-registry";
+import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import {
 	buildStepDigest,
 	normalizeStepSummary,
 	STEP_SUMMARY_CUSTOM_TYPE,
 	stepSummariesFromEntries,
+	StepSummarizer,
 } from "@oh-my-pi/pi-coding-agent/step-summary/step-summarizer";
 
 function assistant(content: AssistantMessage["content"]): AssistantMessage {
@@ -94,5 +98,56 @@ describe("stepSummariesFromEntries", () => {
 			{ type: "message", data: { messageTimestamp: 14, summary: "not custom" } },
 		]);
 		expect([...summaries]).toEqual([[10, "Ran the tests"]]);
+	});
+});
+
+describe("StepSummarizer account failures", () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	const model = { provider: "deepseek", id: "deepseek-flash", api: "openai-completions" } as Model;
+	const registry = {
+		getAvailable: () => [model],
+		getApiKey: async () => "key",
+		resolver: () => "key",
+	} as unknown as ModelRegistry;
+	const step = {
+		message: assistant([{ type: "toolCall", id: "a", name: "bash", arguments: { command: "bun check" } }]),
+		toolResults: [result("a", "ok")],
+	};
+	const failure = (errorStatus: number, errorMessage: string) =>
+		({ role: "assistant", content: [], stopReason: "error", errorStatus, errorMessage }) as never;
+
+	function summarizer(onUnavailable: (message: string) => void): StepSummarizer {
+		return new StepSummarizer({
+			settings: Settings.isolated({ modelRoles: { summary: "deepseek/deepseek-flash" } }),
+			registry,
+			sessionId: "s",
+			onUnavailable,
+		});
+	}
+
+	it("reports a billing rejection once, naming the model and the provider's reason", async () => {
+		const complete = vi
+			.spyOn(ai, "completeSimple")
+			.mockResolvedValue(failure(402, "402 Insufficient Balance (type=insufficient_balance_error)"));
+		const onUnavailable = vi.fn();
+		const service = summarizer(onUnavailable);
+
+		expect(await service.summarize(step)).toBeUndefined();
+		expect(await service.summarize(step)).toBeUndefined();
+
+		expect(complete).toHaveBeenCalledTimes(2);
+		expect(onUnavailable).toHaveBeenCalledTimes(1);
+		expect(onUnavailable.mock.calls[0]?.[0]).toContain("deepseek/deepseek-flash");
+		expect(onUnavailable.mock.calls[0]?.[0]).toContain("402 Insufficient Balance");
+	});
+
+	it("stays quiet for transient failures", async () => {
+		vi.spyOn(ai, "completeSimple").mockResolvedValue(failure(500, "500 Internal Server Error"));
+		const onUnavailable = vi.fn();
+
+		expect(await summarizer(onUnavailable).summarize(step)).toBeUndefined();
+
+		expect(onUnavailable).not.toHaveBeenCalled();
 	});
 });
