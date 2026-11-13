@@ -10,6 +10,7 @@
 - Right arrow opens the composer prediction alternatives wherever Tab does, so Right alone inserts, browses, and picks a prediction. While the list still selects the line already in the composer, Right keeps it open and Enter sends that line ([#19152](https://github.com/can1357/oh-my-pi/pull/19152) by [@wolfiesch](https://github.com/wolfiesch))
 - `task.inheritContext` (default off) offers an `inheritContext` flag on each task item; a flagged subagent starts with the parent's most recent ~28k characters of conversation as background from another agent, with a text list of the exact hashes, paths, flags, and numbers in that excerpt, and secrets redacted. Vision models receive the excerpt as up to two snapcompact image frames rendered per request; text-only models, or sessions with `images.blockImages`, get it as text. Agents whose frontmatter sets `inheritContext: false`, including the bundled `reviewer` and `security-reviewer`, ignore the flag and are marked in the agent list; advisor task spawns never inherit ([#19033](https://github.com/can1357/oh-my-pi/pull/19033) by [@wolfiesch](https://github.com/wolfiesch))
 - Added an optional second status row above the composer, configured with `statusLine.secondaryLeftSegments` and `statusLine.secondaryRightSegments`.
+- The `usage` status-line segment can show a quota meter for every logged-in account: set `statusLine.segmentOptions.usage.layout: accounts` and optionally `providers`, `bar`, `resets`, and `labels`.
 
 ### Changed
 

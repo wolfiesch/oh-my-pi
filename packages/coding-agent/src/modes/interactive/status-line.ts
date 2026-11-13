@@ -33,6 +33,7 @@ import { BRAND_FADE_MS, type StatusFacts, type StatusLineSettings } from "../../
 import { effectiveStatusSettings } from "../../ui/status/segments";
 import type { CollabStatus, StatusLineModel } from "../types";
 import { statusLineHost } from "../status-line-host";
+import { summarizeAccountUsage } from "../view-model/status-line/account-usage";
 import type { StatusLineWakeups } from "../view-model/status-line/host";
 import type { LoopConditionConfig, LoopLimitRuntime } from "../view-model/status-line/loop";
 import {
@@ -40,7 +41,7 @@ import {
 	type CodexResetUsageSnapshot,
 	detectCodexResetFireworks,
 } from "../view-model/overlays/codex-reset-fireworks";
-import { codexResetSnapshot, quotaFromReports } from "./status-quota";
+import { codexResetSnapshot, quotaFromReports, reportMatchesExactIdentity } from "./status-quota";
 
 /** Least time between the starts of two git/jj reads asked for by run starts, turn ends and user commands. */
 const VCS_READ_INTERVAL_MS = 5_000;
@@ -144,7 +145,12 @@ export class SessionStatusLine implements StatusLineModel {
 	readonly #modes = signal<StatusModes>({});
 	readonly #autoCompact = signal(true);
 	readonly #vcs = signal<VcsSnapshot | undefined>(undefined);
-	readonly #quota = signal<StatusFacts["quota"]>(undefined);
+	/** The last usage refresh, kept together so both layouts read the same snapshot. */
+	readonly #usage = signal<{
+		quota: StatusFacts["quota"];
+		reports: unknown;
+		context: Parameters<typeof quotaFromReports>[1];
+	} | undefined>(undefined);
 
 	#session: StatusSession;
 	#focusedAgentId: string | undefined;
@@ -202,6 +208,21 @@ export class SessionStatusLine implements StatusLineModel {
 	#disposed = false;
 
 	readonly settings: Accessor<StatusLineSettings> = computed(() => ({ ...this.#saved(), ...this.#preview() }));
+	readonly #usageQuota = computed(() => {
+		const input = this.#usage();
+		if (!input) return undefined;
+		const { context, quota, reports } = input;
+		const options = effectiveStatusSettings(this.settings()).segmentOptions.usage;
+		if (options?.layout !== "accounts") return quota;
+		const providers = options.providers ?? (context.provider ? [context.provider] : []);
+		const accounts = summarizeAccountUsage(reports, {
+			providers,
+			activeProvider: context.provider,
+			activeModelId: context.modelId,
+			isActiveReport: report => reportMatchesExactIdentity(report, context.identity),
+		});
+		return accounts.length > 0 ? { ...quota, accounts } : quota;
+	});
 
 	readonly #sessionFacts = computed(() => this.#buildSessionFacts());
 	readonly #context = computed((previous: StatusFacts["context"] | undefined) => this.#readContext(previous));
@@ -525,7 +546,7 @@ export class SessionStatusLine implements StatusLineModel {
 			else if (event.type === "agent_end") this.#settleVcs();
 			this.#queueBump("session");
 		});
-		this.#quota.set(undefined);
+		this.#usage.set(undefined);
 		this.#usageKey = "";
 		this.#unwatchWakeups?.();
 		this.#stopWakeupTimer();
@@ -672,6 +693,7 @@ export class SessionStatusLine implements StatusLineModel {
 		].includes("wakeups");
 		const wakeups = wantsWakeups && pendingWakeups && pendingWakeups.pending > 0 ? pendingWakeups : undefined;
 		this.#syncWakeupTimer(wakeups?.nextDueAt);
+		const quota = this.#usageQuota();
 
 		return {
 			...(model
@@ -759,7 +781,7 @@ export class SessionStatusLine implements StatusLineModel {
 			...(this.#awaiting() ? { awaitingAnswer: true } : {}),
 			...(wakeups ? { wakeups } : {}),
 			...(this.#focusedAgentId === undefined ? { treePosition: this.#treePosition() } : {}),
-			...(this.#quota() ? { quota: this.#quota() } : {}),
+			...(quota ? { quota } : {}),
 			hooks: [...this.#hooks()].sort(([a], [b]) => a.localeCompare(b)).map(([, text]) => text),
 		};
 	}
@@ -932,7 +954,12 @@ export class SessionStatusLine implements StatusLineModel {
 		if (key !== this.#usageKey) {
 			this.#usageKey = key;
 			this.#usageFetchedAt = 0;
-			if (this.#quota.peek() !== undefined) queueMicrotask(() => this.#quota.set(undefined));
+			const previous = this.#usage.peek();
+			if (previous !== undefined) {
+				queueMicrotask(() => {
+					if (this.#usage.peek() === previous) this.#usage.set(undefined);
+				});
+			}
 		}
 		if (this.#usageInFlight || (this.#usageFetchedAt > 0 && Date.now() - this.#usageFetchedAt < USAGE_TTL_MS)) return;
 		this.#usageInFlight = true;
@@ -966,7 +993,7 @@ export class SessionStatusLine implements StatusLineModel {
 			if (this.#disposed || this.#session !== session || this.#usageKey !== key) return;
 			if (sequence < this.#usageApplied) return;
 			this.#usageApplied = sequence;
-			this.#quota.set(quotaFromReports(reports, context, statusLineHost, Date.now()));
+			this.#usage.set({ reports, context, quota: quotaFromReports(reports, context, statusLineHost, Date.now()) });
 			if (this.#focusedAgentId === undefined && Array.isArray(reports) && this.#onResetExpiryNotice) {
 				const notice = statusLineHost.resetExpiryNotice?.(session, reports, Date.now());
 				if (notice) this.#onResetExpiryNotice(notice);

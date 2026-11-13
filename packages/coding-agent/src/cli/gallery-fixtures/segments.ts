@@ -4,6 +4,7 @@
  * status facts.
  */
 import { STATUS_LINE_SEGMENT_IDS, type StatusLineSegmentId } from "../../config/status-line-schema";
+import type { StatusAccountUsage } from "../../modes/view-model/status-line/account-usage";
 import type { StatusLineSegmentOptions } from "../../modes/view-model/status-line/types";
 import { printRows } from "../../ui/print-rows";
 import type { StatusFacts } from "../../ui/status/facts";
@@ -20,6 +21,18 @@ import {
 } from "./status-facts";
 import type { GalleryPreviewEntry } from "./types";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
+
+/** One account for the `accounts` usage layout, resetting `resetHours` after {@link GALLERY_NOW}. */
+function usageAccount(key: string, fraction: number, resetHours: number, active = false): StatusAccountUsage {
+	return {
+		key,
+		identifiers: [],
+		active,
+		fraction,
+		exhausted: fraction >= 1,
+		resetsAt: GALLERY_NOW + resetHours * 3_600_000,
+	};
+}
 
 interface SegmentVariantSpec {
 	label: string;
@@ -156,7 +169,22 @@ function variantsFor(id: StatusLineSegmentId): readonly SegmentVariantSpec[] {
 				{ label: "24-hour with seconds" },
 				{ label: "12-hour", options: { time: { format: "12h", showSeconds: false } } },
 			];
-		case "usage":
+		case "usage": {
+			const accountFacts = (codexFraction: number): Partial<StatusFacts> => ({
+				quota: {
+					accounts: [
+						{
+							provider: "anthropic",
+							accounts: [
+								usageAccount("a", 0.1, 156, true),
+								usageAccount("b", 0.66, 28),
+								usageAccount("c", 1, 4),
+							],
+						},
+						{ provider: "openai-codex", accounts: [usageAccount("d", codexFraction, 66)] },
+					],
+				},
+			});
 			return [
 				{
 					label: "all windows",
@@ -173,7 +201,10 @@ function variantsFor(id: StatusLineSegmentId): readonly SegmentVariantSpec[] {
 				{ label: "normal", facts: { quota: { tier: "Pro", fiveHour: { percent: 24, resetMinutes: 75 } } } },
 				{ label: "warning", facts: { quota: { tier: "Pro", fiveHour: { percent: 65, resetMinutes: 75 } } } },
 				{ label: "error", facts: { quota: { tier: "Pro", fiveHour: { percent: 92, resetMinutes: 75 } } } },
+				{ label: "accounts", options: { usage: { layout: "accounts" } }, facts: accountFacts(1) },
+				{ label: "accounts spark", options: { usage: { layout: "accounts", bar: "spark" } }, facts: accountFacts(0.3) },
 			];
+		}
 		case "tree":
 			return [
 				{ label: "rewound", facts: { treePosition: { ahead: 3 } } },

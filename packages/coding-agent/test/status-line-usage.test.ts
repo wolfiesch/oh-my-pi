@@ -1090,6 +1090,107 @@ describe("usage status-line segment", () => {
 	});
 });
 
+describe("usage status-line accounts layout", () => {
+	const HOUR = 3_600_000;
+	function accountReports(now: number): unknown[] {
+		const weekly = (fraction: number, resetHours: number, extra: Record<string, unknown> = {}) => ({
+			id: "7d",
+			scope: { provider: "anthropic", windowId: "7d", shared: true, ...extra },
+			window: { durationMs: 7 * 24 * HOUR, resetsAt: now + resetHours * HOUR },
+			amount: { usedFraction: fraction },
+			status: fraction >= 1 ? "exhausted" : "ok",
+		});
+		const fable = (fraction: number, resetHours: number) => ({
+			...weekly(fraction, resetHours),
+			scope: { provider: "anthropic", windowId: "7d", tier: "fable" },
+		});
+		return [
+			{
+				provider: "anthropic",
+				metadata: { email: "a@x" },
+				limits: [weekly(0, 156), fable(0.1, 156)],
+				resetCredits: { availableCount: 4 },
+			},
+			{ provider: "anthropic", metadata: { email: "b@x" }, limits: [weekly(0.66, 28), fable(0.4, 28)] },
+			{ provider: "anthropic", metadata: { email: "c@x" }, limits: [weekly(1, 4), fable(0.74, 4)] },
+			{
+				provider: "openai-codex",
+				metadata: { email: "free@x", planType: "free" },
+				limits: [
+					{
+						scope: { provider: "openai-codex", windowId: "30d" },
+						window: { durationMs: 30 * 24 * HOUR, resetsAt: now + 200 * HOUR },
+						amount: { usedFraction: 0.2 },
+					},
+				],
+			},
+			{
+				provider: "openai-codex",
+				metadata: { email: "pro@x", planType: "pro" },
+				limits: [
+					{
+						scope: { provider: "openai-codex", windowId: "7d" },
+						window: { durationMs: 7 * 24 * HOUR, resetsAt: now + 66 * HOUR },
+						amount: { usedFraction: 1 },
+						status: "exhausted",
+					},
+				],
+			},
+		];
+	}
+
+	async function renderAccounts(modelId: string, resets?: "always" | "expiring" | "never"): Promise<string> {
+		vi.useFakeTimers();
+		const model = { provider: "anthropic", id: modelId, contextWindow: 1_000, input: ["text"] };
+		const reports = accountReports(Date.now());
+		const line = statusLine(
+			statusSession({
+				state: { messages: [], model },
+				model,
+				fetchUsageReports: async () => reports,
+				modelRegistry: {
+					isUsingSubscription: () => false,
+					authStorage: { oauth: { identity: () => ({ email: "a@x" }) } },
+				},
+			}),
+			{
+				preset: "custom",
+				leftSegments: ["pi"],
+				rightSegments: [],
+				secondaryLeftSegments: ["usage"],
+				sessionAccent: false,
+				segmentOptions: { usage: { layout: "accounts", providers: ["anthropic", "openai-codex"], resets } },
+			},
+		);
+		line.facts();
+		vi.advanceTimersByTime(2_000);
+		await flushUsageRefresh();
+		return secondaryText(line.settings(), line.facts(), 200)[0] ?? "";
+	}
+
+	it("meters every subscription account, brackets the current one, and drops free 30-day accounts", async () => {
+		const content = await renderAccounts("claude-fable-5-2");
+
+		// The current account on Fable is bound by its 10% Fable meter; full bars mean exhausted.
+		expect(content).toContain("A [▍░░░] ██▋░ ████ 10% 6d 12h");
+		// A provider with every account spent says when the first one frees up.
+		expect(content).toContain("O ████ 2d 18h");
+		expect(content).not.toContain("✦");
+	});
+
+	it("ignores tier meters the active model does not consume", async () => {
+		const content = await renderAccounts("claude-opus-5-5");
+
+		expect(content).toContain("A [░░░░] ██▋░ ████ 0% 6d 12h");
+	});
+
+	it("shows saved resets when asked to always", async () => {
+		const content = await renderAccounts("claude-fable-5-2", "always");
+
+		expect(content).toContain("✦ 4");
+	});
+});
+
 describe("usage status-line segment: API-key account attribution", () => {
 	// Regression for #19456: with two stored opencode-go API-key credentials,
 	// the segment must show the account the session router serves from (the

@@ -985,6 +985,21 @@ The `path` segment abbreviates the home directory to `~`. On Windows, shared pat
 
 The `pi` segment tags the brand with the active named profile (`π-work`; see [Profiles](config-usage.md#profiles)). Set `statusLine.segmentOptions.pi.showProfile: false` to hide the tag.
 
+The `usage` segment shows the current account's quota windows. With several accounts logged in, set `statusLine.segmentOptions.usage.layout: accounts` to show a meter for every account instead:
+
+```yaml
+statusLine:
+  segmentOptions:
+    usage:
+      layout: accounts
+      providers: [anthropic, openai-codex] # default: the active model's provider
+      bar: blocks # blocks (default), spark, or none for plain percents
+      resets: expiring # always, expiring (default), or never
+      labels: { anthropic: Claude, "me@example.com": W }
+```
+
+Each meter fills to the account's most-used 5-hour, daily, or weekly window, counting a model-tier window (Claude Fable, Codex Spark) only while the active model uses that tier. A full meter means the account is spent. The current account is bracketed and followed by its percent and reset countdown. A provider whose accounts are all spent shows when the first one frees up. Accounts without such a window, like a free Codex plan's 30-day allowance, are left out. Saved resets show only when some expire within 7 days unless `resets: always`. `labels` renames providers and accounts, keyed by provider id, account email, or account id.
+
 The `cost` segment shows recorded session costs. For an active provider/model with scheduled pricing, it appends `↑` during peak hours or `↓` off-peak, refreshing at boundaries even while idle. The arrow reflects the current tariff, not past spending; flat-price models and explicit cost overrides have no arrow. See [usage costs and time-based pricing](models.md#usage-costs-and-time-based-pricing) for the UTC schedule and estimation semantics.
 
 The `cache` segment (in the `full` and `nerd` presets) shows before you send whether the next message reads the prompt cache: a dim database glyph while it does, struck through in the warning colour once the entry expired, omp's warm refresh missed it, the context was compacted, or the model, thinking level, tools, system prompt or cache retention changed. The Unicode symbol preset draws `●`/`⊘`, ASCII `cache`/`!cache`. It is hidden when nothing has used the cache yet, the model declares no cache lifetime, or the session is a subagent's; entries a provider keeps indefinitely (logged-in Codex) never expire. A reopened session is read off its newest cached reply and shown as likely cached. In Tern, hovering the marker says until when the entry holds (or why not) and how much the next message sends; clicking it opens `/session`, whose Prompt Cache section adds the tier and the warming schedule.

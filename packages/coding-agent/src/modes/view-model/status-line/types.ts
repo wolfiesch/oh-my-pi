@@ -49,6 +49,21 @@ export interface StatusLineSegmentOptions {
 	path?: { abbreviate?: boolean; maxLength?: number; stripWorkPrefix?: boolean };
 	git?: { showBranch?: boolean; showStaged?: boolean; showUnstaged?: boolean; showUntracked?: boolean };
 	time?: { format?: "12h" | "24h"; showSeconds?: boolean };
+	usage?: StatusLineUsageOptions;
+}
+
+/** `statusLine.segmentOptions.usage`. */
+export interface StatusLineUsageOptions {
+	/** `active` (default): the current account's windows; `accounts`: a meter per logged-in account. */
+	layout?: "active" | "accounts";
+	/** Providers the `accounts` layout shows, in order. Default: the active model's provider. */
+	providers?: string[];
+	/** Per-account meter in the `accounts` layout. Default `blocks`. */
+	bar?: "blocks" | "spark" | "none";
+	/** Saved-reset credits in the `accounts` layout: `expiring` (default) shows them only when some expire within 7 days. */
+	resets?: "always" | "expiring" | "never";
+	/** Display names keyed by provider id, account email, or account id. */
+	labels?: Record<string, string>;
 }
 
 export interface StatusLineSettings {

@@ -5,6 +5,7 @@
  * sessions or settings themselves.
  */
 import type { StatusLineSettings } from "../../modes/view-model/status-line/types";
+import type { StatusProviderUsage } from "../../modes/view-model/status-line/account-usage";
 import type { JobWidgetView } from "../../tools/details/job-widget";
 import type { LoopConditionConfig, LoopLimitRuntime } from "../../modes/view-model/status-line/loop";
 import type {
@@ -71,6 +72,8 @@ export interface StatusQuota {
 		readonly unavailableReason?: string;
 		readonly expiring?: { readonly tier: "soon" | "imminent"; readonly count: number };
 	};
+	/** Per-account meters, set only for the `accounts` layout. */
+	readonly accounts?: readonly StatusProviderUsage[];
 }
 
 /** Advisor roster summary (the eye after the model name). */
