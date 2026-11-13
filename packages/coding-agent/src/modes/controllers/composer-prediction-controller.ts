@@ -277,19 +277,25 @@ function latestReply(messages: readonly AgentMessage[]): string {
 
 /**
  * Whether the side turn reasons at the session's effort: the session thinks and the model's
- * transport has no per-message control to lower it (Anthropic per-message effort; OpenAI
- * Responses and Codex `configuration_update`, which Responses skips in pro mode).
+ * transport has no per-message control to lower it (OpenAI Responses and Codex
+ * `configuration_update`, which Responses skips in pro mode; Anthropic per-message effort, which
+ * lowers only once an earlier assistant message recorded an effort).
  */
-function reasonsAtSessionEffort(session: Pick<AgentViewSession, "model" | "thinkingLevel">): boolean {
+function reasonsAtSessionEffort(session: Pick<AgentViewSession, "model" | "thinkingLevel" | "messages">): boolean {
 	const { model } = session;
 	if (!model?.reasoning || shouldDisableReasoning(session.thinkingLevel)) return false;
 	const { compat } = model;
 	const configurationUpdate =
 		compat !== undefined && "supportsConfigurationUpdate" in compat && compat.supportsConfigurationUpdate === true;
+	const perMessageEffort =
+		compat !== undefined &&
+		"supportsPerMessageEffort" in compat &&
+		compat.supportsPerMessageEffort === true &&
+		session.messages.some(message => message.role === "assistant" && message.requestControls?.effort !== undefined);
 	return !(
 		(model.api === "openai-responses" && configurationUpdate && model.reasoningMode !== "pro") ||
 		(model.api === "openai-codex-responses" && configurationUpdate) ||
-		(compat !== undefined && "supportsPerMessageEffort" in compat && compat.supportsPerMessageEffort === true)
+		perMessageEffort
 	);
 }
 
@@ -298,14 +304,16 @@ function reasonsAtSessionEffort(session: Pick<AgentViewSession, "model" | "think
  * At the lowest effort the side turn needs less room than at the session's.
  */
 export function composerPredictionMaxTokens(
-	session: Pick<AgentViewSession, "model" | "thinkingLevel" | "ephemeralMaxTokensPreservesRequest">,
+	session: Pick<AgentViewSession, "model" | "thinkingLevel" | "messages" | "ephemeralMaxTokensPreservesRequest">,
 ): number | undefined {
 	if (!session.ephemeralMaxTokensPreservesRequest()) return undefined;
 	return reasonsAtSessionEffort(session) ? PREDICTION_MAX_TOKENS_AT_SESSION_EFFORT : PREDICTION_MAX_TOKENS;
 }
 
 /** How long a prediction on `session` may take before it is no longer worth showing. */
-export function composerPredictionDeadlineMs(session: Pick<AgentViewSession, "model" | "thinkingLevel">): number {
+export function composerPredictionDeadlineMs(
+	session: Pick<AgentViewSession, "model" | "thinkingLevel" | "messages">,
+): number {
 	return reasonsAtSessionEffort(session) ? PREDICTION_DEADLINE_MS_AT_SESSION_EFFORT : PREDICTION_DEADLINE_MS;
 }
 
