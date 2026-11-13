@@ -582,22 +582,23 @@ function accountMeter(account: StatusAccountUsage, bar: "blocks" | "spark" | "no
 	return pieces;
 }
 
-/** Time until `resetsAt`: minutes under an hour, hours and minutes under a day, days and hours beyond. */
-function formatResetCountdown(resetsAt: number, nowMs: number): string | undefined {
-	const minutes = Math.round((resetsAt - nowMs) / 60_000);
+/** Largest whole unit; retain hours until 36h so tomorrow's reset does not read as `1d`. */
+function formatCompactCountdown(resetsAt: number, nowMs: number): string | undefined {
+	const minutes = Math.ceil((resetsAt - nowMs) / 60_000);
 	if (minutes <= 0) return undefined;
-	return minutes < 24 * 60 ? resetSpan(minutes, "m") : resetSpan(Math.round(minutes / 60), "h");
+	if (minutes < 60) return `${minutes}m`;
+	const hours = Math.floor(minutes / 60);
+	return hours < 36 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
 }
 
-/**
- * The `accounts` layout, one group per provider: its name, a meter per
- * account (the current one bracketed), then the current account's percent
- * and reset, or, when every account is spent, when the first one frees up.
- */
-function accountUsageGroups(input: SegInput): UsagePiece[][] {
+const RESET_CLOCK = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" });
+
+/** One group per provider, with the current account bracketed and full meters for spent accounts. */
+function accountUsageGroups(input: SegInput): { groups: UsagePiece[][]; title: string } {
 	const quota = input.facts.quota;
 	const options = input.options.usage ?? {};
 	const bar = options.bar ?? "blocks";
+	const countdown = options.countdown ?? "all";
 	const ascii = input.symbols.preset === "ascii";
 	const labels = new Map<string, string>();
 	for (const [key, label] of Object.entries(options.labels ?? {})) {
@@ -605,27 +606,36 @@ function accountUsageGroups(input: SegInput): UsagePiece[][] {
 		if (clean) labels.set(key.trim().toLowerCase(), clean);
 	}
 	const groups: UsagePiece[][] = [];
+	const titleLines: string[] = [];
 	for (const { provider, accounts } of quota?.accounts ?? []) {
-		const pieces: UsagePiece[] = [[labels.get(provider) ?? USAGE_PROVIDER_LABELS[provider] ?? provider, "muted"]];
-		let active: StatusAccountUsage | undefined;
+		const providerLabel = labels.get(provider) ?? USAGE_PROVIDER_LABELS[provider] ?? sanitizeStatusText(provider);
+		const pieces: UsagePiece[] = [[providerLabel, "muted"]];
 		for (const account of accounts) {
-			if (account.active) active = account;
-			// Spark cells read as one sparkline; the wider meters need a gap.
-			if (bar !== "spark" || pieces.length === 1) pieces.push([" "]);
-			const label = account.identifiers.map(id => labels.get(id)).find(Boolean);
+			// Spark cells sit close like a sparkline; wider meters get a double gap between accounts.
+			pieces.push([pieces.length === 1 || bar === "spark" ? " " : "  "]);
+			let label: string | undefined;
+			for (const id of account.identifiers) {
+				label = labels.get(id);
+				if (label) break;
+			}
 			if (label) pieces.push([label, "muted"]);
 			if (account.active) pieces.push(["[", "accent"]);
 			pieces.push(...accountMeter(account, bar, ascii));
 			if (account.active) pieces.push(["]", "accent"]);
-		}
-		if (active) {
-			if (bar !== "none") pieces.push([` ${Math.round(active.fraction * 100)}%`, accountUsageColor(active)]);
-			const reset = active.resetsAt === undefined ? undefined : formatResetCountdown(active.resetsAt, input.facts.now);
-			if (reset) pieces.push([` ${reset}`, "muted"]);
-		} else if (accounts.every(account => account.exhausted)) {
-			const soonest = Math.min(...accounts.map(account => account.resetsAt ?? Number.POSITIVE_INFINITY));
-			const reset = Number.isFinite(soonest) ? formatResetCountdown(soonest, input.facts.now) : undefined;
-			if (reset) pieces.push([` ${reset}`, "muted"]);
+			const showCountdown = countdown === "all" || (countdown === "spent" && account.exhausted);
+			const resetAt = account.resetsAt;
+			const reset =
+				showCountdown && resetAt !== undefined ? formatCompactCountdown(resetAt, input.facts.now) : undefined;
+			if (reset) {
+				pieces.push([
+					bar === "spark" ? reset : ` ${reset}`,
+					account.exhausted ? accountUsageColor(account) : "muted",
+				]);
+			}
+			const who = label ?? sanitizeStatusText(account.identifiers[0] ?? "account");
+			const when = resetAt === undefined ? "" : `, resets ${RESET_CLOCK.format(resetAt)}`;
+			const state = account.exhausted ? "spent" : `${Math.round(account.fraction * 100)}%`;
+			titleLines.push(`${providerLabel} ${who}${account.active ? " (current)" : ""}: ${state}${when}`);
 		}
 		groups.push(pieces);
 	}
@@ -634,7 +644,7 @@ function accountUsageGroups(input: SegInput): UsagePiece[][] {
 	if (resets && (resetsMode === "always" || (resetsMode === "expiring" && resets.expiring))) {
 		groups.push([[resetCreditsText(resets), resetCreditsColor(resets)]]);
 	}
-	return groups;
+	return { groups, title: titleLines.join("\n") };
 }
 
 /** A usage segment from its groups of colored runs, a dim dot between groups. */
@@ -656,8 +666,10 @@ function usageView(input: SegInput, groups: readonly (readonly UsagePiece[])[]):
 
 function usageSeg(input: SegInput): SegView | null {
 	if (input.options.usage?.layout === "accounts") {
-		const groups = accountUsageGroups(input);
-		return groups.length > 0 ? usageView(input, groups) : null;
+		const { groups, title } = accountUsageGroups(input);
+		if (groups.length === 0) return null;
+		const segment = usageView(input, groups);
+		return title ? { ...segment, title } : segment;
 	}
 	const quota = input.facts.quota;
 	if (!quota || (!quota.fiveHour && !quota.daily && !quota.sevenDay && !quota.monthly && !quota.resetCredits)) {

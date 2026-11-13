@@ -994,11 +994,12 @@ statusLine:
       layout: accounts
       providers: [anthropic, openai-codex] # default: the active model's provider
       bar: blocks # blocks (default), spark, or none for plain percents
+      countdown: all # all (default), spent, or none
       resets: expiring # always, expiring (default), or never
       labels: { anthropic: Claude, "me@example.com": W }
 ```
 
-Each meter fills to the account's most-used 5-hour, daily, or weekly window, counting a model-tier window (Claude Fable, Codex Spark) only while the active model uses that tier. A full meter means the account is spent. The current account is bracketed and followed by its percent and reset countdown. A provider whose accounts are all spent shows when the first one frees up. Accounts without such a window, like a free Codex plan's 30-day allowance, are left out. Saved resets show only when some expire within 7 days unless `resets: always`. `labels` renames providers and accounts, keyed by provider id, account email, or account id.
+Each meter fills to the account's most-used 5-hour, daily, or weekly window, counting a model-tier window (Claude Fable, Codex Spark) only while the active model uses that tier. A full meter means the account is spent. The current account is bracketed. After each meter comes its reset countdown in its largest unit (`45m`, `28h`, `6d`; hours up to a day and a half): dim while the account has room, in the meter's color once it is spent, since then it says when the account is back. `countdown: spent` keeps only those. In Tern, hovering the segment lists each account's percent and reset time. Accounts without such a window, like a free Codex plan's 30-day allowance, are left out. Saved resets show only when some expire within 7 days unless `resets: always`. `labels` renames providers and accounts, keyed by provider id, account email, or account id.
 
 The `cost` segment shows recorded session costs. For an active provider/model with scheduled pricing, it appends `↑` during peak hours or `↓` off-peak, refreshing at boundaries even while idle. The arrow reflects the current tariff, not past spending; flat-price models and explicit cost overrides have no arrow. See [usage costs and time-based pricing](models.md#usage-costs-and-time-based-pricing) for the UTC schedule and estimation semantics.
 

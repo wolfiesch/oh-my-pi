@@ -60,6 +60,8 @@ export interface StatusLineUsageOptions {
 	providers?: string[];
 	/** Per-account meter in the `accounts` layout. Default `blocks`. */
 	bar?: "blocks" | "spark" | "none";
+	/** Reset countdown after each meter: `all` (default), `spent` (exhausted accounts only), or `none`. */
+	countdown?: "all" | "spent" | "none";
 	/** Saved-reset credits in the `accounts` layout: `expiring` (default) shows them only when some expire within 7 days. */
 	resets?: "always" | "expiring" | "never";
 	/** Display names keyed by provider id, account email, or account id. */

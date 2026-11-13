@@ -146,11 +146,14 @@ export class SessionStatusLine implements StatusLineModel {
 	readonly #autoCompact = signal(true);
 	readonly #vcs = signal<VcsSnapshot | undefined>(undefined);
 	/** The last usage refresh, kept together so both layouts read the same snapshot. */
-	readonly #usage = signal<{
-		quota: StatusFacts["quota"];
-		reports: unknown;
-		context: Parameters<typeof quotaFromReports>[1];
-	} | undefined>(undefined);
+	readonly #usage = signal<
+		| {
+				quota: StatusFacts["quota"];
+				reports: unknown;
+				context: Parameters<typeof quotaFromReports>[1];
+		  }
+		| undefined
+	>(undefined);
 
 	#session: StatusSession;
 	#focusedAgentId: string | undefined;
@@ -213,7 +216,7 @@ export class SessionStatusLine implements StatusLineModel {
 		if (!input) return undefined;
 		const { context, quota, reports } = input;
 		const options = effectiveStatusSettings(this.settings()).segmentOptions.usage;
-		if (options?.layout !== "accounts") return quota;
+		if (options?.layout !== "accounts" || !Array.isArray(reports)) return quota;
 		const providers = options.providers ?? (context.provider ? [context.provider] : []);
 		const accounts = summarizeAccountUsage(reports, {
 			providers,

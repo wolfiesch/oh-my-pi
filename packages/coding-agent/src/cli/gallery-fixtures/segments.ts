@@ -202,7 +202,11 @@ function variantsFor(id: StatusLineSegmentId): readonly SegmentVariantSpec[] {
 				{ label: "warning", facts: { quota: { tier: "Pro", fiveHour: { percent: 65, resetMinutes: 75 } } } },
 				{ label: "error", facts: { quota: { tier: "Pro", fiveHour: { percent: 92, resetMinutes: 75 } } } },
 				{ label: "accounts", options: { usage: { layout: "accounts" } }, facts: accountFacts(1) },
-				{ label: "accounts spark", options: { usage: { layout: "accounts", bar: "spark" } }, facts: accountFacts(0.3) },
+				{
+					label: "accounts spark",
+					options: { usage: { layout: "accounts", bar: "spark" } },
+					facts: accountFacts(0.3),
+				},
 			];
 		}
 		case "tree":

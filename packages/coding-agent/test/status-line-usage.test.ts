@@ -5,11 +5,16 @@ import { quotaFromReports } from "@oh-my-pi/pi-coding-agent/modes/interactive/st
 import { statusLineHost } from "@oh-my-pi/pi-coding-agent/modes/status-line-host";
 import type { StatusFacts, StatusQuota } from "@oh-my-pi/pi-coding-agent/ui/status/facts";
 import { effectiveStatusSettings, segmentView } from "@oh-my-pi/pi-coding-agent/ui/status/segments";
-import type { StatusLineSettings } from "@oh-my-pi/pi-coding-agent/modes/view-model/status-line/types";
+import type {
+	StatusLineSettings,
+	StatusLineUsageOptions,
+} from "@oh-my-pi/pi-coding-agent/modes/view-model/status-line/types";
+import { secondaryStatusSegs } from "../src/ui/status/status-line";
 import {
 	disposeStatusLines,
 	flushStatus,
 	lineText,
+	secondaryRows,
 	secondaryText,
 	segmentText,
 	statusFacts,
@@ -1139,7 +1144,7 @@ describe("usage status-line accounts layout", () => {
 		];
 	}
 
-	async function renderAccounts(modelId: string, resets?: "always" | "expiring" | "never"): Promise<string> {
+	async function accountsLine(modelId: string, usage: StatusLineUsageOptions = {}) {
 		vi.useFakeTimers();
 		const model = { provider: "anthropic", id: modelId, contextWindow: 1_000, input: ["text"] };
 		const reports = accountReports(Date.now());
@@ -1159,33 +1164,63 @@ describe("usage status-line accounts layout", () => {
 				rightSegments: [],
 				secondaryLeftSegments: ["usage"],
 				sessionAccent: false,
-				segmentOptions: { usage: { layout: "accounts", providers: ["anthropic", "openai-codex"], resets } },
+				segmentOptions: { usage: { layout: "accounts", providers: ["anthropic", "openai-codex"], ...usage } },
 			},
 		);
 		line.facts();
 		vi.advanceTimersByTime(2_000);
 		await flushUsageRefresh();
-		return secondaryText(line.settings(), line.facts(), 200)[0] ?? "";
+		return line;
+	}
+
+	async function renderAccounts(modelId: string, usage?: StatusLineUsageOptions): Promise<string> {
+		const line = await accountsLine(modelId, usage);
+		return secondaryText(line.settings(), line.facts(), 200).join("\n");
 	}
 
 	it("meters every subscription account, brackets the current one, and drops free 30-day accounts", async () => {
-		const content = await renderAccounts("claude-fable-5-2");
+		const line = await accountsLine("claude-fable-5-2");
+		const settings = line.settings();
+		const facts = line.facts();
+		const secondary = secondaryText(settings, facts, 200);
+		expect(secondary).toHaveLength(1);
+		expect(lineText(line, 200)).not.toContain("28h");
+		const content = secondary.join("\n");
 
 		// The current account on Fable is bound by its 10% Fable meter; full bars mean exhausted.
-		expect(content).toContain("A [▍░░░] ██▋░ ████ 10% 6d 12h");
-		// A provider with every account spent says when the first one frees up.
-		expect(content).toContain("O ████ 2d 18h");
+		// Each meter carries its countdown in its largest unit, hours until a day and a half.
+		expect(content).toContain("A [▍░░░] 6d  ██▋░ 28h  ████ 4h");
+		expect(content).toContain("O ████ 2d");
 		expect(content).not.toContain("✦");
+		const [usage] = secondaryStatusSegs(settings, facts);
+		expect(usage?.spans.map(span => span.t).join("")).toContain("A [▍░░░] 6d  ██▋░ 28h  ████ 4h");
+		expect(usage?.title).toContain("A a@x (current): 10%, resets ");
+		expect(usage?.title).toContain("O pro@x: spent, resets ");
+		expect(usage?.title).not.toContain("free@x");
+		expect(stripVTControlCharacters(secondaryRows(settings, facts, 200, true).join("\n"))).toContain("O ████ 2d");
 	});
 
 	it("ignores tier meters the active model does not consume", async () => {
 		const content = await renderAccounts("claude-opus-5-5");
 
-		expect(content).toContain("A [░░░░] ██▋░ ████ 0% 6d 12h");
+		expect(content).toContain("A [░░░░] 6d  ██▋░ 28h  ████ 4h");
+	});
+
+	it("can limit countdowns to spent accounts", async () => {
+		const content = await renderAccounts("claude-fable-5-2", { countdown: "spent" });
+
+		expect(content).toContain("A [▍░░░]  ██▋░  ████ 4h · O ████ 2d");
+	});
+
+	it("can hide all countdowns while keeping meters", async () => {
+		const content = await renderAccounts("claude-fable-5-2", { countdown: "none" });
+		expect(content).toContain("A [▍░░░]  ██▋░  ████");
+		expect(content).not.toContain("28h");
+		expect(content).not.toContain("2d");
 	});
 
 	it("shows saved resets when asked to always", async () => {
-		const content = await renderAccounts("claude-fable-5-2", "always");
+		const content = await renderAccounts("claude-fable-5-2", { resets: "always" });
 
 		expect(content).toContain("✦ 4");
 	});
