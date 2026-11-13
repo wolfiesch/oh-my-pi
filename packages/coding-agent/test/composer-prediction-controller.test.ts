@@ -12,6 +12,7 @@ import {
 import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import {
 	ComposerPredictionController,
+	composerPredictionDeadlineMs,
 	parseComposerPrediction,
 	orderComposerPredictions,
 	parseComposerPredictions,
@@ -296,6 +297,19 @@ describe("ComposerPredictionController", () => {
 		// Effort lowered for the side turn alone.
 		expect(cap({ ...reasoning, compat: { supportsPerMessageEffort: true } }, ThinkingLevel.High)).toBe(1024);
 		expect(cap({ ...reasoning, api: "openai-codex-responses" }, ThinkingLevel.High)).toBe(1024);
+	});
+
+	it("waits longer for a prediction only where the side turn reasons at the session's effort", () => {
+		const reasoning = { ...MODEL, reasoning: true };
+		const deadline = (model: object, thinkingLevel: ThinkingLevel) =>
+			composerPredictionDeadlineMs({ model: model as Model, thinkingLevel });
+
+		// Gemini transports cannot lower effort per message: a high-effort pass outlasts 15 s.
+		expect(deadline({ ...reasoning, api: "google-gemini-cli" }, ThinkingLevel.High)).toBe(45_000);
+		expect(deadline({ ...reasoning, api: "google-gemini-cli" }, ThinkingLevel.Off)).toBe(15_000);
+		expect(deadline({ ...reasoning, compat: { supportsPerMessageEffort: true } }, ThinkingLevel.High)).toBe(15_000);
+		expect(deadline({ ...reasoning, api: "openai-codex-responses" }, ThinkingLevel.High)).toBe(15_000);
+		expect(deadline(MODEL, ThinkingLevel.High)).toBe(15_000);
 	});
 
 	it("aborts a stalled prediction at the deadline", async () => {

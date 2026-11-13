@@ -39,6 +39,12 @@ const PREDICTION_MAX_TOKENS = 1024;
 const PREDICTION_MAX_TOKENS_AT_SESSION_EFFORT = 2048;
 /** A prediction that has not arrived by then is no longer worth paying for or showing. */
 const PREDICTION_DEADLINE_MS = 15_000;
+/**
+ * The deadline where the side turn reasons at the session's effort. A high-effort pass on a
+ * large context runs past 15 s (Gemini 4 at high spends 10 to 40 s per turn), which timed
+ * out every such prediction; a late prediction is still worth offering in an empty composer.
+ */
+const PREDICTION_DEADLINE_MS_AT_SESSION_EFFORT = 45_000;
 /** Usage-ledger purpose, so session totals and `/stats` include prediction requests. */
 const USAGE_PURPOSE = "composer-prediction";
 /** Custom entry for a prediction reply. */
@@ -270,23 +276,35 @@ function latestReply(messages: readonly AgentMessage[]): string {
 }
 
 /**
+ * Whether the side turn reasons at the session's effort: the session thinks and the model's
+ * transport has no per-message control to lower it (Anthropic per-message effort, OpenAI
+ * Responses and Codex `configuration_update`).
+ */
+function reasonsAtSessionEffort(session: Pick<AgentViewSession, "model" | "thinkingLevel">): boolean {
+	const { model } = session;
+	if (!model?.reasoning || shouldDisableReasoning(session.thinkingLevel)) return false;
+	const { compat } = model;
+	return !(
+		model.api === "openai-responses" ||
+		model.api === "openai-codex-responses" ||
+		(compat !== undefined && "supportsPerMessageEffort" in compat && compat.supportsPerMessageEffort === true)
+	);
+}
+
+/**
  * Output cap for a prediction on `session`, or `undefined` where a cap would change the request.
- * The side turn reasons at the session's effort when the session thinks and the model's transport
- * has no per-message control to lower it (Anthropic per-message effort, OpenAI Responses and
- * Codex `configuration_update`); at the lowest effort it needs less room.
+ * At the lowest effort the side turn needs less room than at the session's.
  */
 export function composerPredictionMaxTokens(
 	session: Pick<AgentViewSession, "model" | "thinkingLevel" | "ephemeralMaxTokensPreservesRequest">,
 ): number | undefined {
 	if (!session.ephemeralMaxTokensPreservesRequest()) return undefined;
-	const { model } = session;
-	if (!model?.reasoning || shouldDisableReasoning(session.thinkingLevel)) return PREDICTION_MAX_TOKENS;
-	const { compat } = model;
-	const lowersEffort =
-		model.api === "openai-responses" ||
-		model.api === "openai-codex-responses" ||
-		(compat !== undefined && "supportsPerMessageEffort" in compat && compat.supportsPerMessageEffort === true);
-	return lowersEffort ? PREDICTION_MAX_TOKENS : PREDICTION_MAX_TOKENS_AT_SESSION_EFFORT;
+	return reasonsAtSessionEffort(session) ? PREDICTION_MAX_TOKENS_AT_SESSION_EFFORT : PREDICTION_MAX_TOKENS;
+}
+
+/** How long a prediction on `session` may take before it is no longer worth showing. */
+export function composerPredictionDeadlineMs(session: Pick<AgentViewSession, "model" | "thinkingLevel">): number {
+	return reasonsAtSessionEffort(session) ? PREDICTION_DEADLINE_MS_AT_SESSION_EFFORT : PREDICTION_DEADLINE_MS;
 }
 
 /** The reply's alternatives, or its single prediction as the only one when alternatives are off. */
@@ -305,7 +323,8 @@ function parseReply(reply: string, alternatives: boolean): string[] | undefined 
  */
 export class ComposerPredictionController {
 	readonly #ctx: PredictionContext;
-	readonly #deadlineMs: number;
+	/** Fixed deadline overriding {@link composerPredictionDeadlineMs}; tests set it. */
+	readonly #deadlineMs: number | undefined;
 	/** Metrics sink; the global provider when unset. */
 	readonly #meterProvider: MeterProvider | undefined;
 	#abort: AbortController | undefined;
@@ -319,7 +338,7 @@ export class ComposerPredictionController {
 
 	constructor(ctx: PredictionContext, options: { deadlineMs?: number; meterProvider?: MeterProvider } = {}) {
 		this.#ctx = ctx;
-		this.#deadlineMs = options.deadlineMs ?? PREDICTION_DEADLINE_MS;
+		this.#deadlineMs = options.deadlineMs;
 		this.#meterProvider = options.meterProvider;
 	}
 
@@ -446,7 +465,7 @@ export class ComposerPredictionController {
 		// Read before the reply: a message sent while it is pending is not one the prediction could repeat.
 		const typed = source.session.messages.filter(isTypedByUser).map(message => textContent(message.content));
 		const lastReply = latestReply(source.session.messages);
-		const deadline = AbortSignal.timeout(this.#deadlineMs);
+		const deadline = AbortSignal.timeout(this.#deadlineMs ?? composerPredictionDeadlineMs(source.session));
 		let outcome: PredictionOutcome;
 		let offered: number | undefined;
 		try {
