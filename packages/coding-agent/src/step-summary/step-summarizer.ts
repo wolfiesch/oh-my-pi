@@ -9,13 +9,16 @@
  * input tokens whatever the session's context size. The model comes from the
  * `summary` role when configured, else the `tiny` role. Any failure, timeout,
  * or missing model yields no caption: the row stays as it was.
+ *
+ * A step made only of `wait` calls never reaches the model: its job snapshots
+ * caption it locally, and it gets no caption while every job is still running.
  */
 import { type AgentTelemetryConfig, instrumentedCompleteSimple, resolveTelemetry } from "@oh-my-pi/pi-agent-core";
 import type { AssistantMessage, TextContent, ToolResultMessage } from "@oh-my-pi/pi-ai";
 import * as AIError from "@oh-my-pi/pi-ai/error";
 import { parseTextSignature } from "@oh-my-pi/pi-ai/providers/openai-shared";
 import { withCredentialRedaction } from "@oh-my-pi/pi-ai/providers/transform-messages";
-import { isRecord, logger, prompt } from "@oh-my-pi/pi-utils";
+import { isRecord, logger, prompt, sanitizeText } from "@oh-my-pi/pi-utils";
 import type { ModelRegistry } from "../config/model-registry";
 import { roleCandidatePool } from "../config/model-roles";
 import { getModelMatchPreferences, resolveModelRoleValue } from "../config/model-resolver";
@@ -164,6 +167,76 @@ export function normalizeStepSummary(reply: string): string | undefined {
 	return cleaned.length <= MAX_SUMMARY_CHARS ? cleaned : `${cleaned.slice(0, MAX_SUMMARY_CHARS - 1)}…`;
 }
 
+/** Longest job name a local caption quotes. */
+const LOCAL_NAME_CHARS = 80;
+
+/** A step settled without a model request: its caption, or none when the step brought no news. */
+export interface LocalStepSummary {
+	readonly summary: string | undefined;
+}
+
+/**
+ * Settles a step made only of successful `wait` calls without a model
+ * request: the job snapshots in its results already state the outcome. No
+ * caption while every job is still running, since the wait brought no news;
+ * otherwise what finished, failed, or was cancelled. `undefined` for any
+ * other step, including a wait that failed or reports no jobs.
+ */
+export function localStepSummary(input: StepSummaryInput): LocalStepSummary | undefined {
+	const calls = input.message.content.filter(block => block.type === "toolCall");
+	if (calls.length === 0 || calls.some(call => call.name !== "wait")) return undefined;
+	const results = new Map(input.toolResults.map(result => [result.toolCallId, result]));
+	// Waits in one step can report the same job: its last snapshot wins.
+	const jobs = new Map<string, { status: string; name: string; exitCode: number | undefined }>();
+	for (const call of calls) {
+		const result = results.get(call.id);
+		if (!result || result.isError || !isRecord(result.details)) return undefined;
+		const listed = result.details.jobs;
+		if (!Array.isArray(listed) || listed.length === 0) return undefined;
+		for (const job of listed) {
+			if (!isRecord(job) || typeof job.id !== "string" || typeof job.status !== "string") return undefined;
+			// The model's words for the job, else its command line.
+			const named = [job.intent, job.label].find(value => typeof value === "string" && value.trim() !== "");
+			const name = sanitizeText(typeof named === "string" ? named : job.id)
+				.replace(/\s+/g, " ")
+				.trim();
+			jobs.set(job.id, {
+				status: job.status,
+				name: clip(name, LOCAL_NAME_CHARS),
+				exitCode: typeof job.exitCode === "number" ? job.exitCode : undefined,
+			});
+		}
+	}
+	const settled = [...jobs.values()].filter(job => job.status !== "running");
+	if (settled.length === 0) return { summary: undefined };
+	const count = (status: string): number => settled.filter(job => job.status === status).length;
+	const failed = count("failed");
+	const cancelled = count("cancelled");
+	const finished = settled.length - failed - cancelled;
+	let caption: string;
+	if (settled.length === 1) {
+		const only = settled[0]!;
+		const exit = only.exitCode ? ` (exit ${only.exitCode})` : "";
+		const outcome = failed ? `Failed${exit}` : cancelled ? "Cancelled" : "Finished";
+		caption = `${outcome}: ${only.name}`;
+	} else {
+		const tally = (
+			[
+				[failed, "failed"],
+				[cancelled, "cancelled"],
+				[finished, "finished"],
+			] as const
+		).filter(([n]) => n > 0);
+		caption =
+			tally.length === 1
+				? `${settled.length} jobs ${tally[0]![1]}`
+				: `${settled.length} jobs settled: ${tally.map(([n, word]) => `${n} ${word}`).join(", ")}`;
+	}
+	const running = jobs.size - settled.length;
+	if (running > 0) caption += `; ${running} still running`;
+	return { summary: normalizeStepSummary(caption) };
+}
+
 /** Per-session caption service. One instance per event controller; {@link dispose} cancels requests in flight. */
 export class StepSummarizer {
 	readonly #deps: StepSummarizerDeps;
@@ -177,8 +250,11 @@ export class StepSummarizer {
 
 	/** Caption one step; `undefined` when the step needs none or no caption could be produced. */
 	async summarize(input: StepSummaryInput): Promise<string | undefined> {
+		if (this.#abort.signal.aborted) return undefined;
+		const local = localStepSummary(input);
+		if (local) return local.summary === undefined ? undefined : this.#remember(local.summary);
 		const digest = buildStepDigest(input, this.#recent);
-		if (!digest || this.#abort.signal.aborted) return undefined;
+		if (!digest) return undefined;
 		const { settings, registry } = this.#deps;
 		// A dedicated id keeps caption traffic out of the foreground session's provider state and prompt cache.
 		const sessionId = `${this.#deps.sessionId}-step-summary`;
@@ -229,9 +305,7 @@ export class StepSummarizer {
 			const reply = replyText(response.content);
 			const summary = normalizeStepSummary(obfuscator ? obfuscator.deobfuscate(reply) : reply);
 			if (!summary) return undefined;
-			this.#recent.push(summary);
-			if (this.#recent.length > RECENT_SUMMARIES) this.#recent.shift();
-			return summary;
+			return this.#remember(summary);
 		} catch (error) {
 			if (!this.#abort.signal.aborted) {
 				const message = error instanceof Error ? error.message : String(error);
@@ -240,6 +314,13 @@ export class StepSummarizer {
 			}
 			return undefined;
 		}
+	}
+
+	/** Keeps `summary` among the captions later digests quote. */
+	#remember(summary: string): string {
+		this.#recent.push(summary);
+		if (this.#recent.length > RECENT_SUMMARIES) this.#recent.shift();
+		return summary;
 	}
 
 	/** Surface an account-level rejection once; transient failures stay in the debug log. */

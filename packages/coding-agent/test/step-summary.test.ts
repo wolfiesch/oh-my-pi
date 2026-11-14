@@ -190,4 +190,55 @@ describe("StepSummarizer requests", () => {
 		expect(record).toHaveBeenCalledWith(0.002);
 		expect(onUsage).toHaveBeenCalledWith(reply);
 	});
+
+	const waited = (jobs: readonly Record<string, unknown>[]) => ({
+		message: assistant([{ type: "toolCall", id: "w", name: "wait", arguments: {} }]),
+		toolResults: [{ ...result("w", "…"), toolName: "wait", details: { op: "wait", jobs } }],
+	});
+	const job = (id: string, status: string, extra: Record<string, unknown> = {}) => ({
+		id,
+		type: "bash",
+		status,
+		label: `cmd ${id}`,
+		durationMs: 1000,
+		...extra,
+	});
+
+	it("captions a wait-only step from its job snapshots without a model request, and not at all while nothing settled", async () => {
+		const complete = vi.spyOn(ai, "completeSimple");
+		const service = summarizer(() => {});
+
+		// Every job still running: the wait brought no news.
+		expect(await service.summarize(waited([job("bg_1", "running"), job("bg_2", "running")]))).toBe(undefined);
+		expect(
+			await service.summarize(
+				waited([job("bg_1", "failed", { intent: "Run the\ttui tests", exitCode: 1 }), job("bg_2", "running")]),
+			),
+		).toBe("Failed (exit 1): Run the tui tests; 1 still running");
+		expect(await service.summarize(waited([job("bg_2", "completed")]))).toBe("Finished: cmd bg_2");
+		expect(await service.summarize(waited([job("a", "completed"), job("b", "completed")]))).toBe("2 jobs finished");
+		expect(
+			await service.summarize(
+				waited([job("a", "completed"), job("b", "completed"), job("c", "cancelled"), job("d", "running")]),
+			),
+		).toBe("3 jobs settled: 1 cancelled, 2 finished; 1 still running");
+		expect(complete).not.toHaveBeenCalled();
+	});
+
+	it("still asks the model about a wait that failed or shares its step with other tools", async () => {
+		const reply = {
+			role: "assistant",
+			content: [{ type: "text", text: "Checked the job" }],
+			stopReason: "stop",
+		} as never;
+		const complete = vi.spyOn(ai, "completeSimple").mockResolvedValue(reply);
+		const service = summarizer(() => {});
+		const errored = waited([job("bg_1", "running")]);
+		errored.toolResults[0]!.isError = true;
+		expect(await service.summarize(errored)).toBe("Checked the job");
+		const mixed = waited([job("bg_1", "running")]);
+		mixed.message.content.push({ type: "toolCall", id: "a", name: "bash", arguments: { command: "ls" } });
+		expect(await service.summarize(mixed)).toBe("Checked the job");
+		expect(complete).toHaveBeenCalledTimes(2);
+	});
 });
