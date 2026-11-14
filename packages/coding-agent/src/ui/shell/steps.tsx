@@ -1,18 +1,22 @@
 /** @jsxImportSource @oh-my-pi/pi-tui */
 /**
- * Steps: natively a tool-calling step whose caption the caption model wrote
- * (`display.stepSummaries`) reads summary-first, the way Tern folds a run of
- * work: a collapsible `omp.step` section whose head is the caption, then the
- * step's activity and time at the right edge (`Found the pinned build  Bash ×2
- * · 1 thought  5.2s`), over the step's tool and thinking blocks and its usage
- * metrics. Consecutive steps are one `omp.steps` list.
+ * Steps: natively each tool-calling step reads summary-first, the way Tern
+ * folds a run of work: a collapsible `omp.step` section whose head is what the
+ * step did, then the step's activity and time at the right edge (`Found the
+ * pinned build  Bash ×2 · 1 thought  5.2s`), over the step's tool and thinking
+ * blocks and its usage metrics. The head line is the caption the caption model
+ * wrote (`display.stepSummaries`) once one lands, until then (or without
+ * captions) the first tool call's stated intent, else the first call's verb and
+ * target. Consecutive steps are one `omp.steps` list.
  *
- * A step is the tool and thinking blocks right above a captioned usage row
- * (blocks that draw nothing may sit between), when at least one of them is a
- * tool call, shown or hidden; any other block above ends it. The terminal
- * transcript has no steps: it keeps its own rows. Used by {@link Transcript.nativeNodes}.
+ * A step is a run of tool and thinking blocks (blocks that draw nothing may sit
+ * between) holding at least one tool call, shown or hidden. It ends at its usage
+ * row, at thinking that follows its tool calls (the next model call), at any
+ * other block, or with the transcript. The terminal transcript has no steps: it
+ * keeps its own rows. Used by {@link Transcript.nativeNodes}.
  */
-import { type Accessor, type JSXNode, type Reactive, read, type Signal, signal, type UiNode } from "@oh-my-pi/pi-tui";
+import { type Accessor, type JSXNode, type Reactive, type Signal, signal, type UiNode } from "@oh-my-pi/pi-tui";
+import { flattenLine, stripControl } from "@oh-my-pi/pi-tui/text/sanitize";
 import type { TspSpan } from "@oh-my-pi/pi-wire";
 import { mountNode } from "./views";
 
@@ -33,8 +37,9 @@ export interface BlockStep {
 	readonly metrics: () => UiNode;
 }
 
-/** What {@link captionedSteps} needs of a transcript block. */
+/** What {@link toolSteps} needs of a transcript block. */
 export interface StepBlock {
+	/** Set on a usage row: it ends the step above it. */
 	readonly step: Pick<BlockStep, "summary"> | undefined;
 	readonly native: Accessor<readonly UiNode[]>;
 }
@@ -44,6 +49,10 @@ export interface StepWork {
 	readonly kind: "tool" | "thought";
 	/** The tool's verb as its head shows it ("Bash", "Edit"); empty for a thought. */
 	readonly label: string;
+	/** The model's stated intent for a tool call, as one line; empty without one and for a thought. */
+	readonly intent: string;
+	/** A tool call by its verb and target ("Read src/a.ts"), for a step no call of which states an intent; empty for a thought. */
+	readonly headline: string;
 	/** A tool's run time; zero for a thought, whose time is the model call's. */
 	readonly tookMs: number;
 	readonly live: boolean;
@@ -51,10 +60,12 @@ export interface StepWork {
 	readonly exit: number | undefined;
 }
 
-/** A step among the shown blocks: the block that closes it, and the work its blocks hold. */
+/** A step among the shown blocks: where its blocks end, whether its usage row sits there, and the work its blocks hold. */
 export interface StepSpan {
-	/** Index of the usage block that closes the step. */
+	/** Index of the block that ends the step: its usage row (`usage`), else the first block after it (or the block count). */
 	readonly end: number;
+	/** The block at `end` is the step's usage row, which the step draws as its metrics. */
+	readonly usage: boolean;
 	readonly work: readonly StepWork[];
 }
 
@@ -73,6 +84,11 @@ function roleOf(node: UiNode): string {
 	return typeof role === "string" ? role : "";
 }
 
+/** Model- and call-supplied text as one sanitized line. */
+function oneLine(value: unknown): string {
+	return typeof value === "string" ? flattenLine(stripControl(value)) : "";
+}
+
 function toolWork(node: UiNode, fallbackLabel: string): StepWork {
 	const status = propOf(node, "status");
 	const code = propOf(node, "exit");
@@ -83,9 +99,13 @@ function toolWork(node: UiNode, fallbackLabel: string): StepWork {
 	const title = propOf(node, "title");
 	const heading =
 		typeof title === "string" ? title : Array.isArray(title) ? title.map((piece: TspSpan) => piece.t).join("") : "";
+	const label = heading.trim() || fallbackLabel;
+	const target = oneLine(propOf(node, "target")) || oneLine(propOf(node, "command"));
 	return {
 		kind: "tool",
-		label: heading.trim() || fallbackLabel,
+		label,
+		intent: oneLine(propOf(node, "intent")),
+		headline: target ? `${label} ${target}` : label,
 		tookMs: Math.max(0, ran),
 		live: status === "running" || status === "pending" || status === "ask",
 		failed: status === "error" || exit !== undefined,
@@ -121,6 +141,8 @@ function nodeWork(node: UiNode): StepWork[] | undefined {
 			thoughts.push({
 				kind: "thought",
 				label: "",
+				intent: "",
+				headline: "",
 				tookMs: 0,
 				live: childRole === "omp.thinking.live",
 				failed: false,
@@ -148,27 +170,48 @@ function blockWork(block: StepBlock): StepWork[] | undefined {
 }
 
 /**
- * Steps among `blocks`, each as its first block's index mapped to its span:
- * a block with a caption (`step.summary`) and the blocks above it that
- * {@link blockWork} accepts, when at least one is a tool call. Reactive.
+ * Tool-calling steps among `blocks`, each as its first block's index mapped to
+ * its span: a run of blocks {@link blockWork} accepts holding at least one tool
+ * call. A step ends at a usage row (`step`), at thinking that follows its tool
+ * calls (the next model call), at any block {@link blockWork} refuses, or with
+ * the blocks. Reactive.
  */
-export function captionedSteps(blocks: readonly StepBlock[]): Map<number, StepSpan> | undefined {
+export function toolSteps(blocks: readonly StepBlock[]): Map<number, StepSpan> | undefined {
 	let steps: Map<number, StepSpan> | undefined;
-	for (let end = 0; end < blocks.length; end++) {
-		const closer = blocks[end]!.step;
-		if (!closer || !read(closer.summary)) continue;
-		let start = end;
-		let tools = false;
-		const work: StepWork[] = [];
-		for (let at = end - 1; at >= 0; at--) {
-			const items = blockWork(blocks[at]!);
-			if (!items) break;
-			work.unshift(...items);
-			tools ||= items.some(item => item.kind === "tool");
-			start = at;
+	// The open run's first block, the first block drawing nothing right before it, its work, and whether it called a tool.
+	let start = -1;
+	let lead = -1;
+	let tools = false;
+	let work: StepWork[] = [];
+	const close = (end: number, usage: boolean): void => {
+		if (tools) (steps ??= new Map()).set(start, { end, usage, work });
+		start = -1;
+		lead = -1;
+		tools = false;
+		work = [];
+	};
+	for (let at = 0; at < blocks.length; at++) {
+		const block = blocks[at]!;
+		if (block.step) {
+			close(at, true);
+			continue;
 		}
-		if (tools) (steps ??= new Map()).set(start, { end, work });
+		const items = blockWork(block);
+		if (!items) {
+			close(at, false);
+			continue;
+		}
+		if (items.length === 0) {
+			if (start < 0 && lead < 0) lead = at;
+			continue;
+		}
+		const tool = items.some(item => item.kind === "tool");
+		if (!tool && tools) close(at, false);
+		if (start < 0) start = lead < 0 ? at : lead;
+		tools ||= tool;
+		work.push(...items);
 	}
+	close(blocks.length, false);
 	return steps;
 }
 
@@ -220,11 +263,14 @@ export interface StepState {
 	/** The step's blocks' native nodes, in order. */
 	readonly members: readonly UiNode[];
 	readonly work: readonly StepWork[];
+	/** The head line: the caption once the caption model wrote one, else the step's first intent or tool call. */
 	readonly summary: string;
-	/** The model call's time. */
+	/** `summary` is the caption (it wraps freely) rather than an intent or tool call (two lines at most). */
+	readonly captioned: boolean;
+	/** The model call's time once it reported; zero before. */
 	readonly durationMs: number;
-	/** The usage metrics node at the step's foot. */
-	readonly metrics: UiNode;
+	/** The usage metrics node at the step's foot; none until the model call reports. */
+	readonly metrics: UiNode | undefined;
 	/** The step ends the transcript: it stays open. */
 	readonly tail: boolean;
 }
@@ -244,6 +290,8 @@ function sameWork(a: readonly StepWork[], b: readonly StepWork[]): boolean {
 		if (
 			left.kind !== right.kind ||
 			left.label !== right.label ||
+			left.intent !== right.intent ||
+			left.headline !== right.headline ||
 			left.tookMs !== right.tookMs ||
 			left.live !== right.live ||
 			left.failed !== right.failed ||
@@ -258,6 +306,7 @@ function sameWork(a: readonly StepWork[], b: readonly StepWork[]): boolean {
 export function sameStep(previous: StepState, next: StepState): boolean {
 	if (
 		previous.summary !== next.summary ||
+		previous.captioned !== next.captioned ||
 		previous.durationMs !== next.durationMs ||
 		previous.metrics !== next.metrics ||
 		previous.tail !== next.tail ||
@@ -295,7 +344,14 @@ export function stepRun(initial: StepState): StepRun {
 				tone={() => (failed() ? "error" : undefined)}
 			>
 				<row key="head" role="omp.step.head" gap="md" align="baseline">
-					<text role="omp.step.summary" grow={1} wrap="word" spans={() => [{ t: state().summary }]} />
+					<text
+						role="omp.step.summary"
+						grow={1}
+						wrap="word"
+						lines={() => (state().captioned ? undefined : 2)}
+						truncate={() => (state().captioned ? undefined : "end")}
+						spans={() => [{ t: state().summary }]}
+					/>
 					<row role="omp.step.meta" gap="md" align="baseline" basis="content">
 						<text role="omp.step.tools" wrap="none" spans={() => stepActivitySpans(state().work)} />
 						{() =>
@@ -305,14 +361,17 @@ export function stepRun(initial: StepState): StepRun {
 								<text
 									role="omp.step.duration"
 									wrap="none"
-									spans={[{ s: "muted", t: formatStepDuration(tookMs()) }]}
+									spans={[{ s: "muted", t: tookMs() > 0 ? formatStepDuration(tookMs()) : "" }]}
 								/>
 							)
 						}
 					</row>
 				</row>
 				{() => state().members}
-				{() => state().metrics}
+				{() => {
+					const { metrics } = state();
+					return metrics ? [metrics] : [];
+				}}
 			</section>
 		),
 		"A step",

@@ -41,12 +41,13 @@ import { type Block, defineRolePainter, type PaintContext } from "@oh-my-pi/pi-t
 import { stripEscapes } from "@oh-my-pi/pi-tui/text/ansi";
 import {
 	type BlockStep,
-	captionedSteps,
 	sameStep,
 	type StepInfo,
 	type StepRun,
+	type StepSpan,
 	type StepState,
 	stepRun,
+	toolSteps,
 } from "./steps";
 import { mountNode, type ViewEntry, ViewList } from "./views";
 
@@ -87,9 +88,10 @@ export interface BlockOptions {
 	 */
 	readonly inline?: boolean;
 	/**
-	 * The block is a usage row that may close a step. Natively, once it carries a caption and the
-	 * tool and thinking blocks above it include a tool call, the whole step reads summary-first
-	 * under one `omp.step` section (the row itself giving way to its metrics line); see {@link captionedSteps}.
+	 * The block is a usage row that may close a step. Natively the tool and thinking blocks above
+	 * it that include a tool call read summary-first under one `omp.step` section, headed by the
+	 * step's first intent or tool call until the row carries a caption; the row itself gives way to
+	 * its metrics line (see {@link toolSteps}).
 	 */
 	readonly step?: StepInfo;
 }
@@ -350,15 +352,14 @@ export class Transcript {
 	 * reused while its run starts with the same block and settles with its
 	 * last member.
 	 *
-	 * On a terminal that takes omp's stylesheet (feature `styles`), a block
-	 * with a step caption and the tool and thinking blocks right above it are
-	 * one summary-first `omp.step` section (see {@link captionedSteps});
-	 * consecutive steps share one `omp.steps` list. A compact run never
-	 * reaches across a step.
+	 * On a terminal that takes omp's stylesheet (feature `styles`), a run of
+	 * tool and thinking blocks that includes a tool call is one summary-first
+	 * `omp.step` section (see {@link toolSteps}); consecutive steps share one
+	 * `omp.steps` list. A compact run never reaches across a step.
 	 */
 	readonly nativeNodes: Accessor<readonly UiNode[]> = () => {
 		const shown = this.#shown.entries();
-		const spans = this.#host?.feature?.("styles") ? captionedSteps(shown) : undefined;
+		const spans = this.#host?.feature?.("styles") ? toolSteps(shown) : undefined;
 		const out: UiNode[] = [];
 		const runs = new Map<UiNode, CompactRun>();
 		const steps = new Map<UiNode, StepRun>();
@@ -384,8 +385,8 @@ export class Transcript {
 				// Consecutive steps read as one list. A step never settles: a block joining it may still be live.
 				const group: UiNode[] = [];
 				for (let span = spans.get(index); span; span = spans.get(index)) {
-					group.push(this.#step(shown, index, span.end, span.work, steps));
-					index = span.end + 1;
+					group.push(this.#step(shown, index, span, steps));
+					index = span.usage ? span.end + 1 : span.end;
 				}
 				out.push(this.#wrap(group, group[0]!, "omp.steps", false, runs));
 				continue;
@@ -405,28 +406,28 @@ export class Transcript {
 		return out;
 	};
 
-	/** The section of the step `shown[start..end]` (`end` closes it), reused while the same block closes it. */
-	#step(
-		shown: readonly TranscriptBlock[],
-		start: number,
-		end: number,
-		work: StepState["work"],
-		steps: Map<UiNode, StepRun>,
-	): UiNode {
-		const closer = shown[end]!;
-		const info = closer.step!;
+	/** The section of the step `shown[start..span.end]`, reused while the same block leads it. */
+	#step(shown: readonly TranscriptBlock[], start: number, span: StepSpan, steps: Map<UiNode, StepRun>): UiNode {
+		const lead = shown[start]!;
+		const closer = span.usage ? shown[span.end] : undefined;
+		const info = closer?.step;
+		const caption = (info && read(info.summary)) ?? "";
+		const first = span.work.find(item => item.kind === "tool" && item.intent !== "");
+		const head = span.work.find(item => item.kind === "tool");
+		const summary = caption || first?.intent || head?.headline || "";
 		const next: StepState = {
-			members: shown.slice(start, end).flatMap(block => block.native()),
-			work,
-			summary: read(info.summary) ?? "",
-			durationMs: info.durationMs ?? 0,
-			metrics: info.metrics(),
-			tail: end === shown.length - 1,
+			members: shown.slice(start, span.end).flatMap(block => block.native()),
+			work: span.work,
+			summary,
+			captioned: caption !== "",
+			durationMs: info?.durationMs ?? 0,
+			metrics: info?.metrics(),
+			tail: (span.usage ? span.end + 1 : span.end) === shown.length,
 		};
-		let step = this.#steps.get(closer.node);
+		let step = this.#steps.get(lead.node);
 		if (!step) step = stepRun(next);
 		else if (!sameStep(step.state.peek(), next)) step.state.set(next);
-		steps.set(closer.node, step);
+		steps.set(lead.node, step);
 		return step.node;
 	}
 

@@ -22,7 +22,7 @@ function toolBlock(
 	transcript: Transcript,
 	title: string,
 	took: number,
-	options?: { exit?: number; hidden?: boolean },
+	options?: { exit?: number; hidden?: boolean; intent?: string; target?: string },
 ): TranscriptBlock {
 	return transcript.append(() => (
 		<tool
@@ -33,6 +33,8 @@ function toolBlock(
 			took={took}
 			exit={options?.exit}
 			hidden={options?.hidden}
+			intent={options?.intent}
+			target={options?.target}
 			collapsible
 			collapsed
 		/>
@@ -143,26 +145,55 @@ describe("native captioned steps", () => {
 		});
 	});
 
-	it("regroups the step when its caption lands, without remounting its blocks", () => {
+	it("forms the step from its first tool call, headed by its intent until the caption lands, without remounting its blocks", () => {
 		const transcript = transcriptOn();
 		const think = thoughtBlock(transcript);
-		const call = toolBlock(transcript, "Read", 100);
+		const call = toolBlock(transcript, "Read", 100, { intent: "Check the config", target: "config.json" });
 		const { block: usage, summary } = usageBlock(transcript, 2000);
 		createRoot(() => {
-			// No caption yet: the blocks stay where Tern's own fold can gather them.
-			expect(entries(transcript.nativeNodes())).toEqual([nodeOf(think), nodeOf(call), nodeOf(usage)]);
+			const first = transcript.nativeNodes();
+			expect(entries(first)).toEqual([[[nodeOf(think), nodeOf(call)]]]);
+			// Uncaptioned: the head is the call's intent, held to two lines.
+			const head = find(first[0]!, "omp.step.summary")!;
+			expect(plain(head)).toBe("Check the config");
+			expect(head.props()).toMatchObject({ lines: 2, truncate: "end" });
+			// The usage row's metrics still close the step.
+			expect(roleOf(find(first[0]!, "omp.step")!.children().at(-1)!)).toBe("omp.usage.turn");
+			expect(first.flatMap(node => findAll([node], "omp.usage.turn"))).toHaveLength(1);
 
 			summary.set("Read the config");
 			const grouped = transcript.nativeNodes();
 			expect(entries(grouped)).toEqual([[[nodeOf(think), nodeOf(call)]]]);
+			expect(plain(find(grouped[0]!, "omp.step.summary"))).toBe("Read the config");
 			// The tail step stays open while it ends the transcript.
 			expect(find(grouped[0]!, "omp.step")!.props()).toMatchObject({ collapsed: false });
 			expect(nodeOf(think).disposed).toBe(false);
 			expect(nodeOf(call).disposed).toBe(false);
+			void usage;
 
 			// A block after it folds the step.
 			answerBlock(transcript, "Next.");
 			expect(find(transcript.nativeNodes()[0]!, "omp.step")!.props()).toMatchObject({ collapsed: true });
+		});
+	});
+
+	it("heads a step by its first call's verb and target when no call states an intent, and by the first intent when one does", () => {
+		const transcript = transcriptOn();
+		toolBlock(transcript, "Read", 100, { target: "src/a.ts" });
+		toolBlock(transcript, "Bash", 100, { intent: "Run the tests" });
+		createRoot(() => {
+			const nodes = transcript.nativeNodes();
+			// No usage row yet: the step is the whole open tail, with no metrics and no time to show.
+			const step = find(nodes[0]!, "omp.step")!;
+			expect(plain(find(step, "omp.step.summary"))).toBe("Run the tests");
+			expect(step.children().some(child => roleOf(child) === "omp.usage.turn")).toBe(false);
+			expect(step.props()).toMatchObject({ collapsed: false });
+		});
+
+		const bare = transcriptOn();
+		toolBlock(bare, "Read", 100, { target: "src/a.ts" });
+		createRoot(() => {
+			expect(plain(find(bare.nativeNodes()[0]!, "omp.step.summary"))).toBe("Read src/a.ts");
 		});
 	});
 
