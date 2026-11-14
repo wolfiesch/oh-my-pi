@@ -18,6 +18,7 @@ import { parseTspApc } from "@oh-my-pi/pi-tui/native/apc";
 import { NativeBackend } from "@oh-my-pi/pi-tui/native/backend";
 import { registerBlob } from "@oh-my-pi/pi-tui/native/blobs";
 import { BLOB_REPLY_MS, TspConnection } from "@oh-my-pi/pi-tui/native/connection";
+import { OMP_STYLES, OMP_STYLESHEET } from "@oh-my-pi/pi-tui/native/styles";
 import type { TspDocComment, TspOp } from "@oh-my-pi/pi-wire";
 import { FakeTern, type FakeTernOptions, ManualClock, sha256 } from "./fake-tern";
 
@@ -1103,6 +1104,31 @@ describe("native pacing and transport", () => {
 		expect(regions(h, "main")).toEqual([{ k: "text", p: { text: "kept" } }]);
 		// Only the live regions' frame, sent before the terminal said it lost the surface, was refused.
 		expect(h.tern.errors).toEqual(["frame for unopened surface s:t"]);
+	});
+
+	it("installs omp's stylesheet once per surface, before its first frame, on a terminal with styles", async () => {
+		const h = await mount(() => ({ main: <text>hi</text> }), { features: ["blobs", "settle", "adopt", "styles"] });
+		const sheets = () => h.tern.received.filter(message => message.verb === "s");
+		expect(h.tern.sent("s")).toEqual([{ sf: "s:t", name: OMP_STYLESHEET, css: OMP_STYLES }]);
+		expect(h.tern.received.findIndex(message => message.verb === "s")).toBeLessThan(
+			h.tern.received.findIndex(message => message.verb === "f"),
+		);
+		// The terminal keeps the sheet with an adopted surface.
+		h.backend.stop();
+		h.backend.start(h.connection);
+		h.settle();
+		expect(sheets()).toHaveLength(1);
+		// A surface closed for good, or one the terminal lost, is opened fresh and styled again.
+		h.backend.stop(false);
+		h.backend.start(h.connection);
+		h.settle();
+		expect(sheets()).toHaveLength(2);
+		expect(h.tern.errors).toEqual([]);
+	});
+
+	it("sends no stylesheet to a terminal without styles", async () => {
+		const h = await mount(() => ({ main: <text>hi</text> }));
+		expect(h.tern.sent("s")).toEqual([]);
 	});
 });
 

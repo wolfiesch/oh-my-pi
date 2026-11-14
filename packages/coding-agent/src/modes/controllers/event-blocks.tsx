@@ -2,7 +2,8 @@
 /** Transcript blocks the event controller mounts for session events (recap, usage row, TTSR, todo reminder). */
 import type { JSXNode, Reactive } from "@oh-my-pi/pi-tui";
 import type { NotificationRule } from "../../session/transcript/ttsr-notification";
-import { UsageRow, type UsageRowProps } from "../../ui/overlays/panels/usage-row";
+import { UsageMetricsRow, UsageRow, type UsageRowProps } from "../../ui/overlays/panels/usage-row";
+import type { StepInfo } from "../../ui/shell/steps";
 import { Recap, type ReminderTodo, TodoReminder, TtsrNotice } from "../../ui/transcript/messages/notices";
 
 /** The idle recap line. */
@@ -17,6 +18,11 @@ export function usageRowBlock(props: UsageRowProps): JSXNode {
 			<UsageRow {...props} />
 		</col>
 	);
+}
+
+/** What lets a usage row with a caption close a summary-first step natively: its caption, model-call time, and metrics line. */
+export function usageStep(props: UsageRowProps): StepInfo {
+	return { summary: props.summary, durationMs: props.durationMs, metrics: () => <UsageMetricsRow {...props} /> };
 }
 
 /**

@@ -44,7 +44,7 @@ import { normalizeBlobExtension } from "../../utils/image-format";
 import { imageAttachmentSource } from "../../utils/image-source";
 import { previewLine, TRUNCATE_LENGTHS } from "../../utils/render-utils";
 import { decodeStreamedToolArgs, streamingStringKeysForTool } from "../controllers/tool-args-reveal";
-import { recapBlock, usageRowBlock } from "../controllers/event-blocks";
+import { recapBlock, usageRowBlock, usageStep } from "../controllers/event-blocks";
 import { extractVisibleAssistantText } from "../rpc/rpc-live";
 import {
 	cfgComposerRecallClearedDrafts,
@@ -485,9 +485,8 @@ export class UiHelpers {
 				const durationMs = pendingUsageDuration;
 				const ttftMs = pendingUsageTtft;
 				const turnElapsed = pendingUsageTurnElapsed;
-				ctx.present(() =>
-					usageRowBlock({ usage, durationMs, ttftMs, timestamp, turnElapsedMs: turnElapsed, summary }),
-				);
+				const row = { usage, durationMs, ttftMs, timestamp, turnElapsedMs: turnElapsed, summary };
+				ctx.present(() => usageRowBlock(row), { step: usageStep(row) });
 			}
 			pendingUsage = undefined;
 			pendingUsageDuration = undefined;

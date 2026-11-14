@@ -27,6 +27,7 @@ import {
 	onCleanup,
 	type Owner,
 	provide,
+	read,
 	runWithOwner,
 	type Signal,
 	settle,
@@ -38,6 +39,15 @@ import {
 } from "@oh-my-pi/pi-tui";
 import { type Block, defineRolePainter, type PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { stripEscapes } from "@oh-my-pi/pi-tui/text/ansi";
+import {
+	type BlockStep,
+	captionedSteps,
+	sameStep,
+	type StepInfo,
+	type StepRun,
+	type StepState,
+	stepRun,
+} from "./steps";
 import { mountNode, type ViewEntry, ViewList } from "./views";
 
 /** A block in the transcript. */
@@ -53,6 +63,8 @@ export interface TranscriptBlock extends ViewEntry {
 	 * edge-trimming wrapper, or an inline block's children (see {@link BlockOptions.inline}).
 	 */
 	readonly native: Accessor<readonly UiNode[]>;
+	/** The step this block closes, when it is a usage row that may (see {@link BlockOptions.step}). */
+	readonly step: BlockStep | undefined;
 }
 
 /** Options of {@link Transcript.append}. */
@@ -74,6 +86,12 @@ export interface BlockOptions {
 	 * its spacers, as Tern lays out omp's start screen). Only with {@link spacedBelow}.
 	 */
 	readonly inline?: boolean;
+	/**
+	 * The block is a usage row that may close a step. Natively, once it carries a caption and the
+	 * tool and thinking blocks above it include a tool call, the whole step reads summary-first
+	 * under one `omp.step` section (the row itself giving way to its metrics line); see {@link captionedSteps}.
+	 */
+	readonly step?: StepInfo;
 }
 
 /** What the transcript needs from the running host. */
@@ -84,6 +102,8 @@ export interface TranscriptHost {
 	replayHistory(): void;
 	/** Describe again the settled block holding `node` (Tern dropped its description). */
 	redescribe(node: UiNode): void;
+	/** Whether the terminal advertises TSP feature `name` (reactive). */
+	feature?(name: string): boolean;
 }
 
 const NOT_COMPACT: Accessor<boolean> = () => false;
@@ -132,6 +152,8 @@ export class Transcript {
 	readonly #holds = new WeakMap<UiNode, BlockHolds>();
 	/** Native wrappers of compact runs, keyed by the run's first member. */
 	#wrappers = new Map<UiNode, CompactRun>();
+	/** Native sections of captioned steps, keyed by the node of the usage row that closes each. */
+	#steps = new Map<UiNode, StepRun>();
 	#host: TranscriptHost | undefined;
 	#insertionPoint: TranscriptBlock | undefined;
 
@@ -309,6 +331,8 @@ export class Transcript {
 		this.#blocks.clear();
 		for (const run of this.#wrappers.values()) run.dispose();
 		this.#wrappers.clear();
+		for (const step of this.#steps.values()) step.dispose();
+		this.#steps.clear();
 		if (options?.history) this.#host?.replayHistory();
 	}
 
@@ -325,17 +349,48 @@ export class Transcript {
 	 * compact blocks wrapped in one gapless `col` (reactive). A wrapper is
 	 * reused while its run starts with the same block and settles with its
 	 * last member.
+	 *
+	 * On a terminal that takes omp's stylesheet (feature `styles`), a block
+	 * with a step caption and the tool and thinking blocks right above it are
+	 * one summary-first `omp.step` section (see {@link captionedSteps});
+	 * consecutive steps share one `omp.steps` list. A compact run never
+	 * reaches across a step.
 	 */
 	readonly nativeNodes: Accessor<readonly UiNode[]> = () => {
+		const shown = this.#shown.entries();
+		const spans = this.#host?.feature?.("styles") ? captionedSteps(shown) : undefined;
 		const out: UiNode[] = [];
 		const runs = new Map<UiNode, CompactRun>();
+		const steps = new Map<UiNode, StepRun>();
 		let run: TranscriptBlock[] = [];
 		const flush = (): void => {
 			if (run.length === 1) out.push(...run[0]!.native());
-			else if (run.length > 1) out.push(this.#wrap(run, runs));
+			else if (run.length > 1)
+				out.push(
+					this.#wrap(
+						run.flatMap(block => block.native()),
+						run[0]!.node,
+						"omp.compact",
+						run.every(block => isSettled(block.node)),
+						runs,
+					),
+				);
 			run = [];
 		};
-		for (const block of this.#shown.entries()) {
+		let index = 0;
+		while (index < shown.length) {
+			if (spans?.has(index)) {
+				flush();
+				// Consecutive steps read as one list. A step never settles: a block joining it may still be live.
+				const group: UiNode[] = [];
+				for (let span = spans.get(index); span; span = spans.get(index)) {
+					group.push(this.#step(shown, index, span.end, span.work, steps));
+					index = span.end + 1;
+				}
+				out.push(this.#wrap(group, group[0]!, "omp.steps", false, runs));
+				continue;
+			}
+			const block = shown[index++]!;
 			if (block.compact()) run.push(block);
 			else {
 				flush();
@@ -345,16 +400,47 @@ export class Transcript {
 		flush();
 		for (const [first, wrapper] of this.#wrappers) if (runs.get(first) !== wrapper) wrapper.dispose();
 		this.#wrappers = runs;
+		for (const [closer, step] of this.#steps) if (steps.get(closer) !== step) step.dispose();
+		this.#steps = steps;
 		return out;
 	};
 
-	#wrap(run: readonly TranscriptBlock[], runs: Map<UiNode, CompactRun>): UiNode {
-		const first = run[0]!.node;
-		const members = run.flatMap(block => block.native());
+	/** The section of the step `shown[start..end]` (`end` closes it), reused while the same block closes it. */
+	#step(
+		shown: readonly TranscriptBlock[],
+		start: number,
+		end: number,
+		work: StepState["work"],
+		steps: Map<UiNode, StepRun>,
+	): UiNode {
+		const closer = shown[end]!;
+		const info = closer.step!;
+		const next: StepState = {
+			members: shown.slice(start, end).flatMap(block => block.native()),
+			work,
+			summary: read(info.summary) ?? "",
+			durationMs: info.durationMs ?? 0,
+			metrics: info.metrics(),
+			tail: end === shown.length - 1,
+		};
+		let step = this.#steps.get(closer.node);
+		if (!step) step = stepRun(next);
+		else if (!sameStep(step.state.peek(), next)) step.state.set(next);
+		steps.set(closer.node, step);
+		return step.node;
+	}
+
+	#wrap(
+		members: readonly UiNode[],
+		first: UiNode,
+		role: string,
+		settled: boolean,
+		runs: Map<UiNode, CompactRun>,
+	): UiNode {
 		let wrapper = this.#wrappers.get(first);
 		if (wrapper) wrapper.members.set(members);
-		else wrapper = compactRun(members);
-		if (run.every(block => isSettled(block.node))) settle(wrapper.node);
+		else wrapper = compactRun(members, role);
+		if (settled) settle(wrapper.node);
 		runs.set(first, wrapper);
 		return wrapper.node;
 	}
@@ -397,15 +483,27 @@ export class Transcript {
 		// as does an action nothing inside it handled (a task card's agent row). Natively the
 		// block's own nodes are the top of the path: they carry the fallbacks too.
 		this.#fallback(entry.node);
+		const step = options?.step;
+		// The step's metrics line is built the first time a step needs it, and lives as long as the block.
+		let metrics: ViewEntry | undefined;
 		const block: TranscriptBlock = {
 			...entry,
 			compact: options?.compact ?? NOT_COMPACT,
 			spacedBelow: options?.spacedBelow === true,
 			head: options?.head === true,
+			step: step && {
+				summary: step.summary,
+				durationMs: step.durationMs,
+				metrics: () => (metrics ??= mountNode(step.metrics, "A step's metrics")).node,
+			},
 			native: () => {
 				const nodes = native();
 				for (const node of nodes) this.#fallback(node);
 				return nodes;
+			},
+			dispose: () => {
+				metrics?.dispose();
+				entry.dispose();
 			},
 		};
 		this.#byNode.set(entry.node, block);
@@ -477,13 +575,13 @@ interface CompactRun {
 	dispose(): void;
 }
 
-function compactRun(initial: readonly UiNode[]): CompactRun {
+function compactRun(initial: readonly UiNode[], role: string): CompactRun {
 	const members = signal(initial);
 	// Members belong to their blocks; the wrapper only lists them, so it is built outside the
 	// region's reactive scope (a recompute must not dispose it).
 	const entry = mountNode(
 		() => (
-			<col role="omp.compact" gap="none">
+			<col role={role} gap="none">
 				{members}
 			</col>
 		),

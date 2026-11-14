@@ -90,13 +90,13 @@ export function stepSummarySpans(summary: string): TspSpan[] {
 	];
 }
 
-export function UsageRow(props: UsageRowProps): JSXNode {
+/** The metrics line (`omp.usage.turn`) alone: the foot of a step that reads summary-first natively. */
+export function UsageMetricsRow(props: UsageRowProps): JSXNode {
 	const { usage } = props;
 	const rate = throughput(props);
 	const metrics = usageMetrics(props);
-	return () => {
+	const line = (): string => {
 		const hour12 = read(props.hour12);
-		const summary = read(props.summary);
 		const parts: string[] = [];
 		if (stamped(props)) {
 			parts.push(
@@ -110,21 +110,29 @@ export function UsageRow(props: UsageRowProps): JSXNode {
 		parts.push(`in ${formatNumber(usage.input + usage.cacheWrite)}`, `out ${formatNumber(usage.output)}`);
 		if (usage.cacheRead > 0) parts.push(`cache ${formatNumber(usage.cacheRead)}`);
 		if (props.ttftMs && props.ttftMs > 0) parts.push(`ttft ${(props.ttftMs / 1000).toFixed(1)}s`);
-		const metricsRow = (
-			<row
-				role="omp.usage.turn"
-				gap="none"
-				align="baseline"
-				title={stamped(props) ? stamp(props.timestamp, hour12) : undefined}
-				term={{ metrics }}
-			>
-				<text spans={[{ s: "dim", t: parts.join(" · ") }]} />
-				{rate !== undefined && [
-					<text spans={[{ s: "dim", t: " · " }]} />,
-					<rate value={Math.round(rate * 10) / 10} unit="tok/s" />,
-				]}
-			</row>
-		);
+		return parts.join(" · ");
+	};
+	return (
+		<row
+			role="omp.usage.turn"
+			gap="none"
+			align="baseline"
+			title={() => (stamped(props) ? stamp(props.timestamp, read(props.hour12)) : undefined)}
+			term={{ metrics }}
+		>
+			<text spans={() => [{ s: "dim", t: line() }]} />
+			{rate !== undefined && [
+				<text spans={[{ s: "dim", t: " · " }]} />,
+				<rate value={Math.round(rate * 10) / 10} unit="tok/s" />,
+			]}
+		</row>
+	);
+}
+
+export function UsageRow(props: UsageRowProps): JSXNode {
+	return () => {
+		const summary = read(props.summary);
+		const metricsRow = <UsageMetricsRow {...props} />;
 		// A step caption (`display.stepSummaries`) arrives after the row is mounted and sits on its own line above the metrics.
 		if (!summary) return metricsRow;
 		return (

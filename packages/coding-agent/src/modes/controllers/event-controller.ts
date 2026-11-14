@@ -76,7 +76,7 @@ import { displaceableBy } from "../utils/displaceable";
 import { TurnUsageTally, turnElapsedMs } from "../view-model/overlays/usage-row";
 import { isWarpCliAgentProtocolActive } from "../warp-events";
 import { ComposerPredictionController } from "./composer-prediction-controller";
-import { recapBlock, todoReminderBlock, ttsrBlock, usageRowBlock } from "./event-blocks";
+import { recapBlock, todoReminderBlock, ttsrBlock, usageRowBlock, usageStep } from "./event-blocks";
 import { StreamingRevealController } from "./streaming-reveal";
 import { streamingStringKeysForTool, ToolArgsRevealController } from "./tool-args-reveal";
 
@@ -2229,16 +2229,15 @@ export class EventController {
 					this.#resolveDisplaceablePoll();
 					const { usage, duration, ttft } = event.message;
 					const caption = signal<string | undefined>(undefined);
-					this.ctx.present(() =>
-						usageRowBlock({
-							usage,
-							durationMs: duration,
-							ttftMs: ttft,
-							timestamp,
-							turnElapsedMs: turnElapsed,
-							summary: caption,
-						}),
-					);
+					const row = {
+						usage,
+						durationMs: duration,
+						ttftMs: ttft,
+						timestamp,
+						turnElapsedMs: turnElapsed,
+						summary: caption,
+					};
+					this.ctx.present(() => usageRowBlock(row), { step: usageStep(row) });
 					if (captionable) this.#uncaptionedUsageRows.set(timestamp, summary => caption.set(summary));
 				}
 			}

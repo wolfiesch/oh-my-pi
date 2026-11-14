@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- In a native Tern transcript, a captioned tool-calling step draws summary-first: one folded row with its caption, then its tools and time at the right edge, over its tool, thinking, and usage rows. Consecutive steps read as one list. omp now installs its own stylesheet on Tern surfaces that support styles
+
 ## [19.2.1] - 2026-11-25
 
 ### Breaking Changes
