@@ -149,6 +149,19 @@ describe("SelectorController.showAgentHub", () => {
 		overlays.closeAll();
 	});
 
+	it("fills a narrow tall Tern pane with the hub card", () => {
+		const agents = new AgentRegistry();
+		registerSub(agents, AGENT_ID, "running");
+		const { controller, overlays } = setup(agents, { native: true, size: { columns: 90, rows: 100 } });
+
+		controller.showAgentHub(new SessionObserverRegistry());
+
+		const layer = overlays.top()?.node;
+		expect(layer?.props()).toMatchObject({ role: "omp.overlay.agentHub", size: "full", modal: true });
+		expect(layer?.children()[0]?.props()).toMatchObject({ size: "screen" });
+		overlays.closeAll();
+	});
+
 	it("restores focus to the editor area after Enter focuses an agent", async () => {
 		const agents = new AgentRegistry();
 		registerSub(agents, AGENT_ID, "running");
