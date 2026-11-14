@@ -27,6 +27,31 @@ export function fullscreenMenuView(
 	);
 }
 
+/**
+ * The Agent Hub's layer. As a sheet it is a fullscreen menu whose lone `picker` Tern draws as the
+ * sheet it is. On a tall pane (`card` names its size) it is a modal card around a `screen` picker:
+ * the card grows with the pane and the transcript stays visible around it. The card is no page, so
+ * Tern keeps the picker inside it rather than lifting it out as a sheet.
+ */
+export function agentHubView(
+	content: JSXNode,
+	card: () => "lg" | "full" | undefined,
+	page: PageProps = SESSION_PAGE,
+): JSXNode {
+	return (
+		<overlay
+			key="agent-hub"
+			role={() => (card() ? "omp.overlay.agentHub" : "omp.app.screen")}
+			anchor={() => (card() ? "center" : undefined)}
+			size={() => card() ?? "full"}
+			modal={() => card() !== undefined}
+			page={() => (card() ? undefined : page)}
+		>
+			{content}
+		</overlay>
+	);
+}
+
 /** Tern supplies the gauge, padded scrolling body and sticky action bar for the Usage sheet. */
 export function usageDashboardView(native: boolean, content: JSXNode, onKey: (key: KeyEvent) => boolean): JSXNode {
 	if (!native) return fullscreenMenuView("usage-dashboard", content, onKey);

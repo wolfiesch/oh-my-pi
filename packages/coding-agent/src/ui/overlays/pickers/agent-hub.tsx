@@ -28,6 +28,7 @@ import {
 	type UiNode,
 	untrack,
 } from "@oh-my-pi/pi-tui";
+import { NARROW_SHEET_COLS } from "@oh-my-pi/pi-tui/native/reconcile";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { formatAge, formatNumber } from "@oh-my-pi/pi-utils";
 import type {
@@ -109,6 +110,23 @@ type ActivityScope = "all" | "agent" | "subtree";
 type ViewMode = "roster" | "tree";
 type StatusScope = "all" | "running" | "done" | "parked";
 
+/**
+ * Pane rows from which Tern floats the hub as a card around a `screen` picker instead of an `lg`
+ * sheet. The terminal caps an `lg` sheet's height whatever the pane's height, so on a tall pane
+ * the roster scrolls in a small box above empty space. 60 rows is over 1,000px at common row heights.
+ */
+export const SCREEN_PICKER_MIN_ROWS = 60;
+
+/**
+ * The card the hub floats as on a pane of `columns` x `rows`: `lg` on a tall pane, `full` when the
+ * pane is narrower than a sheet's margins allow (as the backend fills other narrow sheets), none
+ * on a short pane, where the `lg` picker is the sheet.
+ */
+export function hubCardSize(columns: number, rows: number): "lg" | "full" | undefined {
+	if (rows < SCREEN_PICKER_MIN_ROWS) return undefined;
+	return columns < NARROW_SHEET_COLS ? "full" : "lg";
+}
+
 /** The observer registry: live progress of running subagents. */
 export interface AgentHubObservers {
 	getSessions(): readonly ObservableSession[];
@@ -156,6 +174,11 @@ export interface AgentHubProps<T extends AgentRecordLike = AgentRecordLike> {
 	readonly manageActivityLive?: boolean;
 	/** Terminal rows the hub may fill. */
 	readonly rows: Accessor<number>;
+	/**
+	 * Whether the host floats the hub as a card around a `screen` picker (Tern on a tall pane, see
+	 * {@link hubCardSize}) instead of an `lg` sheet. Default: a sheet.
+	 */
+	readonly card?: Accessor<boolean>;
 	/** Focus the main view on an agent's live session (reviving it); absent: Enter opens its transcript. */
 	readonly focusAgent?: (id: string) => Promise<void>;
 	/** Open an agent's transcript (at an entry). */
@@ -1121,7 +1144,7 @@ export function AgentHub<T extends AgentRecordLike>(
 							`${formatNumber(aggregate.tokens)} tok`,
 						].join(SEP),
 			icon: "users",
-			size: "lg",
+			size: props.card?.() ? "screen" : "lg",
 			tabs: PICKER_TABS,
 			tab: section,
 		};
@@ -1341,7 +1364,7 @@ export function AgentHub<T extends AgentRecordLike>(
 			title="Agents"
 			subtitle={() => pickerProps().subtitle}
 			icon="users"
-			size="lg"
+			size={() => (props.card?.() ? "screen" : "lg")}
 			tabs={PICKER_TABS}
 			tab={() => pickerProps().tab}
 			noun={() => pickerProps().noun}

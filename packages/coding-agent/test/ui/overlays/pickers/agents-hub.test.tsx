@@ -191,7 +191,7 @@ test("model preview reuses only the current selection and settings revision, inc
 });
 
 /** The hub's painted rows at `width` after selecting `item` (when given) and the selectedBg SGR. */
-async function paintHub(width: number, item?: string): Promise<{ rows: string[]; background: string }> {
+async function paintHub(width: number, item?: string): Promise<{ rows: readonly string[]; background: string }> {
 	const env = corpusEnvironment("dark");
 	let loaded: Promise<void> = Promise.resolve();
 	let nodes!: () => readonly UiNode[];

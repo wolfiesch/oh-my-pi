@@ -121,7 +121,7 @@ import { ExtensionDashboardModel } from "../../ui/overlays/panels/extensions-das
 import { LoginDialog, LoginDialogState } from "../../ui/overlays/panels/login-dialog";
 import { UsageDashboard } from "../../ui/overlays/panels/usage-dashboard";
 import { UsageDashboardModel } from "../../ui/overlays/panels/usage-dashboard-model";
-import { AgentHub, type AgentHubHandle, type AgentHubProps } from "../../ui/overlays/pickers/agent-hub";
+import { AgentHub, type AgentHubHandle, type AgentHubProps, hubCardSize } from "../../ui/overlays/pickers/agent-hub";
 import { AgentsHub } from "../../ui/overlays/pickers/agents-hub";
 import { CopySelector } from "../../ui/overlays/pickers/copy-selector";
 import { HistorySearch } from "../../ui/overlays/pickers/history-search";
@@ -146,6 +146,7 @@ import {
 	bottomSheetView,
 	firstOfKind,
 	isWithin,
+	agentHubView,
 	fullscreenMenuView,
 	layerContent,
 	layerDock,
@@ -229,12 +230,18 @@ export class SelectorController {
 		kind: MenuKind,
 		menu: OpenMenu,
 		view: () => JSXNode,
-		options: { focus?: (screen: UiNode) => UiNode; onKey?: (key: KeyEvent) => boolean; onClose?: () => void } = {},
+		options: {
+			focus?: (screen: UiNode) => UiNode;
+			onKey?: (key: KeyEvent) => boolean;
+			onClose?: () => void;
+			/** Wraps the screen in a layer of its own instead of the fullscreen menu. */
+			layer?: (screen: JSXNode) => JSXNode;
+		} = {},
 	): OverlayHandle {
 		// Tern docks a prefs sheet beside the session when it is a direct layer child.
 		const sheet = kind === "settings" && this.ctx.shell.host?.feature("aside");
 		const handle = this.ctx.shell.overlays.show(
-			sheet ? view : () => fullscreenMenuView(kind, view(), options.onKey),
+			sheet ? view : () => (options.layer ? options.layer(view()) : fullscreenMenuView(kind, view(), options.onKey)),
 			{
 				focus: root => {
 					const screen = sheet ? root : layerContent(root);
@@ -2634,6 +2641,8 @@ export class SelectorController {
 			sessionFile,
 		});
 		const size = this.ctx.shell.size;
+		// In Tern a tall pane floats the hub as a card around a screen picker, not an `lg` sheet.
+		const hubCard = () => (this.ctx.shell.native() ? hubCardSize(size().columns, size().rows) : undefined);
 		let cancelled = false;
 
 		const show = (): void => {
@@ -2686,6 +2695,7 @@ export class SelectorController {
 						hubKeys,
 						initialSection: options?.initialSection,
 						rows: () => size().rows,
+						card: () => hubCard() !== undefined,
 						focusAgent: id => this.ctx.focusAgentSession(id),
 						openTranscript,
 						remote,
@@ -2699,6 +2709,7 @@ export class SelectorController {
 						},
 					}),
 				{
+					layer: screen => agentHubView(screen, hubCard),
 					focus: screen => firstOfKind(screen, "picker"),
 					onClose: () => {
 						this.#agentHub = undefined;

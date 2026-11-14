@@ -857,6 +857,10 @@ export interface TspPickerProps {
 	icon?: string;
 	/** Plural noun for counts and empty copy ("models", "sessions"). */
 	noun?: string;
+	/**
+	 * `md`/`lg`: a sheet of that size. `screen`: fills its container, a screen surface or, when the picker is inside
+	 * an `overlay`, that overlay's card.
+	 */
 	size?: "md" | "lg" | "screen";
 	/**
 	 * Where the sheet sits: absent, its size's place in the layer; `"composer"`, rising from the program's composer
