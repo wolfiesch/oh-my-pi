@@ -4,6 +4,7 @@ import { createRoot, type Signal, signal, type UiNode } from "@oh-my-pi/pi-tui";
 import { usageStep } from "../../../src/modes/controllers/event-blocks";
 import { UsageMetricsRow, UsageRow, type UsageRowProps } from "../../../src/ui/overlays/panels/usage-row";
 import { Transcript, type TranscriptBlock } from "../../../src/ui/shell/index";
+import { ReadGroup, ReadGroupBlock } from "../../../src/ui/transcript/read-group";
 const USAGE = { input: 1200, output: 40, cacheRead: 0, cacheWrite: 0 };
 
 /** A transcript on a terminal that takes omp's stylesheet (or one that does not). */
@@ -194,6 +195,24 @@ describe("native captioned steps", () => {
 		toolBlock(bare, "Read", 100, { target: "src/a.ts" });
 		createRoot(() => {
 			expect(plain(find(bare.nativeNodes()[0]!, "omp.step.summary"))).toBe("Read src/a.ts");
+		});
+	});
+
+	it("heads a step of grouped reads with the first intent a read states", () => {
+		const transcript = transcriptOn();
+		const group = new ReadGroup();
+		transcript.append(() => ReadGroupBlock({ group }));
+		const read = (id: string, args: { path: string; i?: string }): void => {
+			group.updateArgs(args, id);
+			group.updateResult({ content: [{ type: "text", text: "const a = 1;" }] }, false, id);
+		};
+		read("r1", { path: "src/a.ts" });
+		createRoot(() => {
+			const summary = () => plain(find(transcript.nativeNodes()[0]!, "omp.step.summary"));
+			expect(summary()).toBe("Read src/a.ts");
+
+			read("r2", { path: "src/b.ts", i: "Find where the retry delay is computed" });
+			expect(summary()).toBe("Find where the retry delay is computed");
 		});
 	});
 

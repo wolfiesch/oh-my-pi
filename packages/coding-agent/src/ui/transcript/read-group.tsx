@@ -20,7 +20,7 @@ import * as path from "node:path";
 import { type Accessor, computed, type JSXNode, type Signal, signal } from "@oh-my-pi/pi-tui";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { formatDuration, formatNumber, isUrlLikePath, sanitizeText } from "@oh-my-pi/pi-utils";
-import type { TspCardStatus, TspSpan, TspText, TspTone } from "@oh-my-pi/pi-wire";
+import { INTENT_FIELD, toolIntentLabel, type TspCardStatus, type TspSpan, type TspText, type TspTone } from "@oh-my-pi/pi-wire";
 import { splitUrlScheme } from "../../internal-urls/url-scheme";
 import type { ReadToolDetails } from "../../tools/details/read";
 import { shortenPath } from "../../utils/render-utils";
@@ -413,6 +413,7 @@ export class ReadGroup {
 			readonly path?: unknown;
 			readonly file_path?: unknown;
 			readonly raw?: unknown;
+			readonly i?: unknown;
 		},
 		id: string,
 	): void {
@@ -887,6 +888,17 @@ interface GroupNodeProps {
 	readonly onToggle: (collapsed: boolean) => void;
 }
 
+/** The first intent (`i` arg) the calls behind `entries` state, as its brief label. */
+function statedIntent(entries: readonly ReadEntry[]): string | undefined {
+	for (const { args } of entries) {
+		if (!args || typeof args !== "object" || !(INTENT_FIELD in args)) continue;
+		const value = (args as Record<string, unknown>)[INTENT_FIELD];
+		const intent = typeof value === "string" ? toolIntentLabel(value).trim() : "";
+		if (intent) return intent;
+	}
+	return undefined;
+}
+
 /**
  * The reads as one inline `tool`: one file heads `Read path:13-36` (a
  * failure's message after it); several `Read N files` over a row per file
@@ -987,6 +999,7 @@ function GroupNode(props: GroupNodeProps): JSXNode {
 				title="Read"
 				status={status}
 				frame="inline"
+				intent={statedIntent(entries)}
 				collapsible
 				collapsed
 				role="omp.tool.read"
@@ -1019,6 +1032,7 @@ function GroupNode(props: GroupNodeProps): JSXNode {
 			title="Read"
 			status={status}
 			frame="inline"
+			intent={statedIntent(entries)}
 			collapsible={collapsible}
 			collapsed={collapsible ? !entries.some(entry => entry.expanded) : undefined}
 			preview={collapsible ? TRIMMED_BODY_PREVIEW : undefined}
@@ -1153,3 +1167,4 @@ export function ReadGroupBlock(props: { readonly group: ReadGroup }): Accessor<J
 		);
 	});
 }
+
