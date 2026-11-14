@@ -1792,7 +1792,8 @@ export class EventController {
 	/**
 	 * Caption a finished tool-calling step on its usage row and persist the
 	 * caption for replay. Fire-and-forget: the caption lands whenever the
-	 * request returns, and is dropped if the view moved to another session.
+	 * request returns, and is dropped if the view moved to another session or
+	 * `/tree` or a rewind left the step off the selected branch.
 	 */
 	#captionStep(event: Extract<AgentSessionEvent, { type: "turn_end" }>): void {
 		const message = event.message;
@@ -1816,24 +1817,6 @@ export class EventController {
 				obfuscator: () => owner.obfuscator,
 				costGate: () => owner.costGate,
 				telemetry: () => owner.agent.telemetry,
-				onUsage: reply => {
-					try {
-						owner.sessionManager.appendModelUsage(
-							{
-								purpose: STEP_SUMMARY_CUSTOM_TYPE,
-								api: reply.api,
-								provider: reply.provider,
-								model: reply.model,
-								usage: reply.usage,
-								stopReason: reply.stopReason,
-								errorMessage: reply.errorMessage,
-							},
-							{ sessionId: owner.sessionManager.getSessionId(), parentId: owner.sessionManager.getLeafId() },
-						);
-					} catch (error) {
-						logger.debug("step-summary: usage accounting failed", { error: String(error) });
-					}
-				},
 				onUnavailable: message => {
 					if (this.ctx.viewSession === owner) this.ctx.showWarning(message);
 				},
@@ -1843,10 +1826,38 @@ export class EventController {
 		if (!summarizer) return;
 		const sessionManager = owner.sessionManager;
 		const sessionFile = sessionManager.getSessionFile();
+		const stepSessionId = sessionManager.getSessionId();
+		// The entry the step ended on: its usage record hangs off it, and it tells a moved leaf from an advanced one.
+		const stepLeafId = sessionManager.getLeafId();
 		const request = this.#stepRequest?.owner === owner ? this.#stepRequest.text : undefined;
-		void summarizer.summarize({ message, toolResults: event.toolResults, request }).then(summary => {
+		const recordUsage = (reply: AssistantMessage): void => {
+			try {
+				// Pinned to the step, so a leaf moved since then is neither used as the parent nor advanced.
+				sessionManager.appendModelUsage(
+					{
+						purpose: STEP_SUMMARY_CUSTOM_TYPE,
+						api: reply.api,
+						provider: reply.provider,
+						model: reply.model,
+						usage: reply.usage,
+						stopReason: reply.stopReason,
+						errorMessage: reply.errorMessage,
+					},
+					{ sessionId: stepSessionId, parentId: stepLeafId },
+				);
+			} catch (error) {
+				logger.debug("step-summary: usage accounting failed", { error: String(error) });
+			}
+		};
+		void summarizer.summarize({ message, toolResults: event.toolResults, request }, recordUsage).then(summary => {
 			if (!summary) return;
-			if (this.ctx.viewSession !== owner || owner.sessionManager.getSessionFile() !== sessionFile) return;
+			if (this.ctx.viewSession !== owner || sessionManager.getSessionFile() !== sessionFile) return;
+			// Appending writes onto the current leaf: only while the step is still on its branch.
+			if (stepLeafId !== null) {
+				let id = sessionManager.getLeafId();
+				while (id !== null && id !== stepLeafId) id = sessionManager.getEntry(id)?.parentId ?? null;
+				if (id === null) return;
+			}
 			caption(summary);
 			const data: StepSummaryEntryData = { messageTimestamp: message.timestamp, summary };
 			sessionManager.appendCustomEntry(STEP_SUMMARY_CUSTOM_TYPE, data);

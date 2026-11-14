@@ -120,7 +120,7 @@ describe("StepSummarizer requests", () => {
 
 	function summarizer(onUnavailable: (message: string) => void): StepSummarizer {
 		return new StepSummarizer({
-			settings: Settings.isolated({ modelRoles: { summary: "deepseek/deepseek-flash" } }),
+			settings: Settings.isolated({ modelRoles: { tiny: "deepseek/deepseek-flash" } }),
 			registry,
 			sessionId: "s",
 			onUnavailable,
@@ -156,7 +156,7 @@ describe("StepSummarizer requests", () => {
 		const complete = vi.spyOn(ai, "completeSimple");
 		const costGate = { check: () => ({ reason: "cap" }), record: vi.fn() } as unknown as CostGateApi;
 		const service = new StepSummarizer({
-			settings: Settings.isolated({ modelRoles: { summary: "deepseek/deepseek-flash" } }),
+			settings: Settings.isolated({ modelRoles: { tiny: "deepseek/deepseek-flash" } }),
 			registry,
 			sessionId: "s",
 			costGate: () => costGate,
@@ -178,14 +178,13 @@ describe("StepSummarizer requests", () => {
 		const record = vi.fn();
 		const onUsage = vi.fn();
 		const service = new StepSummarizer({
-			settings: Settings.isolated({ modelRoles: { summary: "deepseek/deepseek-flash" } }),
+			settings: Settings.isolated({ modelRoles: { tiny: "deepseek/deepseek-flash" } }),
 			registry,
 			sessionId: "s",
 			costGate: () => ({ check: () => undefined, record }) as unknown as CostGateApi,
-			onUsage,
 		});
 
-		expect(await service.summarize(step)).toBe("Ran the build checks; all passed");
+		expect(await service.summarize(step, onUsage)).toBe("Ran the build checks; all passed");
 
 		expect(record).toHaveBeenCalledWith(0.002);
 		expect(onUsage).toHaveBeenCalledWith(reply);

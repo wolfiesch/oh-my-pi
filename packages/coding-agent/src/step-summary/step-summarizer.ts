@@ -7,8 +7,8 @@
  * intents, the head of each result, the request it serves, and the last few
  * captions) rather than the conversation, so a caption costs a few hundred
  * input tokens whatever the session's context size. The model comes from the
- * `summary` role when configured, else the `tiny` role. Any failure, timeout,
- * or missing model yields no caption: the row stays as it was.
+ * `tiny` role. Any failure, timeout, or missing model yields no caption: the
+ * row stays as it was.
  *
  * A step made only of `wait` calls never reaches the model: its job snapshots
  * caption it locally, and it gets no caption while every job is still running.
@@ -24,6 +24,7 @@ import { roleCandidatePool } from "../config/model-roles";
 import { getModelMatchPreferences, resolveModelRoleValue } from "../config/model-resolver";
 import type { Settings } from "../config/settings";
 import stepSummaryPrompt from "../prompts/system/step-summary.md" with { type: "text" };
+import stepSummaryUserPrompt from "../prompts/system/step-summary-user.md" with { type: "text" };
 import type { SecretObfuscator } from "../secrets/obfuscator";
 import { cfgSecretsEnabled } from "../secrets/settings";
 import type { CostGateApi } from "../session/cost-gate";
@@ -71,8 +72,6 @@ export interface StepSummarizerDeps {
 	obfuscator?: () => SecretObfuscator | undefined;
 	/** The session's cost gate: a capped session sends no captions, and each reply's cost is charged to it. */
 	costGate?: () => CostGateApi | undefined;
-	/** Receives every reply, failed ones included, so its usage can be journaled for `/usage` and `omp stats`. */
-	onUsage?: (message: AssistantMessage) => void;
 	telemetry?: () => AgentTelemetryConfig | undefined;
 	/**
 	 * Told once per summarizer when the caption model's provider rejects the
@@ -109,40 +108,41 @@ function replyText(content: AssistantMessage["content"]): string {
 
 /**
  * The bounded text a caption is written from, or `undefined` when the step
- * called no tools (its reply text already says what it did).
+ * called no tools (its reply text already says what it did). The fields are
+ * clipped here; `step-summary-user.md` lays them out.
  */
 export function buildStepDigest(input: StepSummaryInput, recent: readonly string[] = []): string | undefined {
-	const calls = input.message.content.filter(block => block.type === "toolCall");
-	if (calls.length === 0) return undefined;
-	const lines: string[] = [];
-	const request = input.request?.trim();
-	if (request) lines.push(`Request: ${clip(request, REQUEST_CHARS)}`);
-	if (recent.length > 0) lines.push(`Earlier steps: ${recent.join("; ")}`);
+	const toolCalls = input.message.content.filter(block => block.type === "toolCall");
+	if (toolCalls.length === 0) return undefined;
 	let thinking = "";
 	let said = "";
 	for (const block of input.message.content) {
 		if (block.type === "thinking") thinking += `${block.thinking} `;
 		else if (block.type === "text") said += `${block.text} `;
 	}
-	if (thinking.trim()) lines.push(`Thinking: ${clip(thinking, THINKING_CHARS)}`);
-	if (said.trim()) lines.push(`Said: ${clip(said, TEXT_CHARS)}`);
 	const results = new Map(input.toolResults.map(result => [result.toolCallId, result]));
-	calls.forEach((call, index) => {
-		const n = index + 1;
-		const intent = call.intent?.trim();
-		lines.push(
-			`Call ${n}: ${call.name}${intent ? ` (${clip(intent, 120)})` : ""} ${clip(JSON.stringify(call.arguments ?? {}), ARGS_CHARS)}`,
-		);
+	const calls = toolCalls.map((call, index) => {
 		const result = results.get(call.id);
-		if (result) {
-			lines.push(
-				`Result ${n}${result.isError ? " (error)" : ""}: ${clip(resultText(result), RESULT_CHARS) || "(empty)"}`,
-			);
-		} else {
-			lines.push(`Result ${n}: (none)`);
-		}
+		return {
+			n: index + 1,
+			name: call.name,
+			intent: clip(call.intent ?? "", 120),
+			args: clip(JSON.stringify(call.arguments ?? {}), ARGS_CHARS),
+			// Empty when the result had no text; the template then says so.
+			result: result ? clip(resultText(result), RESULT_CHARS) : "",
+			isError: result?.isError === true,
+			missing: !result,
+		};
 	});
-	const digest = lines.join("\n");
+	const digest = prompt
+		.render(stepSummaryUserPrompt, {
+			request: clip(input.request ?? "", REQUEST_CHARS),
+			earlier: recent,
+			thinking: clip(thinking, THINKING_CHARS),
+			said: clip(said, TEXT_CHARS),
+			calls,
+		})
+		.trimEnd();
 	return digest.length <= DIGEST_CHARS ? digest : `${digest.slice(0, DIGEST_CHARS - 1)}…`;
 }
 
@@ -248,8 +248,12 @@ export class StepSummarizer {
 		this.#deps = deps;
 	}
 
-	/** Caption one step; `undefined` when the step needs none or no caption could be produced. */
-	async summarize(input: StepSummaryInput): Promise<string | undefined> {
+	/**
+	 * Caption one step; `undefined` when the step needs none or no caption could be produced.
+	 * `onUsage` receives the model's reply, a failed one included, so the caller can journal its usage
+	 * against this step for `/usage` and `omp stats`.
+	 */
+	async summarize(input: StepSummaryInput, onUsage?: (reply: AssistantMessage) => void): Promise<string | undefined> {
 		if (this.#abort.signal.aborted) return undefined;
 		const local = localStepSummary(input);
 		if (local) return local.summary === undefined ? undefined : this.#remember(local.summary);
@@ -260,8 +264,7 @@ export class StepSummarizer {
 		const sessionId = `${this.#deps.sessionId}-step-summary`;
 		let modelLabel: string | undefined;
 		try {
-			const role = settings.getModelRole("summary") ? "summary" : "tiny";
-			const model = resolveModelRoleValue(`@${role}`, roleCandidatePool(role, settings, registry), {
+			const model = resolveModelRoleValue("@tiny", roleCandidatePool("tiny", settings, registry), {
 				settings,
 				matchPreferences: getModelMatchPreferences(settings),
 			}).model;
@@ -296,7 +299,7 @@ export class StepSummarizer {
 				),
 			);
 			costGate?.record(response.usage.cost.total);
-			this.#deps.onUsage?.(response);
+			onUsage?.(response);
 			if (response.stopReason === "error" || response.stopReason === "aborted") {
 				logger.debug("step-summary: request failed", { model: model.id, error: response.errorMessage });
 				if (response.stopReason === "error") this.#reportIfUnavailable(response, modelLabel, response.errorMessage);
@@ -330,7 +333,7 @@ export class StepSummarizer {
 		const source = modelLabel ?? "The step summary model";
 		const reason = detail ? `: ${detail}` : "";
 		this.#deps.onUnavailable(
-			`Step summaries paused: ${source} rejected the request${reason}. Fix that account or set another summary (or tiny) model role.`,
+			`Step summaries paused: ${source} rejected the request${reason}. Fix that account or assign another model to the tiny role.`,
 		);
 	}
 

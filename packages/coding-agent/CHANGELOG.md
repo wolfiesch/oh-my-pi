@@ -235,6 +235,7 @@
 ### Changed
 
 - `Ctrl+Shift+O` now shows or hides tool activity for the current session only; it no longer rewrites `display.hideToolActivity`, so other open sessions and new sessions keep the default set in `/settings`
+- `display.stepSummaries` captions now come from the `tiny` model role only; the unlisted `modelRoles.summary` key is no longer read
 
 ### Fixed
 
@@ -413,6 +414,13 @@
 ### Fixed
 
 - Isolated automatic transcript-memory recall to the originating session, including derived facts and consolidated summaries. Curated memories and explicit searches remain available across sessions; legacy cached recall blocks are refreshed without deleting stored history.
+- Added `display.stepSummaries`: each tool-calling step gets a one-line plain-English caption on its own line above the step's usage metrics (requires `display.showTokenUsage`). Captions come from the `summary` model role when set, else `tiny`, run after the step without delaying the agent, and persist in the session so resumed transcripts show them.
+- Compact read groups now show step-summary captions above their usage metrics.
+- Added `wakeup` for durable one-shot delayed checkbacks in persistent interactive sessions, with optional bounded conditional shell checks, same-session restore, and `proc://` inspection/cancellation. Timers use a separate eight-timer quota, do not block `wait` or defer stop hooks, and never inherit into forks. OMP must be alive in the owning session to fire; delivery claims favor avoiding duplicates over crash-gap recovery.
+- Added `task.inheritContext` (default off): a task item can set `inheritContext: true` to start its subagent with a redacted tail of the parent conversation; agents with `inheritContext: false`, including the bundled reviewers, ignore it and are marked in the agent list; advisor task spawns never inherit ([#19033](https://github.com/can1357/oh-my-pi/pull/19033) by [@wolfiesch](https://github.com/wolfiesch))
+- The `usage` status-line segment can show a quota meter for every logged-in account: set `statusLine.segmentOptions.usage.layout: accounts`, and optionally `providers`, `bar` (`blocks`, `spark`, `none`), `resets`, and `labels`. Accounts without a 5-hour, daily, or weekly window (a free Codex plan's 30-day allowance) are left out, and saved resets show only when some expire within 7 days
+- The `usage` status-line segment can show a quota meter and reset countdown for every logged-in account: set `statusLine.segmentOptions.usage.layout: accounts`, and optionally `providers`, `bar` (`blocks`, `spark`, `none`), `countdown` (`all`, `spent`, `none`), `resets`, and `labels`. Accounts without a 5-hour, daily, or weekly window (a free Codex plan's 30-day allowance) are left out, and saved resets show only when some expire within 7 days
+- A step caption that returns after `/tree` or a rewind moved the selected branch off its step is dropped instead of being written under the entry just picked, and its request's usage is recorded under the step
 
 ## [18.22.2] - 2026-11-18
 
