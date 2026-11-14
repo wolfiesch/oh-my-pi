@@ -112,6 +112,16 @@ export const cfgDisabledProviders = register({
 	pathScoped: { valuesKey: "providers" },
 });
 
+/**
+ * Deny-list of `provider/modelId` globs removed from the model catalog. A `!`-prefixed
+ * pattern re-admits matches; the last matching pattern wins, as in `.gitignore`.
+ */
+export const cfgDisabledModels = register({
+	id: "disabledModels",
+	type: "array",
+	default: EMPTY_STRING_ARRAY,
+});
+
 export const cfgModelRoleStorage = register({
 	id: "modelRoleStorage",
 	type: "enum",
