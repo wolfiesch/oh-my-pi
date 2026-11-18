@@ -10,6 +10,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { AuthStorage, SqliteAuthCredentialStore } from "@oh-my-pi/pi-ai/auth-storage";
+import { setUnpausedProviders } from "@oh-my-pi/pi-ai/registry/oauth";
 import type { FetchImpl } from "@oh-my-pi/pi-ai/types";
 import type { UsageFetchContext, UsageFetchParams } from "@oh-my-pi/pi-ai/usage";
 import { agyQuotaUsageProvider, antigravityUsageProvider } from "@oh-my-pi/pi-ai/usage/google-antigravity";
@@ -145,6 +146,8 @@ describe("agy quota usage provider", () => {
 
 	it("does not replay the last good report once the snapshot goes stale", async () => {
 		const base = Date.now();
+		// google-antigravity is paused by default; the owner opts back in with `auth.unpausedProviders`.
+		setUnpausedProviders(["google-antigravity"]);
 		await Bun.write(snapshotPath, JSON.stringify(snapshot(base)));
 		const storage = new AuthStorage(new SqliteAuthCredentialStore(new Database(":memory:")), {
 			usageProviderResolver: provider => (provider === "google-antigravity" ? agyQuotaUsageProvider : undefined),
@@ -171,6 +174,7 @@ describe("agy quota usage provider", () => {
 			expect(stale?.filter(report => report.provider === "google-antigravity") ?? []).toHaveLength(0);
 		} finally {
 			setSystemTime();
+			setUnpausedProviders([]);
 			storage.close();
 		}
 	});

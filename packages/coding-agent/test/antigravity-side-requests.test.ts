@@ -8,6 +8,7 @@ import { Agent, type AgentMessage } from "@oh-my-pi/pi-agent-core";
 import type { Api, AssistantMessage, Context, Model, SimpleStreamOptions } from "@oh-my-pi/pi-ai";
 import * as ai from "@oh-my-pi/pi-ai";
 import { createMockModel } from "@oh-my-pi/pi-ai/providers/mock";
+import { setUnpausedProviders } from "@oh-my-pi/pi-ai/oauth";
 import { AssistantMessageEventStream } from "@oh-my-pi/pi-ai/utils/event-stream";
 import { Effort } from "@oh-my-pi/pi-catalog/effort";
 import { getBundledModel } from "@oh-my-pi/pi-catalog/models";
@@ -142,12 +143,15 @@ describe("title fork", () => {
 
 	beforeEach(() => {
 		previousNoTitle = Bun.env.PI_NO_TITLE;
+		// Both Antigravity providers are paused by default; the owner opts back in with `auth.unpausedProviders`.
+		setUnpausedProviders(["google-antigravity", "antigravity-cli"]);
 		delete Bun.env.PI_NO_TITLE;
 	});
 
 	afterEach(async () => {
 		if (previousNoTitle === undefined) delete Bun.env.PI_NO_TITLE;
 		else Bun.env.PI_NO_TITLE = previousNoTitle;
+		setUnpausedProviders([]);
 		vi.restoreAllMocks();
 		await session?.dispose();
 		authStorage?.close();
@@ -352,9 +356,7 @@ describe("idle recap", () => {
 				listeners.add(listener);
 				return () => listeners.delete(listener);
 			},
-			waitForIdle: async () => {},
-			hasPendingAsyncWork: () => false,
-			settleAsyncWork: async () => {},
+			waitForRunEnd: async () => {},
 			waitForAdmittedSubmissions: async () => {},
 			getContextUsage: () => undefined,
 			getGoalModeState: () => undefined,
