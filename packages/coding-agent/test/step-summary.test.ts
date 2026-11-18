@@ -167,6 +167,44 @@ describe("StepSummarizer requests", () => {
 		expect(complete).not.toHaveBeenCalled();
 	});
 
+	it.each(["google-antigravity", "antigravity-cli"])(
+		"never captions on %s, even when the tiny role names it",
+		async provider => {
+			const agy = { provider, id: "gemini-4-flash", api: "google-gemini-cli" } as Model;
+			const complete = vi.spyOn(ai, "completeSimple");
+			const onUnavailable = vi.fn();
+			const service = new StepSummarizer({
+				settings: Settings.isolated({ modelRoles: { tiny: `${provider}/gemini-4-flash` } }),
+				registry: { ...registry, getAvailable: () => [agy] } as unknown as ModelRegistry,
+				sessionId: "s",
+				onUnavailable,
+			});
+
+			expect(await service.summarize(step)).toBeUndefined();
+
+			expect(complete).not.toHaveBeenCalled();
+			expect(onUnavailable).not.toHaveBeenCalled();
+		},
+	);
+
+	it("captions on a non-Antigravity model when an Antigravity one is also available", async () => {
+		const agy = { provider: "google-antigravity", id: "gemini-4-flash", api: "google-gemini-cli" } as Model;
+		const reply = {
+			role: "assistant",
+			content: [{ type: "text", text: "Ran the build checks; all passed" }],
+			stopReason: "stop",
+		} as never;
+		const complete = vi.spyOn(ai, "completeSimple").mockResolvedValue(reply);
+		const service = new StepSummarizer({
+			settings: Settings.isolated({ modelRoles: { tiny: "deepseek/deepseek-flash" } }),
+			registry: { ...registry, getAvailable: () => [agy, model] } as unknown as ModelRegistry,
+			sessionId: "s",
+		});
+
+		expect(await service.summarize(step)).toBe("Ran the build checks; all passed");
+		expect(complete.mock.calls[0]?.[0]).toBe(model);
+	});
+
 	it("charges each reply to the cost gate and hands it over for the usage journal", async () => {
 		const reply = {
 			role: "assistant",

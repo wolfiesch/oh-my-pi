@@ -27,6 +27,7 @@ import stepSummaryPrompt from "../prompts/system/step-summary.md" with { type: "
 import stepSummaryUserPrompt from "../prompts/system/step-summary-user.md" with { type: "text" };
 import type { SecretObfuscator } from "../secrets/obfuscator";
 import { cfgSecretsEnabled } from "../secrets/settings";
+import { isAntigravityProvider } from "../session/antigravity-side-requests";
 import type { CostGateApi } from "../session/cost-gate";
 
 const SYSTEM_PROMPT = prompt.render(stepSummaryPrompt);
@@ -264,11 +265,16 @@ export class StepSummarizer {
 		const sessionId = `${this.#deps.sessionId}-step-summary`;
 		let modelLabel: string | undefined;
 		try {
-			const model = resolveModelRoleValue("@tiny", roleCandidatePool("tiny", settings, registry), {
+			// Captions never run on an Antigravity route, whether `tiny` names one or it is the only match: a
+			// side request there shares the Google account's conversation envelope with the streaming main turn.
+			const pool = roleCandidatePool("tiny", settings, registry).filter(
+				candidate => !isAntigravityProvider(candidate.provider),
+			);
+			const model = resolveModelRoleValue("@tiny", pool, {
 				settings,
 				matchPreferences: getModelMatchPreferences(settings),
 			}).model;
-			if (!model) return undefined;
+			if (!model || isAntigravityProvider(model.provider)) return undefined;
 			modelLabel = `${model.provider}/${model.id}`;
 			const signal = AbortSignal.any([this.#abort.signal, AbortSignal.timeout(TIMEOUT_MS)]);
 			const apiKey = await registry.getApiKey(model, sessionId, { signal });
