@@ -1,3 +1,5 @@
+import * as os from "node:os";
+import * as path from "node:path";
 import { quotaTierFor } from "@oh-my-pi/pi-catalog/compat/behavior";
 import { getAntigravityHeaders } from "@oh-my-pi/pi-catalog/wire/gemini-headers";
 import * as AIError from "../error";
@@ -665,6 +667,37 @@ export const antigravityUsageProvider: UsageProvider = {
 	cacheVersion: 3,
 	fetchUsage: fetchAntigravityUsage,
 	supports: params => params.provider === "google-antigravity",
+};
+
+/** A snapshot older than this reports no usage, so quota-paced work waits rather than trusting it. */
+const AGY_QUOTA_MAX_AGE_MS = 30 * 60_000;
+
+async function readAgyQuotaSnapshot(params: UsageFetchParams): Promise<UsageReport | null> {
+	const snapshotPath =
+		Bun.env.PI_AGY_QUOTA_SNAPSHOT || path.join(os.homedir(), ".local", "state", "agy-quota", "summary.json");
+	let snapshot: (AntigravityQuotaSummaryResponse & { fetchedAt?: unknown }) | null;
+	try {
+		snapshot = await Bun.file(snapshotPath).json();
+	} catch {
+		return null;
+	}
+	if (typeof snapshot !== "object" || snapshot === null) return null;
+	const fetchedAt = snapshot.fetchedAt;
+	if (typeof fetchedAt !== "number" || !Number.isFinite(fetchedAt) || Date.now() - fetchedAt > AGY_QUOTA_MAX_AGE_MS) {
+		return null;
+	}
+	return buildQuotaSummaryReport(snapshot, params, "agy", fetchedAt);
+}
+
+/** Antigravity usage from the agy snapshot: omp sends Google no quota requests of its own. */
+export const agyQuotaUsageProvider: UsageProvider = {
+	id: "google-antigravity",
+	cacheVersion: 4,
+	fetchUsage: readAgyQuotaSnapshot,
+	supports: params => params.provider === "google-antigravity",
+	// The snapshot already is the last good read; replaying it past its age limit would pace work
+	// on quota up to a day old.
+	retainLastGoodOnFailure: false,
 };
 
 /** Map an Antigravity model id to its backend quota-counter key. */
