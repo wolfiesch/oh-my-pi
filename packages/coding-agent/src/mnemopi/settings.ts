@@ -108,7 +108,7 @@ export const cfgMnemopiRecallRelevance = register({
 	id: "mnemopi.recallRelevance",
 	type: "enum",
 	values: ["auto", "on", "off"] as const,
-	default: "off",
+	default: "on",
 	ui: {
 		tab: "memory",
 		group: "Mnemopi",

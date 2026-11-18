@@ -25,7 +25,6 @@ import type { MemoryPromptPreparation } from "@oh-my-pi/pi-coding-agent/memory-b
 import { mnemopiBackend } from "@oh-my-pi/pi-coding-agent/mnemopi/backend";
 import { loadMnemopiConfig } from "@oh-my-pi/pi-coding-agent/mnemopi/config";
 import { filterRelevantMemories } from "@oh-my-pi/pi-coding-agent/mnemopi/relevance";
-import { cfgMnemopiRecallRelevance } from "@oh-my-pi/pi-coding-agent/mnemopi/settings";
 import {
 	getMnemopiScopedDbPaths,
 	getMnemopiSessionState,
@@ -73,7 +72,7 @@ function startProcess(
 	storeDir: TempDir,
 	sessionManager: SessionManager,
 	overrides: Record<string, unknown> = {},
-	{ automaticRecallJudge, modelRegistry, model }: ProcessOptions = {},
+	{ automaticRecallJudge = memoryRelevanceJudge(), modelRegistry, model }: ProcessOptions = {},
 ): MnemopiSessionState {
 	const settings = Settings.isolated({
 		"memory.backend": "mnemopi",
@@ -239,7 +238,7 @@ describe("Mnemopi recall across a resume", () => {
 		};
 		const preparation = await live.beforeAgentStartPrompt("What background knowledge do we have?", undefined, budget);
 		expect(recalled).toContain("- background knowledge");
-		expect(preparation?.context).not.toContain("- background knowledge");
+		expect(preparation?.context).toBeUndefined();
 		expect(preparation?.commit()).toBe(true);
 		expect(live.editScopedMemory("forget", id).status).toBe("deleted");
 		const sessionFile = await writeTranscript(live.session.sessionManager);
@@ -329,7 +328,10 @@ describe("Mnemopi recall across a resume", () => {
 			const live = startProcess(dir, newSession(dir));
 			const ids = [live.rememberScoped("The deploy host is alpha-7."), live.rememberScoped(runbook)];
 			// Cut like the injection token limit: a prefix of the block ending in "…".
-			const budget = (block: string) => `${block.slice(0, block.indexOf(runbook) + at)}…`;
+			const budget = (block: string) => {
+				const offset = block.indexOf(runbook);
+				return offset < 0 ? block : `${block.slice(0, offset + at)}…`;
+			};
 			const preparation = await live.beforeAgentStartPrompt(PROMPT, undefined, budget);
 			expect(preparation?.commit()).toBe(true);
 			const delivered = preparation?.context;
@@ -718,10 +720,6 @@ describe("Mnemopi automatic recall across sessions sharing a bank", () => {
 		if (!JEV) throw new Error("Expected the bundled TypeSafe judge model");
 		const NATIVE_JUDGE = `${JEV.provider}/${JEV.id}`;
 		const LOCAL_JUDGE = "local/qwen2.5-1.5b";
-
-		it("is off by default", () => {
-			expect(cfgMnemopiRecallRelevance.get(Settings.isolated({}))).toBe("off");
-		});
 
 		/** A store holding one relevant memory and one the relevance judge would drop. */
 		function mixedStore() {
