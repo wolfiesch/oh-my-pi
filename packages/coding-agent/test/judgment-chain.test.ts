@@ -464,6 +464,53 @@ describe("ChainJudge", () => {
 		);
 	});
 
+	describe("Antigravity", () => {
+		const AGY = {
+			...ONLINE,
+			id: "gemini-4-carbon",
+			name: "Gemini 4 Carbon",
+			api: "google-gemini-cli",
+			provider: "google-antigravity",
+		} as Model<Api>;
+		const request = { state: "refactor the scheduler", questions: { level: TIER_QUESTION } };
+
+		function recordProviders(): string[] {
+			const asked: string[] = [];
+			vi.spyOn(ai, "completeSimple").mockImplementation(async (model, _context, options) => {
+				asked.push(model.provider);
+				const response = reply(model, "level: high");
+				options?.onAttempt?.(response);
+				return response;
+			});
+			return asked;
+		}
+
+		it("skips an Antigravity judge role and answers on the next candidate", async () => {
+			const settings = Settings.isolated({
+				modelRoles: { judge: `${AGY.provider}/${AGY.id}` },
+				"retry.fallbackChains": { judge: [`${ONLINE.provider}/${ONLINE.id}`] },
+			});
+			const registry = makeRegistry([AGY, ONLINE], { [AGY.provider]: "agy-key", [ONLINE.provider]: "online-key" });
+			const asked = recordProviders();
+
+			const result = await new ChainJudge({ settings, registry, purpose: "test", sessionModel: AGY }).judge(request);
+
+			expect(result.answers.level.choice).toBe("high");
+			expect(asked).toEqual([ONLINE.provider]);
+		});
+
+		it("never falls back to an Antigravity session model", async () => {
+			const settings = Settings.isolated({});
+			const registry = makeRegistry([AGY], { [AGY.provider]: "agy-key" });
+			const asked = recordProviders();
+
+			await expect(
+				new ChainJudge({ settings, registry, purpose: "test", sessionModel: AGY }).judge(request),
+			).rejects.toThrow();
+			expect(asked).toEqual([]);
+		});
+	});
+
 	it("sends the selected TypeSafe model and base URL and attributes its usage", async () => {
 		const settings = Settings.isolated({ modelRoles: { judge: "typesafe/jev-preview" } });
 		const registry = makeRegistry([JEV_PREVIEW], { typesafe: "ts-key" });

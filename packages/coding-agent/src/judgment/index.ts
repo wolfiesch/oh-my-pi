@@ -66,6 +66,7 @@ import {
 } from "../config/model-resolver";
 import { roleCandidatePool } from "../config/model-roles";
 import type { Settings } from "../config/settings";
+import { isAntigravityProvider } from "../session/antigravity-side-requests";
 import type { CostGateApi } from "../session/cost-gate";
 import type { JudgmentRecord, JudgmentRecordAnswer } from "../session/session-entries";
 import { isModelUsageLedger, type ModelUsageLedger } from "../session/model-usage-journal";
@@ -216,7 +217,8 @@ function cachedJudgeRoleChain(
 	if (cached && cached.settings === settings && cached.revision === revision && now < cached.expiresAt) {
 		return cached;
 	}
-	const pool = roleCandidatePool("judge", settings, registry);
+	// Judgments run on every turn (effort, prewalk, memory); none may ride an Antigravity account.
+	const pool = roleCandidatePool("judge", settings, registry).filter(model => !isAntigravityProvider(model.provider));
 	const roleChain = resolveRoleChain("judge", settings, pool);
 	const entry = {
 		settings,
@@ -238,6 +240,7 @@ function withSessionFallback(
 ): RoleChainCandidate[] {
 	if (
 		!sessionModel ||
+		isAntigravityProvider(sessionModel.provider) ||
 		candidates.some(candidate => kindOf(candidate) === "native") ||
 		(requiresImages && !supportsImageJudgment(sessionModel))
 	) {
