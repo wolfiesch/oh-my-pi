@@ -312,7 +312,7 @@ export interface MnemopiSessionStateApi {
 		id: string,
 		options?: MnemopiMemoryEditOptions,
 	): MnemopiMemoryEditResult;
-	collectScopedRecallResults(query: string, automatic?: boolean): Promise<RecallResult[]>;
+	collectScopedRecallResults(query: string): Promise<RecallResult[]>;
 	recallResultsScoped(query: string): Promise<RecallResult[]>;
 	formatScopedRecallContext(results: readonly RecallResult[], format?: "bullet" | "json"): string | undefined;
 	rememberScoped(memory: MnemopiRememberInput, options?: MnemopiRememberOptions, target?: MnemopiBankTarget): string;
@@ -559,9 +559,9 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 		});
 	}
 
-	async collectScopedRecallResults(query: string, automatic = false): Promise<RecallResult[]> {
+	async collectScopedRecallResults(query: string): Promise<RecallResult[]> {
 		const parent = this.#remoteParent();
-		if (parent) return await parent.collectScopedRecallResults(query, automatic);
+		if (parent) return await parent.collectScopedRecallResults(query);
 		const scoped = this.#local();
 		const merged: RecallResult[] = [];
 		const byId = new Map<string, number>();
@@ -570,7 +570,6 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 		let successfulTargets = 0;
 		const sharedFallbackQuery = deriveSharedRecallFallbackQuery(query, scoped.retain.bank, scoped.global?.bank);
 		for (const target of scoped.recall) {
-			const eligibility = automatic ? new Map<string, boolean>() : undefined;
 			const queries =
 				target.bank === scoped.global?.bank && sharedFallbackQuery ? [query, sharedFallbackQuery] : [query];
 			let targetSucceeded = false;
@@ -583,12 +582,6 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 					targetSucceeded = true;
 					withLoopPhase("mnemopi.recall", () => {
 						for (const result of results) {
-							if (
-								eligibility &&
-								!automaticRecallAllowed(target.memory, result.id, this.sessionId, eligibility)
-							) {
-								continue;
-							}
 							mergeRecallResult(merged, byId, byContent, result);
 						}
 					});
@@ -683,7 +676,7 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 		signal?: AbortSignal,
 		budget?: (block: string) => string,
 	): Promise<RecallBlock | undefined> {
-		const recalled = await this.collectScopedRecallResults(query, true);
+		const recalled = await this.collectScopedRecallResults(query);
 		if (signal?.aborted) return undefined;
 		const results: RecallCandidate[] | undefined = this.#relevanceFilterActive()
 			? await this.#filterAutomaticRecall(query, budget ? visibleCandidates(recalled, budget) : recalled, signal)
@@ -1267,14 +1260,10 @@ export function getMnemopiScopedBanks(config: MnemopiBackendConfig): readonly st
 	return uniqueBanks([banks.retainBank, banks.globalBank, ...banks.recallBanks]);
 }
 
-/** Version automatic recall policy so a resume cannot reuse blocks collected before session isolation. */
+/** Identifies the banks and databases a first-turn recall reads, so a persisted recall is only reused for the same ones. */
 export function getMnemopiRecallScope(config: MnemopiBackendConfig): string {
 	const { recallBanks } = resolveScopedBanks(config);
-	return JSON.stringify([
-		"mnemopi",
-		"session-isolated-v1",
-		recallBanks.map(bank => [bank, resolveBankDbPath(config, bank)]),
-	]);
+	return JSON.stringify(["mnemopi", recallBanks.map(bank => [bank, resolveBankDbPath(config, bank)])]);
 }
 
 function dedupeScopedTargets(targets: readonly MnemopiScopedMemory[]): readonly MnemopiScopedMemory[] {
@@ -1435,49 +1424,6 @@ function recalledText(content: string): string {
 /** Neutralises markup in memory text quoted into a note, so it cannot close or forge the note's tags. */
 function quoteMemoryText(text: string): string {
 	return text.replaceAll("<", "&lt;");
-}
-
-/**
- * Automatic context may share curated memories, but conversation-derived material
- * belongs to its originating session. Explicit recall does not use this filter.
- * Resolve provenance in the result's bank; missing ancestry and cycles fail closed.
- */
-function automaticRecallAllowed(memory: Mnemopi, id: string, sessionId: string, cache: Map<string, boolean>): boolean {
-	const cached = cache.get(id);
-	if (cached !== undefined) return cached;
-	cache.set(id, false);
-	const row = memory.get(id) as MnemopiStoredMemoryRow | null;
-	if (!row) return false;
-	const metadata = factMetadata(row.metadata ?? row.metadata_json);
-	let allowed: boolean;
-	if (row.memory_store === "fact") {
-		const sourceId = metadata.source_msg_id;
-		allowed =
-			typeof sourceId === "string" &&
-			sourceId.length > 0 &&
-			automaticRecallAllowed(memory, sourceId, sessionId, cache);
-	} else if (row.source === "coding-agent-transcript") {
-		// The row's session_id is the shared bank ID, not the originating conversation.
-		allowed = metadata.session_id === sessionId;
-	} else if (row.memory_store === "episodic") {
-		using statement = memory.beam.db.prepare<{ summary_of: string | null }, [string]>(
-			"SELECT summary_of FROM episodic_memory WHERE id = ?",
-		);
-		const parents = statement
-			.get(id)
-			?.summary_of?.split(",")
-			.map(parent => parent.trim())
-			.filter(Boolean);
-		if (parents?.length) {
-			allowed = parents.every(parent => automaticRecallAllowed(memory, parent, sessionId, cache));
-		} else {
-			allowed = false;
-		}
-	} else {
-		allowed = true;
-	}
-	cache.set(id, allowed);
-	return allowed;
 }
 
 /** A fact row's `{subject, predicate, object, source_msg_id}` metadata, or an empty record. */

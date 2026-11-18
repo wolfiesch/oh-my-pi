@@ -261,8 +261,8 @@ export class RemoteMnemopiSessionState implements MnemopiSessionStateApi {
 		return this.#remote.callSync("editScopedMemory", op, id, options);
 	}
 
-	collectScopedRecallResults(query: string, automatic?: boolean): Promise<RecallResult[]> {
-		return this.#remote.call("collectScopedRecallResults", query, automatic);
+	collectScopedRecallResults(query: string): Promise<RecallResult[]> {
+		return this.#remote.call("collectScopedRecallResults", query);
 	}
 
 	recallResultsScoped(query: string): Promise<RecallResult[]> {
