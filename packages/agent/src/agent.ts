@@ -990,13 +990,18 @@ export class Agent {
 	 * same cached prefix as the main loop. Callers that must pin a different prompt
 	 * (e.g. handoff generation, which uses the base prompt rather than a per-turn
 	 * `before_agent_start` hook override) pass it explicitly.
+	 *
+	 * `sideModel` defaults to the agent's own; a side request routed to another model
+	 * (it shares no provider conversation or cache with the main loop) passes it so
+	 * messages, tools and the context transform are shaped for that model.
 	 */
 	async buildSideRequestContext(
 		llmMessages: Message[],
 		systemPrompt: string[] = this.#state.systemPrompt,
 		signal?: AbortSignal,
+		sideModel?: Model,
 	): Promise<Context> {
-		const model = this.#state.model;
+		const model = sideModel ?? this.#state.model;
 		if (!model) throw new Error("No active model on agent");
 		const ownedDialect = this.#ownedDialect(model);
 		const messages = normalizeMessagesForProvider(llmMessages, model);

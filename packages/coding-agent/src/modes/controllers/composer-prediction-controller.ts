@@ -6,6 +6,7 @@ import { logger, prompt, sanitizeText } from "@oh-my-pi/pi-utils";
 import composerPredictionPrompt from "../../prompts/system/composer-prediction-user.md" with { type: "text" };
 import type { AgentViewSession } from "../../session/agent-session-handle";
 import { completionRecord } from "../../session/model-usage-journal";
+import { resolveSideRequestModel, type SideRequestModelOverride } from "../../session/antigravity-side-requests";
 import { isAdvisorCard } from "../../session/queued-messages";
 import { cfgComposerPredictionAlternatives, cfgComposerPredictions } from "../settings";
 import type { InteractiveModeContext } from "../types";
@@ -170,6 +171,10 @@ export class ComposerPredictionController {
 		// billed request either way.
 		const model = session.model;
 		if (!model || session.isStreaming || session.isCompacting || this.#ctx.composer.text()) return;
+		// An Antigravity session predicts on the smol role's model so the request never moves the Antigravity
+		// conversation envelope; with no usable smol model there is no prediction.
+		const modelOverride = resolveSideRequestModel(session);
+		if (modelOverride === null) return;
 		const abort = new AbortController();
 		this.#abort = abort;
 		const source: PredictionSource = {
@@ -181,7 +186,7 @@ export class ComposerPredictionController {
 			leafId: session.sessionManager.getLeafId(),
 			model: `${model.provider}/${model.id}`,
 		};
-		void this.#run(source, abort, cfgComposerPredictionAlternatives.get(this.#ctx.settings));
+		void this.#run(source, abort, cfgComposerPredictionAlternatives.get(this.#ctx.settings), modelOverride);
 	}
 
 	/** The composer painted the current prediction; its first painted frame counts it as shown. */
@@ -234,7 +239,12 @@ export class ComposerPredictionController {
 		this.#prediction.set(undefined);
 	}
 
-	async #run(source: PredictionSource, abort: AbortController, alternatives: boolean): Promise<void> {
+	async #run(
+		source: PredictionSource,
+		abort: AbortController,
+		alternatives: boolean,
+		modelOverride: SideRequestModelOverride | undefined,
+	): Promise<void> {
 		const startedAt = performance.now();
 		const deadline = AbortSignal.timeout(this.#deadlineMs);
 		let outcome: PredictionOutcome;
@@ -245,7 +255,10 @@ export class ComposerPredictionController {
 					skip: SKIP_REPLY,
 					choices: alternatives ? MAX_PREDICTION_CHOICES : undefined,
 				}),
-				maxTokens: source.session.ephemeralMaxTokensPreservesRequest() ? PREDICTION_MAX_TOKENS : undefined,
+				// The output cap only keeps the session model's request unchanged; an override has no cache to keep.
+				maxTokens:
+					modelOverride || !source.session.ephemeralMaxTokensPreservesRequest() ? undefined : PREDICTION_MAX_TOKENS,
+				...(modelOverride ? { modelOverride } : {}),
 				minimizeEffort: true,
 				signal: AbortSignal.any([abort.signal, deadline]),
 				onUsage: message => this.#recordUsage(source, message),

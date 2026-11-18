@@ -329,6 +329,7 @@ import {
 	type AgentViewSession,
 	isLocalAgentSession,
 } from "./agent-session-handle";
+import { isAntigravityProvider } from "./antigravity-side-requests";
 import {
 	asyncJobSnapshot,
 	asyncJobTree,
@@ -12338,7 +12339,10 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		if (this.#titleGenerationInFlightFor === sessionId) return false;
 		input.tried = true;
 		this.#deferredTitle = { sessionId, declined: false, replied: false, words: 0 };
-		if (this.#cardsAutoTitles() && this.model !== undefined) this.#forkTitle(input);
+		// Never fork a title from an Antigravity session: the fork reuses that conversation's request
+		// envelope while the main turn streams; the title model names it instead.
+		const forkable = this.model !== undefined && !isAntigravityProvider(this.model.provider);
+		if (this.#cardsAutoTitles() && forkable) this.#forkTitle(input);
 		else this.#titleWithTitleModel(input);
 		return true;
 	}
@@ -14396,12 +14400,19 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	 * the snapshot + stream pipeline. The snapshot includes any in-flight
 	 * streaming assistant text so the model sees the half-finished response
 	 * rather than missing context.
+	 *
+	 * `args.modelOverride` runs the turn on another model with that model's credentials and thinking level.
 	 */
 	async runEphemeralTurn(args: EphemeralTurnOptions): Promise<EphemeralTurnResult> {
-		const model = this.model;
-		if (!model) {
+		const sessionModel = this.model;
+		if (!sessionModel) {
 			throw new Error("No active model on session");
 		}
+		// An override routes the whole side turn (credentials, context shaping, reasoning) to another
+		// model, so it never touches the session model's provider conversation or cache lineage.
+		const override = args.modelOverride;
+		const model = override?.model ?? sessionModel;
+		const thinkingLevel = override ? override.thinkingLevel : this.thinkingLevel;
 		const modelDescription = `${model.provider}/${model.id} (${model.api})`;
 		const sessionGeneration = this.#sessionGeneration;
 		const assertEphemeralTurnReady = () => {
@@ -14410,7 +14421,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			// `modelsAreEqual` intentionally compares only provider/id, while a
 			// replacement with that same identity can still change routing and wire
 			// behavior (baseUrl, requestModelId, compatibility settings, etc.).
-			if (this.model !== model) throw new Error("Active model changed during ephemeral turn; retry.");
+			if (!override && this.model !== model) throw new Error("Active model changed during ephemeral turn; retry.");
 			if (this.#sessionGeneration !== sessionGeneration) {
 				throw new Error("Active session changed during ephemeral turn; retry.");
 			}
@@ -14447,7 +14458,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		const snapshot = this.#buildEphemeralSnapshot(args.promptText, history, promptImages, args.conversationKey);
 		const llmMessages = await this.convertMessagesToLlm(snapshot, args.signal, model);
 		assertEphemeralTurnReady();
-		const sideContext = await this.agent.buildSideRequestContext(llmMessages, undefined, args.signal);
+		const sideContext = await this.agent.buildSideRequestContext(llmMessages, undefined, args.signal, override?.model);
 		const toolHistory = sideContext.messages.some(
 			message =>
 				message.role === "toolResult" ||
@@ -14492,15 +14503,15 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				sessionId: sideSessionId,
 				// Request controls (OpenAI effort updates) still replay the main
 				// conversation's, so the side request keeps its cached prefix.
-				parentSessionId: cacheSessionId,
+				parentSessionId: override ? undefined : cacheSessionId,
 				promptCacheKey: this.getPromptCacheKeyForModel(model) ?? this.agent.sessionId,
 				preferWebsockets: resolveWebsocketPreference(this.settings, model),
 				providerSessionState: this.#providerSessionState,
-				reasoning: toReasoningEffort(this.thinkingLevel),
+				reasoning: toReasoningEffort(thinkingLevel),
 				minimizeEffort: args.minimizeEffort,
 				// Budget-thinking transports can raise explicit caps to make room for their
 				// default thinking budget. A side turn's cap is a hard resource boundary.
-				disableReasoning: shouldDisableReasoning(this.thinkingLevel) || cappedBudgetThinking,
+				disableReasoning: shouldDisableReasoning(thinkingLevel) || cappedBudgetThinking,
 				hideThinkingSummary: this.agent.hideThinkingSummary,
 				serviceTier: this.#models.effectiveServiceTier(model),
 				maxTokens: args.maxTokens,

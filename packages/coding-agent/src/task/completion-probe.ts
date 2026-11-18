@@ -29,6 +29,7 @@ import type { Settings } from "../config/settings";
 import completionProbePrompt from "../prompts/system/subagent-completion-probe.md" with { type: "text" };
 import type { AgentSession } from "../session/agent-session";
 import { completionRecord } from "../session/model-usage-journal";
+import { resolveSideRequestModel } from "../session/antigravity-side-requests";
 import { cfgTaskCompletionProbe } from "./settings";
 
 /**
@@ -195,11 +196,16 @@ export function startCompletionProbe(options: CompletionProbeOptions): void {
 		const session = options.session();
 		if (!session?.isStreaming || signal.aborted) return;
 		try {
+			// An Antigravity subagent's check runs on the smol role's model so it never moves the Antigravity
+			// conversation envelope; with no usable smol model the check is skipped.
+			const modelOverride = resolveSideRequestModel(session);
+			if (modelOverride === null) return;
 			const usageOwner = {
 				sessionId: session.sessionManager.getSessionId(),
 				parentId: session.sessionManager.getLeafId(),
 			};
 			const { replyText, assistantMessage } = await session.runEphemeralTurn({
+				...(modelOverride ? { modelOverride } : {}),
 				promptText: prompt.render(completionProbePrompt, {
 					inflight: inflightToolCalls(session),
 					previous: previous && {
