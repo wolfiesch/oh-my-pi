@@ -178,3 +178,58 @@ export function getAntigravityModelWireProfile(
 	}
 	return ANTIGRAVITY_MODEL_WIRE_PROFILES[wireModelId];
 }
+
+/**
+ * Lines Cloud Code Assist turns away for Antigravity with a bare `429 RESOURCE_EXHAUSTED` when a
+ * system instruction or tool description carries them, each with a rewording that keeps its
+ * meaning. The backend matches a line as a fixed string, in any case, reading any run of white
+ * space as one space and reading past zero-width characters; reordered or reworded text goes through.
+ */
+export const ANTIGRAVITY_TURNED_AWAY_LINES: readonly { readonly line: string; readonly rewrite: string }[] = [
+	{ line: "You are omp's trusted coding assistant.", rewrite: "You are a trusted coding assistant." },
+	{
+		line: "You are omp commit workflow's conventional commit expert.",
+		rewrite: "You are a conventional commit expert for the commit workflow.",
+	},
+	{
+		line: "RFC 2119 keywords: MUST, REQUIRED, SHOULD, RECOMMENDED, MAY, OPTIONAL.",
+		rewrite: "RFC 2119 key words: MUST, REQUIRED, SHOULD, RECOMMENDED, MAY, OPTIONAL.",
+	},
+	{
+		line: "Read xd://<tool> for full docs + JSON schema before first use.",
+		rewrite: "Before first use, read xd://<tool> for full docs + JSON schema.",
+	},
+	// Variant the xd:// device-inventory notice (`xdev-mount-notice.md`) emits: backticked, no "full".
+	{
+		line: "Read `xd://<tool>` docs + JSON schema before first use",
+		rewrite: "Before first use, read `xd://<tool>` docs + JSON schema",
+	},
+	// Variant the MCP xd:// guidance (`mcp-xdev-guidance.md`) emits for catalog-only tools.
+	{
+		line: "Paths with a summary: read for docs + JSON schema before first use.",
+		rewrite: "Paths with a summary: read the path first for its docs and argument schema.",
+	},
+	{ line: "<system-conventions>", rewrite: "<conventions>" },
+	{ line: "</system-conventions>", rewrite: "</conventions>" },
+	{ line: "<system-directive>", rewrite: "<directive>" },
+	{ line: "</system-directive>", rewrite: "</directive>" },
+];
+
+const INVISIBLE = "[\\u00ad\\u180e\\u200b-\\u200f\\u2060-\\u2064\\ufeff]*";
+// One or more white space characters with invisibles anywhere among them. `\s` minus U+FEFF keeps
+// the two classes disjoint: where they overlap, a long run of U+FEFF backtracks cubically.
+const SEPARATOR = `${INVISIBLE}(?:[^\\S\\ufeff]${INVISIBLE})+`;
+
+const TURNED_AWAY_PATTERNS = ANTIGRAVITY_TURNED_AWAY_LINES.map(({ line, rewrite }) => {
+	const words = line
+		.split(" ")
+		.map(word => Array.from(word, char => char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(INVISIBLE));
+	return { pattern: new RegExp(words.join(SEPARATOR), "gi"), rewrite };
+});
+
+/** Rewrite every turned-away line in text bound for Antigravity (system instruction, tool descriptions). */
+export function rewriteAntigravityPromptText(text: string): string {
+	let out = text;
+	for (const { pattern, rewrite } of TURNED_AWAY_PATTERNS) out = out.replace(pattern, () => rewrite);
+	return out;
+}

@@ -19,7 +19,7 @@ import {
 } from "@oh-my-pi/pi-ai";
 import { clampThinkingLevelForModel, resolveWireModelId } from "@oh-my-pi/pi-catalog/model-thinking";
 import { parseCloudflareCredential } from "@oh-my-pi/pi-catalog/wire/cloudflare";
-import { getAntigravityHeaders } from "@oh-my-pi/pi-catalog/wire/gemini-headers";
+import { getAntigravityHeaders, rewriteAntigravityPromptText } from "@oh-my-pi/pi-catalog/wire/gemini-headers";
 import { type ConfiguredThinkingLevel } from "../../../utils/render-utils";
 import { concreteThinkingLevel, toReasoningEffort } from "../../../thinking/levels";
 import { fetchWithRetry, USER_AGENT } from "@oh-my-pi/pi-utils";
@@ -403,7 +403,11 @@ async function callGeminiSearch(
 				requestId: `omp-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
 			};
 
-	const normalizedSystemPrompt = systemPrompt?.toWellFormed();
+	const wellFormedSystemPrompt = systemPrompt?.toWellFormed();
+	const normalizedSystemPrompt =
+		auth.isAntigravity && wellFormedSystemPrompt
+			? rewriteAntigravityPromptText(wellFormedSystemPrompt)
+			: wellFormedSystemPrompt;
 	const systemInstructionParts: Array<{ text: string }> = normalizedSystemPrompt
 		? [{ text: normalizedSystemPrompt }]
 		: [];

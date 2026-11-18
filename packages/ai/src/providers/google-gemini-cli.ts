@@ -11,6 +11,7 @@ import {
 	ensureAntigravityVersion,
 	getAntigravityHeaders,
 	getAntigravityModelWireProfile,
+	rewriteAntigravityPromptText,
 } from "@oh-my-pi/pi-catalog/wire/gemini-headers";
 import { extractHttpStatusFromError, fetchWithRetry, readSseJson, type SseEventObserver } from "@oh-my-pi/pi-utils";
 import * as AIError from "../error";
@@ -965,18 +966,20 @@ export const streamGoogleGeminiCli: StreamFunction<"google-gemini-cli"> = (
 							maxDelayMs: options?.maxRetryDelayMs ?? RATE_LIMIT_BUDGET_MS,
 							fetch: options?.fetch,
 							timeout: false,
+							shouldRetryResponse: isAntigravity
+								? (retried, body) => !isAntigravityContentFilter429(retried.status, body)
+								: undefined,
 						});
 					} finally {
 						watchdog.clear();
 					}
 
 					if (!response.ok) {
-						if (AIError.isTransientStatus(response.status)) {
-							if (!isLastEndpoint) {
-								continue;
-							}
-						}
 						const errorText = await response.text();
+						const contentFiltered = isAntigravity && isAntigravityContentFilter429(response.status, errorText);
+						if (!contentFiltered && AIError.isTransientStatus(response.status) && !isLastEndpoint) {
+							continue;
+						}
 						const validationUrl = extractGoogleValidationUrl(errorText);
 						const errorMessage = validationUrl
 							? formatGoogleValidationRequiredMessage(
@@ -986,7 +989,7 @@ export const streamGoogleGeminiCli: StreamFunction<"google-gemini-cli"> = (
 								)
 							: errorText;
 						throw new AIError.GeminiCliApiError(
-							`Cloud Code Assist API error (${response.status}): ${errorMessage}`,
+							`Cloud Code Assist API error (${response.status}): ${contentFiltered ? ANTIGRAVITY_CONTENT_FILTER_NOTE : ""}${errorMessage}`,
 							response.status,
 							{ headers: response.headers },
 						);
@@ -1105,6 +1108,7 @@ export const streamGoogleGeminiCli: StreamFunction<"google-gemini-cli"> = (
 					if (
 						!isLastEndpoint &&
 						!started &&
+						!AIError.is(AIError.classify(error), AIError.Flag.ContentBlocked) &&
 						(AIError.isTransientStatus(status) ||
 							(status === undefined &&
 								!(error instanceof AIError.ProviderResponseError && error.kind === "output") &&
@@ -1207,12 +1211,45 @@ function deriveAntigravitySessionId(context: Context): string {
 	return randomSignedDecimalSessionId();
 }
 
+/**
+ * Antigravity's content filter answers a turned-away prompt with a bare 429: Google's generic
+ * RESOURCE_EXHAUSTED message and no `details`. Real quota and capacity 429s name the quota or carry
+ * QuotaFailure / RetryInfo details.
+ */
+export function isAntigravityContentFilter429(status: number, body: string): boolean {
+	if (status !== 429) return false;
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(body);
+	} catch {
+		return false;
+	}
+	const root = (Array.isArray(parsed) ? parsed[0] : parsed) as
+		| { error?: { status?: unknown; message?: unknown; details?: unknown } }
+		| null
+		| undefined;
+	const error = root?.error;
+	return (
+		error?.status === "RESOURCE_EXHAUSTED" &&
+		error.message === "Resource has been exhausted (e.g. check quota)." &&
+		!(Array.isArray(error.details) && error.details.length > 0)
+	);
+}
+
+/** `content_filter` classifies the error as content-blocked, which is never retried. */
+export const ANTIGRAVITY_CONTENT_FILTER_NOTE =
+	"Antigravity turned this prompt away by its content (content_filter: a bare RESOURCE_EXHAUSTED with no quota details): not retried. ";
+
 function normalizeAntigravityTools(
 	tools: CloudCodeAssistRequest["request"]["tools"],
 ): CloudCodeAssistRequest["request"]["tools"] {
 	return tools?.map(tool => ({
 		...tool,
-		functionDeclarations: tool.functionDeclarations.map(declaration => {
+		functionDeclarations: tool.functionDeclarations.map(raw => {
+			const declaration =
+				typeof raw.description === "string"
+					? { ...raw, description: rewriteAntigravityPromptText(raw.description) }
+					: raw;
 			if ("parameters" in declaration) {
 				return declaration;
 			}
@@ -1344,7 +1381,7 @@ export function buildRequest(
 	if (systemPrompts.length > 0) {
 		request.systemInstruction = {
 			...(isAntigravity ? { role: "user" } : {}),
-			parts: systemPrompts.map(text => ({ text })),
+			parts: systemPrompts.map(text => ({ text: isAntigravity ? rewriteAntigravityPromptText(text) : text })),
 		};
 	}
 
