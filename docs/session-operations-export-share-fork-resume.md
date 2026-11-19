@@ -478,6 +478,8 @@ process left unfinished when it ended (`task/restore.ts`, `restoreSession`). Ter
 session daemon relaunches omp panes with it after a crash: omp reports
 `omp_restore=1` (OSC 1337 user variable) beside its session file to say it
 understands the flag. `/restart` relaunches with it too.
+When Tern appends `--restore <file>` to a saved side-chat launch, omp uses the
+reported session file and skips the side chat's original positional prompt.
 
 A subagent whose turn the process teardown cut off counts as left mid-turn, even
 though the teardown was clean: its owner's shutdown aborts the run with

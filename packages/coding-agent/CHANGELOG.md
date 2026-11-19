@@ -195,6 +195,10 @@
 - Changed `archive.search(query)` to search session titles, idle recaps, and user/assistant content across all history and return matching session records; use `archive.prompts({ query })` for prompt-only searches. Searches match query terms at the beginning of words.
 - RPC hosts must handle the `ask` tool as one complete HTML-form `form` request and respond with submitted data or cancellation; field-by-field prompts are no longer emitted.
 
+- Fixed crash recovery for Tern side chats opened with a prompt.
+- Defaulted `mnemopi.recallRelevance` to `on`, using the upstream judge-based filter for automatic memory context while leaving explicit memory searches unrestricted.
+- Preserved inherited task context and conditional wakeup checks across the upstream API changes.
+- SDK sessions now honor disposal deadlines, memory-consolidation budgets, and shutdown reasons. ([#12284](https://github.com/can1357/oh-my-pi/pull/12284) by [@iliaal](https://github.com/iliaal))
 ### Added
 
 - `bash.patterns` and `bashInterceptor.patterns` now support path-scoped `{ path, patterns: [...] }` entries in `config.yml`, resolving per working directory like `enabledModels` ([#18350](https://github.com/can1357/oh-my-pi/pull/18350) by [@asuffield](https://github.com/asuffield))

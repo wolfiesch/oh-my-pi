@@ -8,6 +8,7 @@
  * `launch` — see #1496 for the original "args silently leak to the LLM"
  * regression that motivated the split.
  */
+import { isAbsolute } from "node:path";
 import type { CommandEntry } from "@oh-my-pi/pi-utils/cli";
 import * as commandHelp from "./cli/command-help";
 import {
@@ -456,7 +457,21 @@ function stripLaunchGlobalFlags(leading: readonly string[]): string[] {
  * launch-global flags are forwarded to launch-shaped commands but stripped for
  * other subcommands that cannot parse them (#8891).
  */
-export function resolveCliArgv(argv: string[]): ResolvedCliArgv {
+export function resolveCliArgv(argv: string[], inTernPane = false): ResolvedCliArgv {
+	// Tern appends --restore FILE to its saved side-chat command. The positional
+	// belongs to the original launch, even when its text names a CLI subcommand.
+	if (
+		inTernPane &&
+		argv.length === 7 &&
+		argv[0] === "--cwd" &&
+		argv[2] === "--resume" &&
+		isAbsolute(argv[3]) &&
+		!argv[4].startsWith("-") &&
+		argv[5] === "--restore" &&
+		isAbsolute(argv[6])
+	) {
+		return { argv: ["launch", "--cwd", argv[1], "--restore", argv[6]] };
+	}
 	const first = argv[0];
 	const reservedMessage = reservedTopLevelWordMessage(argv);
 	if (reservedMessage) return { error: reservedMessage };

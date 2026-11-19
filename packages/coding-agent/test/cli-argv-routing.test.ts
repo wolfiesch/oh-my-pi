@@ -12,6 +12,28 @@ import { describe, expect, test } from "bun:test";
 import { parseArgs } from "@oh-my-pi/pi-coding-agent/cli/args";
 import { resolveCliArgv } from "@oh-my-pi/pi-coding-agent/cli-commands";
 
+describe("Tern side-chat crash recovery", () => {
+	const saved = ["--cwd", "/project", "--resume", "/sessions/original.jsonl"];
+	const restore = ["--restore", "/sessions/current.jsonl"];
+
+	test.each(["the original question", "@old-attachment", "update"])("does not replay %s", prompt => {
+		expect(resolveCliArgv([...saved, prompt, ...restore], true)).toEqual({
+			argv: ["launch", "--cwd", "/project", ...restore],
+		});
+	});
+
+	test("preserves fresh prompts, explicit restore inputs and launch flags", () => {
+		for (const [argv, inTern] of [
+			[[...saved, "fresh question"], true],
+			[[...restore, "new question"], true],
+			[[...saved, "--no-tools", ...restore], true],
+			[[...saved, "original question", ...restore], false],
+		] as const) {
+			expect(resolveCliArgv([...argv], inTern)).toEqual({ argv: ["launch", ...argv] });
+		}
+	});
+});
+
 describe("resolveCliArgv routes subcommands hidden behind leading global flags", () => {
 	test("`--approval-mode=yolo acp` dispatches the acp subcommand with the flag preserved", () => {
 		expect(resolveCliArgv(["--approval-mode=yolo", "acp"])).toEqual({
