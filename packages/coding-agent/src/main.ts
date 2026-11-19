@@ -2995,13 +2995,13 @@ export async function runRootCommand(
 				process.exit(1);
 			}
 
-			if (mode === "rpc" || mode === "rpc-ui" || isInteractive) {
-				// Long-lived hosts apply on-disk config edits (config.yml, project
-				// settings, `--config` overlays) live. No-op unless this is the
-				// persisting process-global instance.
-				settingsInstance.startWatching();
-				postmortem.register("settings-file-watcher", () => settingsInstance.stopWatching(), { exitOnly: true });
-			}
+			// Every runner from here on (interactive, RPC, print) can outlive a config
+			// edit: a print run hosts subagents and background work for hours. Each
+			// applies on-disk config edits (config.yml, project settings, `--config`
+			// overlays) live. No-op unless this is the persisting process-global
+			// instance.
+			settingsInstance.startWatching();
+			postmortem.register("settings-file-watcher", () => settingsInstance.stopWatching(), { exitOnly: true });
 
 			if (mode === "rpc" || mode === "rpc-ui") {
 				// Branch-only protocol runner: keep RPC host code out of normal interactive startup.

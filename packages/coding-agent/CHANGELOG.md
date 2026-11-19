@@ -211,6 +211,7 @@
 - Browser relay hosting now runs through the omp extension's native host while Chrome is open. Removed the on-demand `omp browser-relay` server command and its `--port`, `--token`, and `--no-group` options; `browser.relayUrl` remains available for relays forwarded from another machine. Reload the omp extension once after upgrading, or restart Chrome.
 - Changed `archive.search(query)` to search session titles, idle recaps, and user/assistant content across all history and return matching session records; use `archive.prompts({ query })` for prompt-only searches. Searches match query terms at the beginning of words.
 - RPC hosts must handle the `ask` tool as one complete HTML-form `form` request and respond with submitted data or cancellation; field-by-field prompts are no longer emitted.
+- Fixed print-mode runs (`-p`, `--mode json`) ignoring edits to `config.yml`, project settings, and `--config` overlays made after startup. They now apply them live, as interactive and RPC sessions do, so a long `--wait-async` run starts later subagents with the current `task.softRequestBudget` and other settings.
 
 - Fixed crash recovery for Tern side chats opened with a prompt.
 - Defaulted `mnemopi.recallRelevance` to `on`, using the upstream judge-based filter for automatic memory context while leaving explicit memory searches unrestricted.
