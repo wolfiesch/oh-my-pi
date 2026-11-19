@@ -91,7 +91,7 @@
 
 ### Changed
 
-- Native step summaries use a dimmer text tone so they read as secondary to the model's replies.
+- Native step summaries use a dimmer text tone at regular weight so they read as secondary to the model's replies.
 
 ### Fixed
 
