@@ -89,6 +89,10 @@
 - Fixed checkbox groups so pressing Enter with nothing selected first checks the focused box.
 - Ask forms now open each question with its preselected answer, allowing Enter to accept the recommendation without replacing it.
 
+### Fixed
+
+- Keep native step summaries readable when a long tool list would otherwise squeeze the caption into a vertical column.
+
 ## [18.22.2] - 2026-11-18
 
 ### Added
