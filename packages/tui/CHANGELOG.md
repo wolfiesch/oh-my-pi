@@ -89,6 +89,10 @@
 - Fixed checkbox groups so pressing Enter with nothing selected first checks the focused box.
 - Ask forms now open each question with its preselected answer, allowing Enter to accept the recommendation without replacing it.
 
+### Changed
+
+- Native step summaries use a dimmer text tone so they read as secondary to the model's replies.
+
 ### Fixed
 
 - Keep native step summaries readable when a long tool list would otherwise squeeze the caption into a vertical column.

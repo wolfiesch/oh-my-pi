@@ -19,7 +19,7 @@ export const OMP_STYLES = `
 [data-role="omp.steps"] > [data-role="omp.step"] + [data-role="omp.step"] { margin-top: 10px; }
 [data-role="omp.step"] > .sf-section-head { padding: 3px 8px 3px 0; align-items: baseline; font-family: var(--sans); }
 [data-role="omp.step"] > .sf-section-head > .sf-head { flex: 1 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; }
-[data-role="omp.step.summary"] { color: var(--t1); font-weight: 500; line-height: 1.5; }
+[data-role="omp.step.summary"] { color: var(--t2); font-weight: 500; line-height: 1.5; }
 [data-role="omp.step.meta"] { flex-shrink: 0; max-width: 50%; min-width: 0; }
 [data-role="omp.step.tools"] { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--t3); text-align: left; }
 [data-role="omp.step.tools"] .sf-t-muted { color: var(--t3); }
