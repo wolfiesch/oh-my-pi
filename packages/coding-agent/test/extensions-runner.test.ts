@@ -2998,11 +2998,11 @@ describe("ExtensionRunner", () => {
 				{ type: "tool_approval_resolved", approved: true },
 			]);
 			// No abort signal reached the call, so the prompt gets no dialog options.
-			expect(select).toHaveBeenCalledWith(
-				expect.stringContaining("Allow tool: dangerous_tool"),
-				["Approve", "Approve dangerous_tool for this session", "Deny"],
-				undefined,
-			);
+			expect(select).toHaveBeenCalledWith(expect.stringContaining("Allow tool: dangerous_tool"), [
+				"Approve",
+				"Approve dangerous_tool for this session",
+				"Deny",
+			]);
 			delete globalState.__approvalEvents;
 		});
 
@@ -3038,7 +3038,7 @@ describe("ExtensionRunner", () => {
 			const critical = { ...approvalTool, approval: () => ({ tier: "exec" as const, override: true }) };
 			select.mockImplementationOnce(async () => "Approve");
 			await run(critical, "call-critical");
-			expect(select).toHaveBeenLastCalledWith(expect.any(String), ["Approve", "Deny"], undefined);
+			expect(select).toHaveBeenLastCalledWith(expect.any(String), ["Approve", "Deny"]);
 			// A new session starts without the grant.
 			await sessionManager.newSession();
 			await run(approvalTool, "call-new-session");
