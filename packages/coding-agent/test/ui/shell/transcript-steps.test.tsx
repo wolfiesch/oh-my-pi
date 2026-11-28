@@ -4,6 +4,7 @@ import { createRoot, type Signal, signal, type UiNode } from "@oh-my-pi/pi-tui";
 import { usageStep } from "../../../src/modes/controllers/event-blocks";
 import { UsageMetricsRow, UsageRow, type UsageRowProps } from "../../../src/ui/overlays/panels/usage-row";
 import { Transcript, type TranscriptBlock } from "../../../src/ui/shell/index";
+import { statsMeta } from "../../../src/ui/tools/stats-meta";
 import { ReadGroup, ReadGroupBlock } from "../../../src/ui/transcript/read-group";
 const USAGE = { input: 1200, output: 40, cacheRead: 0, cacheWrite: 0 };
 
@@ -23,7 +24,7 @@ function toolBlock(
 	transcript: Transcript,
 	title: string,
 	took: number,
-	options?: { exit?: number; hidden?: boolean; intent?: string; target?: string },
+	options?: { exit?: number; hidden?: boolean; intent?: string; target?: string; meta?: string[] },
 ): TranscriptBlock {
 	return transcript.append(() => (
 		<tool
@@ -36,6 +37,7 @@ function toolBlock(
 			hidden={options?.hidden}
 			intent={options?.intent}
 			target={options?.target}
+			meta={options?.meta}
 			collapsible
 			collapsed
 		/>
@@ -230,6 +232,37 @@ describe("native captioned steps", () => {
 			const steps = findAll(nodes, "omp.step");
 			expect(steps.map(step => plain(find(step, "omp.step.tools")))).toEqual(["Bash", "Read"]);
 			expect(steps.map(step => plain(find(step, "omp.step.duration")))).toEqual(["3.4s", "1.0s"]);
+		});
+	});
+
+	it("sums the lines a step's edits added and removed beside its activity", () => {
+		const transcript = transcriptOn();
+		toolBlock(transcript, "Edit", 10, { meta: [statsMeta(8, 1)!, "→ src/b.ts"] });
+		toolBlock(transcript, "Bash", 100);
+		toolBlock(transcript, "Edit", 10, { meta: [statsMeta(4, 2)!] });
+		usageBlock(transcript, 2000, "Moved the retry delay");
+		answerBlock(transcript, "Done.");
+		createRoot(() => {
+			const nodes = transcript.nativeNodes();
+			const diff = find(nodes.find(node => find(node, "omp.step.diff"))!, "omp.step.diff")!;
+			expect(plain(diff)).toBe("+12\u00a0\u22123");
+			expect((diff.props() as { spans?: readonly { s?: string }[] }).spans?.map(piece => piece.s)).toEqual([
+				"ins",
+				"del",
+			]);
+			// The count sits between the activity and the time.
+			const meta = find(nodes.find(node => find(node, "omp.step.meta"))!, "omp.step.meta")!;
+			expect(meta.children().map(roleOf)).toEqual(["omp.step.tools", "omp.step.diff", "omp.step.duration"]);
+		});
+	});
+
+	it("draws no diff count for a step that changed no lines", () => {
+		const transcript = transcriptOn();
+		toolBlock(transcript, "Bash", 100);
+		usageBlock(transcript, 2000, "Ran the tests");
+		answerBlock(transcript, "Done.");
+		createRoot(() => {
+			expect(findAll(transcript.nativeNodes(), "omp.step.diff")).toEqual([]);
 		});
 	});
 

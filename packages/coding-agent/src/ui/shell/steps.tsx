@@ -18,6 +18,7 @@
 import { type Accessor, type JSXNode, type Reactive, type Signal, signal, type UiNode } from "@oh-my-pi/pi-tui";
 import { flattenLine, stripControl } from "@oh-my-pi/pi-tui/text/sanitize";
 import type { TspSpan } from "@oh-my-pi/pi-wire";
+import { parseStatsMeta } from "../tools/stats-meta";
 import { mountNode } from "./views";
 
 /** A usage row that closes a step: the caption it may carry and the metrics it draws at the step's foot. */
@@ -58,6 +59,9 @@ export interface StepWork {
 	readonly live: boolean;
 	readonly failed: boolean;
 	readonly exit: number | undefined;
+	/** Lines the call added and removed, from its head's `+8 −1` meta; zero without one. */
+	readonly added: number;
+	readonly removed: number;
 }
 
 /** A step among the shown blocks: where its blocks end, whether its usage row sits there, and the work its blocks hold. */
@@ -101,6 +105,16 @@ function toolWork(node: UiNode, fallbackLabel: string): StepWork {
 		typeof title === "string" ? title : Array.isArray(title) ? title.map((piece: TspSpan) => piece.t).join("") : "";
 	const label = heading.trim() || fallbackLabel;
 	const target = oneLine(propOf(node, "target")) || oneLine(propOf(node, "command"));
+	let added = 0;
+	let removed = 0;
+	const meta = propOf(node, "meta");
+	for (const item of Array.isArray(meta) ? meta : []) {
+		const stats = parseStatsMeta(item);
+		if (stats) {
+			added += stats.added;
+			removed += stats.removed;
+		}
+	}
 	return {
 		kind: "tool",
 		label,
@@ -110,6 +124,8 @@ function toolWork(node: UiNode, fallbackLabel: string): StepWork {
 		live: status === "running" || status === "pending" || status === "ask",
 		failed: status === "error" || exit !== undefined,
 		exit,
+		added,
+		removed,
 	};
 }
 
@@ -147,6 +163,8 @@ function nodeWork(node: UiNode): StepWork[] | undefined {
 				live: childRole === "omp.thinking.live",
 				failed: false,
 				exit: undefined,
+				added: 0,
+				removed: 0,
 			});
 		} else if (!isReplyTrim(childRole)) return undefined;
 	}
@@ -295,7 +313,9 @@ function sameWork(a: readonly StepWork[], b: readonly StepWork[]): boolean {
 			left.tookMs !== right.tookMs ||
 			left.live !== right.live ||
 			left.failed !== right.failed ||
-			left.exit !== right.exit
+			left.exit !== right.exit ||
+			left.added !== right.added ||
+			left.removed !== right.removed
 		)
 			return false;
 	}
@@ -335,6 +355,18 @@ export function stepRun(initial: StepState): StepRun {
 	};
 	const live = (): boolean => state().work.some(item => item.live);
 	const failed = (): boolean => state().work.some(item => item.failed);
+	const diffSpans = (): TspSpan[] => {
+		let added = 0;
+		let removed = 0;
+		for (const item of state().work) {
+			added += item.added;
+			removed += item.removed;
+		}
+		const spans: TspSpan[] = [];
+		if (added > 0) spans.push({ s: "ins", t: `+${added}` });
+		if (removed > 0) spans.push({ s: "del", t: `${spans.length > 0 ? "\u00a0" : ""}\u2212${removed}` });
+		return spans;
+	};
 	const entry = mountNode(
 		() => (
 			<section
@@ -354,6 +386,10 @@ export function stepRun(initial: StepState): StepRun {
 					/>
 					<row role="omp.step.meta" gap="md" align="baseline" basis="content">
 						<text role="omp.step.tools" wrap="none" spans={() => stepActivitySpans(state().work)} />
+						{() => {
+							const spans = diffSpans();
+							return spans.length > 0 ? [<text role="omp.step.diff" wrap="none" spans={spans} />] : [];
+						}}
 						{() =>
 							live() ? (
 								<elapsed role="omp.step.duration" age={tookMs()} />

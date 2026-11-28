@@ -25,6 +25,7 @@ export const OMP_STYLES = `
 [data-role="omp.step.tools"] .sf-t-muted { color: var(--t3); }
 [data-role="omp.step.tools"] .sf-t-dim { color: var(--t4); }
 [data-role="omp.step.tools"] .sf-t-error { color: var(--bad); font-weight: 500; }
+[data-role="omp.step.diff"] { flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
 [data-role="omp.step.duration"] { min-width: 52px; font-size: 12px; color: var(--t2); text-align: right; font-variant-numeric: tabular-nums; }
 [data-role="omp.step"] > .sf-section-body { padding-top: 4px; padding-bottom: 2px; }
 `;

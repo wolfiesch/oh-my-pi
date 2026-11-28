@@ -48,6 +48,7 @@ import {
 	pendingLinkPath,
 } from "./file-common";
 import { registerToolPresenter } from "./registry";
+import { statsMeta } from "./stats-meta";
 
 export interface EditArgs {
 	readonly path?: unknown;
@@ -322,11 +323,6 @@ function callFacts(args: EditArgs, state: ToolViewState, mode: EditMode | undefi
 
 function operationTitle(op: Operation | undefined): string {
 	return op === "create" ? "Create" : op === "delete" ? "Delete" : "Edit";
-}
-
-function statsMeta(added: number, removed: number): string | undefined {
-	const parts = [added > 0 ? `+${added}` : undefined, removed > 0 ? `−${removed}` : undefined].filter(Boolean);
-	return parts.length > 0 ? parts.join(" ") : undefined;
 }
 
 function shownPath(raw: string): string {
