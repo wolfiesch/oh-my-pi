@@ -131,4 +131,24 @@ describe("`N more` on the composer bar", () => {
 		type("run the linter", KEYS.tab!);
 		expect(composer.completing()).toBe(true);
 	});
+
+	test("Right alone inserts, opens, and picks a prediction", () => {
+		const { composer, type, setChoices, accepted } = make();
+		setChoices(["run the tests", "ship it", "show the diff"]);
+
+		type(KEYS.right!);
+		expect(composer.text()).toBe("run the tests");
+		type(KEYS.right!);
+		expect(composer.completing()).toBe(true);
+		type(KEYS.down!, KEYS.right!);
+
+		expect(composer.completing()).toBe(false);
+		expect(composer.text()).toBe("ship it");
+		expect(accepted).toEqual([0, 1]);
+
+		// Mid-line, Right stays cursor movement.
+		type(KEYS.left!, KEYS.left!, KEYS.right!);
+		expect(composer.completing()).toBe(false);
+		expect(composer.cursor()).toBe(6);
+	});
 });
