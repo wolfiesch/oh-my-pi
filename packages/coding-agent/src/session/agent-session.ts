@@ -14511,7 +14511,12 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		const snapshot = this.#buildEphemeralSnapshot(args.promptText, history, promptImages, args.conversationKey);
 		const llmMessages = await this.convertMessagesToLlm(snapshot, args.signal, model);
 		assertEphemeralTurnReady();
-		const sideContext = await this.agent.buildSideRequestContext(llmMessages, undefined, args.signal, override?.model);
+		const sideContext = await this.agent.buildSideRequestContext(
+			llmMessages,
+			undefined,
+			args.signal,
+			override?.model,
+		);
 		const toolHistory = sideContext.messages.some(
 			message =>
 				message.role === "toolResult" ||
