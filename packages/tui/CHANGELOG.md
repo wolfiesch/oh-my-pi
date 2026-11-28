@@ -6,6 +6,14 @@
 
 - In a native Tern transcript, each tool-calling step draws summary-first: one folded row with what the step did, then its tools and time at the right edge, over its tool, thinking, and usage rows. The row reads the step's caption when step summaries are on, and otherwise its first tool call's intent, so the layout is the same with or without captions. Consecutive steps read as one list. omp now installs its own stylesheet on Tern surfaces that support styles
 
+### Changed
+
+- Native step summaries use a dimmer text tone at regular weight so they read as secondary to the model's replies.
+
+### Fixed
+
+- Keep native step summaries readable when a long tool list would otherwise squeeze the caption into a vertical column.
+
 ## [19.2.1] - 2026-11-25
 
 ### Breaking Changes
@@ -88,14 +96,6 @@
 - Fixed table chart unit display and change-factor calculations for measurements with scaled units.
 - Fixed checkbox groups so pressing Enter with nothing selected first checks the focused box.
 - Ask forms now open each question with its preselected answer, allowing Enter to accept the recommendation without replacing it.
-
-### Changed
-
-- Native step summaries use a dimmer text tone at regular weight so they read as secondary to the model's replies.
-
-### Fixed
-
-- Keep native step summaries readable when a long tool list would otherwise squeeze the caption into a vertical column.
 
 ## [18.22.2] - 2026-11-18
 
