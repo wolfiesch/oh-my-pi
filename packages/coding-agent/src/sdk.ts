@@ -4134,7 +4134,7 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 		extensionRunner.setNativeReadToolResolver(name => {
 			const tool = nativeReadToolsByName.get(name);
 			const available =
-				toolSession.isToolActive?.(name) === true || toolSession.xdev?.mountedNames.has(name) === true;
+				toolSession.isToolActive?.(name) === true || toolSession.toolCommands?.mountedNames.has(name) === true;
 			return tool && available ? { tool, makeContext: () => toolContextStore.getContext() } : undefined;
 		});
 		// Image and speech generation are optional custom tools gated by live settings.
