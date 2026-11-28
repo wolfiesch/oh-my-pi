@@ -401,7 +401,7 @@ export class Composer {
 	#spaceHold: SpaceHoldGesture | undefined;
 	readonly #predictions = signal<ComposerPredictions | undefined>(undefined);
 	readonly #words = signal<ComposerWordCompletion | undefined>(undefined);
-	/** The draft a prediction insert produced: equal to one of several, Tab lists them instead. */
+	/** The draft a prediction insert produced: equal to one of several, Tab or Right lists them instead. */
 	#insertedPrediction: string | undefined;
 	/** The open popup lists predictions (accepting replaces the whole draft). */
 	#predictionPopup = false;
@@ -933,7 +933,7 @@ export class Composer {
 	/**
 	 * The dim ghost at the end of the caret's line, first that applies: the selected completion's
 	 * hint; the shown prediction; over a draft equal to one of several predictions, how many more
-	 * Tab lists; the provider's argument hint; the word completion.
+	 * Tab or Right lists; the provider's argument hint; the word completion.
 	 */
 	readonly #ghost = computed((): string | undefined => {
 		const at = this.#wordQuery();
