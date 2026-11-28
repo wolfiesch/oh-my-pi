@@ -944,8 +944,9 @@ export class Composer {
 		if (prediction) return prediction.suffix;
 		const alternatives = this.#alternatives();
 		if (alternatives) {
-			const tab = actionKey("tui.input.tab");
-			if (tab) return ` ${tab} ${alternatives.choices.length - 1} more`;
+			// Tab or Right opens the list from here; without a bound key there is nothing to hint.
+			const key = actionKey("tui.input.tab") || actionKey("tui.editor.cursorRight");
+			if (key) return ` ${key} ${alternatives.choices.length - 1} more`;
 		}
 		const provider = this.#autocomplete;
 		const hint = provider?.getInlineHint && untrack(() => provider.getInlineHint!(at.lines, at.line, at.col));
@@ -1370,6 +1371,8 @@ export class Composer {
 		}
 		if (this.#predictionPopup) {
 			this.#closeCompletion();
+			// Keeping the line already in the draft is no pick: nothing changes and no accept is reported.
+			if (value === this.#text()) return;
 			this.#change(0, this.#text().length, value, value.length, "edit");
 			this.#insertedPrediction = value;
 			const rank = this.#predictions.peek()?.choices()?.indexOf(value) ?? -1;
@@ -1574,7 +1577,16 @@ export class Composer {
 		const submit = bindings.matches(key, "tui.input.submit");
 		const tab = bindings.matches(key, "tui.input.tab");
 		const right = bindings.matches(key, "tui.editor.cursorRight");
-		const open = this.#completion();
+		let open = this.#completion();
+		// A prediction list still selecting the line already in the draft: Right keeps it open, so a held Right
+		// settles on the open list instead of toggling it, and Enter closes it and sends that line.
+		if (open && this.#predictionPopup && open.items[open.selected]?.value === this.#text()) {
+			if (right) return true;
+			if (submit && key.raw !== "\n") {
+				this.#closeCompletion();
+				open = null;
+			}
+		}
 		if (open) {
 			if (bindings.matches(key, "tui.select.cancel")) {
 				this.#closeCompletion();

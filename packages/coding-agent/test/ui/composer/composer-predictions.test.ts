@@ -151,4 +151,37 @@ describe("`N more` on the composer bar", () => {
 		expect(composer.completing()).toBe(false);
 		expect(composer.cursor()).toBe(6);
 	});
+
+	test("a held Right settles on the open list, and Enter sends the inserted line", () => {
+		const sent: string[] = [];
+		const { composer, type, setChoices, accepted } = make({ onSubmit: text => sent.push(text) });
+		setChoices(["run the tests", "ship it"]);
+
+		type(...Array.from({ length: 6 }, () => KEYS.right!));
+		expect(composer.completing()).toBe(true);
+		expect(composer.text()).toBe("run the tests");
+		type(KEYS.right!);
+		expect(composer.completing()).toBe(true);
+		type(KEYS.enter!);
+
+		expect(composer.completing()).toBe(false);
+		expect(sent).toEqual(["run the tests"]);
+		expect(accepted).toEqual([0]);
+	});
+
+	test("keeping the line already in the draft reports no accept, and Enter sends it", () => {
+		const sent: string[] = [];
+		const { composer, type, setChoices, accepted } = make({ onSubmit: text => sent.push(text) });
+		setChoices(["run the tests", "ship it"]);
+		type("ship it", KEYS.tab!);
+		expect(composer.completing()).toBe(true);
+		type(KEYS.tab!);
+		expect(composer.completing()).toBe(false);
+		expect(composer.text()).toBe("ship it");
+
+		type(KEYS.tab!, KEYS.enter!);
+		expect(composer.completing()).toBe(false);
+		expect(sent).toEqual(["ship it"]);
+		expect(accepted).toEqual([]);
+	});
 });
