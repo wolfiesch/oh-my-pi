@@ -5,13 +5,15 @@
  * travel as an `icon` span).
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createRoot, isUiNode, signal, type UiNode } from "@oh-my-pi/pi-tui";
+import { createRoot, isUiNode, resolveChildren, signal, type UiNode } from "@oh-my-pi/pi-tui";
 import { loadThemeSync } from "@oh-my-pi/pi-tui/theme/loader";
 import { currentTheme, setCurrentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { presetSymbols } from "@oh-my-pi/pi-tui/theme/symbols";
+import type { StatusLineSettings } from "../../../src/modes/view-model/status-line/types";
 import { StatusBarPreview } from "../../../src/ui/status/composer-facts";
 import type { StatusFacts } from "../../../src/ui/status/facts";
 import { effectiveStatusSettings, segmentView } from "../../../src/ui/status/segments";
+import { createStatusLine } from "../../../src/ui/status/status-line";
 import { corpusStatusFacts } from "./fixture";
 
 /** The preview's root node for `facts` under the default preset. */
@@ -49,6 +51,71 @@ describe("status bar preview for Tern", () => {
 			const [bar, hook] = root.children();
 			expect(bar?.kind).toBe("status");
 			expect(hook?.props()).toMatchObject({ role: "omp.status.hook", text: "lint ok" });
+		} finally {
+			dispose();
+		}
+	});
+});
+
+describe("optional second status row for Tern", () => {
+	/** The nodes the second row builds for `facts` under `settings`, while the caller holds them. */
+	function secondary(
+		settings: StatusLineSettings,
+		facts: StatusFacts,
+		native: boolean,
+	): { nodes: readonly UiNode[]; dispose(): void } {
+		return createRoot(dispose => {
+			const line = createStatusLine({
+				settings: () => settings,
+				facts: () => facts,
+				placement: signal({ bar: "full", gap: false, autocomplete: false }),
+				native: () => native,
+			});
+			return { nodes: resolveChildren(() => line.secondary)(), dispose };
+		});
+	}
+	const second: StatusLineSettings = {
+		preset: "custom",
+		leftSegments: ["pi"],
+		rightSegments: [],
+		secondaryLeftSegments: ["model"],
+		secondaryRightSegments: ["context_pct"],
+	};
+
+	test("is a transparent `omp.status.secondary` bar carrying only its own segments, sides kept", () => {
+		const { nodes, dispose } = secondary(second, corpusStatusFacts(), false);
+		try {
+			const [row] = nodes;
+			expect(nodes).toHaveLength(1);
+			expect(row?.kind).toBe("status");
+			expect(row?.props()).toMatchObject({ role: "omp.status.secondary", transparent: true });
+			const segs = new Map(row?.children().map(seg => [seg.key(), seg.props() as Record<string, unknown>]));
+			expect([...segs.keys()].sort()).toEqual(["context_pct", "model"]);
+			expect(segs.get("model")).toMatchObject({ side: "left" });
+			expect(segs.get("context_pct")).toMatchObject({ side: "right" });
+		} finally {
+			dispose();
+		}
+	});
+
+	test("keeps a gap below the row for the composer's context labels only where Tern draws it", () => {
+		const ansi = secondary(second, corpusStatusFacts(), false);
+		const native = secondary(second, corpusStatusFacts(), true);
+		try {
+			expect(ansi.nodes.map(node => node.kind)).toEqual(["status"]);
+			expect(native.nodes.map(node => node.kind)).toEqual(["status", "spacer"]);
+			expect(native.nodes[1]?.props()).toMatchObject({ size: "md" });
+		} finally {
+			ansi.dispose();
+			native.dispose();
+		}
+	});
+
+	test("draws neither the row nor its gap while both lists are empty", () => {
+		const none: StatusLineSettings = { preset: "custom", leftSegments: ["pi"], rightSegments: [] };
+		const { nodes, dispose } = secondary(none, corpusStatusFacts(), true);
+		try {
+			expect(nodes).toEqual([]);
 		} finally {
 			dispose();
 		}
