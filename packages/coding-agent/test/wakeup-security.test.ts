@@ -60,8 +60,6 @@ function testUI(select: ExtensionUIContext["select"]): ExtensionUIContext {
 		getEditorText: () => "",
 		editor: async () => undefined,
 		addAutocompleteProvider: () => {},
-		setEditorComponent: () => {},
-		getEditorComponent: () => undefined,
 		get theme() {
 			return {} as never;
 		},
@@ -126,7 +124,6 @@ function checkSettings(overrides: Parameters<typeof Settings.isolated>[0] = {}):
 		"bash.autoBackground.enabled": false,
 		"bashInterceptor.enabled": false,
 		"launch.enabled": false,
-		"tools.xdev": false,
 		...overrides,
 	});
 }
@@ -483,7 +480,14 @@ describe("wakeup availability and process controls", () => {
 			settings: checkSettings({ "advisor.enabled": true }),
 		});
 		expect(session.getAllToolNames()).toContain("wakeup");
-		session.applyAdvisorConfigs([{ name: "watcher", tools: ["read", "wakeup"], model: "gpt-4o-mini" }], undefined);
+		// The catalog the registry exposes varies with earlier tests in this file, so the advisor
+		// pins a model the registry itself reports as available instead of the session's bundled one.
+		const model = session.modelRegistry.getAvailable()[0];
+		expect(model).toBeDefined();
+		session.applyAdvisorConfigs(
+			[{ name: "watcher", tools: ["read", "wakeup"], model: `${model.provider}/${model.id}` }],
+			undefined,
+		);
 		const advisor = session.getAdvisorAgent();
 		expect(advisor).toBeDefined();
 		expect(advisor!.state.tools.map(tool => tool.name)).toContain("read");
@@ -566,7 +570,7 @@ describe("wakeup availability and process controls", () => {
 	it("does not classify a future timer as async work or a background completion", async () => {
 		const { session } = await sdkSession(temporaryDirectory());
 		await schedule(session, { delaySeconds: 3600, prompt: "Check later." });
-		expect(session.hasPendingAsyncWork()).toBe(false);
+		expect(session.wakeSources).toBeUndefined();
 		expect(session.agent.hasBackgroundCompletions?.()).toBe(false);
 	});
 });

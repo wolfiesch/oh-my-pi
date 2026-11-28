@@ -24,10 +24,10 @@ import {
 	type WakeupReason,
 	type WakeupRecord,
 } from "@oh-my-pi/pi-coding-agent/async/wakeup-manager";
+import type { StatusLineWakeups } from "@oh-my-pi/pi-coding-agent/modes/view-model/status-line/host";
 import type { CustomEntry, SessionEntry } from "@oh-my-pi/pi-coding-agent/session/session-entries";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
 import { MemorySessionStorage } from "@oh-my-pi/pi-coding-agent/session/session-storage";
-import type { StatusLineWakeups } from "@oh-my-pi/pi-tui/status-line/host";
 
 type Journal = WakeupHost["journal"];
 

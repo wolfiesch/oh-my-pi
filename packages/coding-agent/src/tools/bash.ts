@@ -1118,7 +1118,7 @@ export class BashTool implements AgentTool<BashToolSchema, BashToolDetails> {
 					signal,
 					env: this.#sessionEnv(id),
 					gitGuard: cfgBashGitGuard.get(this.session.settings),
-					filesystem: this.#urlFilesystem(signal, tier).shellFilesystem(),
+					filesystem: this.#urlFilesystem(signal, { tier, toolCallId: id }).shellFilesystem(),
 				});
 				const check: WakeupCheckResult = {
 					hash: result.hash,

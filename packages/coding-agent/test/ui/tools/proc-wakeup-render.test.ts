@@ -96,7 +96,7 @@ function describeBody(text: string, details: ProcReadDetails | undefined): { nod
 	);
 	const nodes = createRoot(dispose => {
 		try {
-			return resolveChildren(view.body!)().map(node => describeTree(node as UiNode, env));
+			return resolveChildren(view!.body!)().map(node => describeTree(node as UiNode, env));
 		} finally {
 			dispose();
 		}
@@ -200,13 +200,9 @@ describe("proc:// wakeup timers in structured details", () => {
 			daemons: [
 				{
 					name: "web",
-					id: "web",
 					state: "running",
 					pid: 100,
-					createdAt: 0,
 					startedAt: Date.now(),
-					restartCount: 0,
-					outputBytes: 0,
 					persist: false,
 					detached: false,
 				},
