@@ -20,7 +20,14 @@ import * as path from "node:path";
 import { type Accessor, computed, type JSXNode, type Signal, signal } from "@oh-my-pi/pi-tui";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { formatDuration, formatNumber, isUrlLikePath, sanitizeText } from "@oh-my-pi/pi-utils";
-import { INTENT_FIELD, toolIntentLabel, type TspCardStatus, type TspSpan, type TspText, type TspTone } from "@oh-my-pi/pi-wire";
+import {
+	INTENT_FIELD,
+	toolIntentLabel,
+	type TspCardStatus,
+	type TspSpan,
+	type TspText,
+	type TspTone,
+} from "@oh-my-pi/pi-wire";
 import { splitUrlScheme } from "../../internal-urls/url-scheme";
 import type { ReadToolDetails } from "../../tools/details/read";
 import { shortenPath } from "../../utils/render-utils";
@@ -1167,4 +1174,3 @@ export function ReadGroupBlock(props: { readonly group: ReadGroup }): Accessor<J
 		);
 	});
 }
-
