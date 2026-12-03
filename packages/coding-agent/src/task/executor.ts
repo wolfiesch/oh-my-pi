@@ -37,7 +37,8 @@ import { ModelRegistry } from "../config/model-registry";
 import { formatModelSelectorValue } from "../config/model-selector";
 import { previewLine, shortenToolArgumentPaths, TRUNCATE_LENGTHS } from "../utils/render-utils";
 import { replaceTabs, truncateToWidth } from "../utils/text-width";
-import { diffStats, type EditMode, getEditInputPaths } from "../tools/details/edit";
+import { type EditMode, getEditInputPaths } from "../tools/details/edit";
+import { fileLineCounts } from "../tools/details/file-line-counts";
 import {
 	formatModelStringWithRouting,
 	resolveAgentAdvisorRolePattern,
@@ -137,6 +138,7 @@ import { TOOLS_SOURCE_ID } from "../job-widgets/types";
 import { attributeSubagentError } from "./error-attribution";
 import { generateTaskLabel } from "./label";
 import { resolveAgentPrewalkDefault } from "./prewalk";
+import { type InheritedContext, inheritedContextMessage } from "./inherited-context";
 import { isReadOnlyAgent } from "./read-only-policy";
 import { formatTaskResultSummary } from "./result-summary";
 import { subprocessToolRegistry } from "./subprocess-tool-registry";
@@ -679,6 +681,8 @@ export interface ExecutorOptions {
 	parentTelemetry?: AgentTelemetryConfig;
 	/** Skills to autoload via sendCustomMessage before the first prompt */
 	autoloadSkills?: Skill[];
+	/** Parent conversation tail sent as a hidden frames+sidecar message before the first prompt (`task.inheritContext`). */
+	inheritedContext?: InheritedContext;
 	/**
 	 * Registry id of the spawning agent, recorded as this subagent's parent.
 	 * Forwarded verbatim to the SDK; the executor never derives it (the spawner
@@ -987,12 +991,6 @@ export function finalizeSubprocessOutput(args: FinalizeSubprocessOutputArgs): Fi
 /** Whether `toolName` edits files by a payload naming them (`edit`, `apply_patch`). */
 function isEditTool(toolName: string): boolean {
 	return toolName === "edit" || toolName === "apply_patch";
-}
-
-/** Lines an edit call's result added and removed, by its diff; undefined when it changed nothing. */
-function editResultStats(result: unknown): { added: number; removed: number } | undefined {
-	const details = isRecord(result) ? result.details : undefined;
-	return isRecord(details) && typeof details.diff === "string" && details.diff ? diffStats(details.diff) : undefined;
 }
 
 /** Raw characters a long argument's preview reads first; it reads further only while that cannot fill the row. */
@@ -2305,7 +2303,11 @@ function createSubagentRunMonitor(args: RunMonitorArgs): SubagentRunMonitor {
 				const finished = activeTools.get(event.toolCallId);
 				activeTools.delete(event.toolCallId);
 				if (finished) {
-					const changed = !event.isError && isEditTool(event.toolName) ? editResultStats(event.result) : undefined;
+					const changed = fileLineCounts(
+						event.toolName,
+						isRecord(event.result) ? event.result.details : undefined,
+						event.isError,
+					);
 					const entry = {
 						tool: finished.tool,
 						args: finished.args ?? "",
@@ -5899,6 +5901,10 @@ async function runSubprocessOnThisThread(options: ExecutorOptions): Promise<Sing
 						{ triggerTurn: false },
 					);
 				}
+			}
+			if (options.inheritedContext) {
+				// Persisted as text; the provider transform draws frames per request for a vision model.
+				await session.sendCustomMessage(inheritedContextMessage(options.inheritedContext), { triggerTurn: false });
 			}
 
 			readyAt = performance.now();

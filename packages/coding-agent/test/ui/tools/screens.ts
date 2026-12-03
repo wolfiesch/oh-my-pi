@@ -48,6 +48,19 @@ export function plainToolRows(call: ToolCall, env: PaintEnvironment, width = 100
 	});
 }
 
+/** Native props and body of the same transcript block used for terminal rows. */
+export function nativeToolTree(call: ToolCall, env: PaintEnvironment): unknown {
+	return createRoot(dispose => {
+		try {
+			const node = ToolBlock({ call });
+			if (!isUiNode(node)) throw new Error("Expected a transcript tool node");
+			return describeTree(node, env);
+		} finally {
+			dispose();
+		}
+	});
+}
+
 /** What a `tools/<name>` case records about the renderer call. */
 export interface ToolCaseInputs {
 	readonly hook: "renderCall" | "renderResult";

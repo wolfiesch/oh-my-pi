@@ -121,6 +121,7 @@ describe("async speculative compaction", () => {
 			model: () => model,
 			promptGeneration: () => 0,
 			hasExperimentalContextRolloverTools: () => recoveryTools,
+			captureExperimentalContextLiveState: async () => undefined,
 			queueExperimentalContextNotesReminder: () => events.push("notes-reminder"),
 			sessionId: () => sessionManager.getSessionId(),
 			messages: () => agent.state.messages,

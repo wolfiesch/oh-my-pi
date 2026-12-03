@@ -345,6 +345,7 @@ export class UsageService implements UsageApi {
 	/** Probe a provider endpoint, refreshing near-expiry OAuth tokens when possible. */
 	async #fetchUsageUncached(
 		request: UsageRequestDescriptor,
+		allowUnattributedSnapshot: boolean,
 		timeoutMs?: number,
 	): Promise<UsageReport | 401 | 403 | null> {
 		const providerImpl = this.providerFor(request.provider);
@@ -357,10 +358,12 @@ export class UsageService implements UsageApi {
 		let params: UsageFetchParams = {
 			...request,
 			accountKey: usageCacheIdentity(request.credential),
+			allowUnattributedSnapshot,
 			signal: timeoutSignal,
 		};
 
 		if (
+			providerImpl.localSnapshotMaxAgeMs === undefined &&
 			request.credential.type === "oauth" &&
 			request.credential.expiresAt !== undefined &&
 			Date.now() + oauthRefreshSkewMs(request.provider) >= request.credential.expiresAt
@@ -472,6 +475,10 @@ export class UsageService implements UsageApi {
 		options: { timeoutMs?: number } = {},
 	): Promise<UsageReport | null> {
 		const timeoutMs = options.timeoutMs;
+		const providerImpl = this.providerFor(request.provider);
+		const snapshotMaxAge = providerImpl?.localSnapshotMaxAgeMs;
+		const allowUnattributedSnapshot =
+			snapshotMaxAge === undefined || this.#deps.pool.entries(request.provider).length <= 1;
 		const cacheKey = this.#deps.cache.reportKey(request);
 		const failureKey = this.#deps.cache.failureKey(cacheKey);
 		if (request.credentialId !== undefined) {
@@ -480,13 +487,17 @@ export class UsageService implements UsageApi {
 		const now = Date.now();
 		const cached = this.#deps.cache.get<UsageReport | null>(cacheKey);
 		// Fresh cache hit: return whatever's there (success or null fallback).
-		if (cached && cached.expiresAt > now) {
+		if (
+			cached &&
+			cached.expiresAt > now &&
+			(allowUnattributedSnapshot || cached.value?.metadata?.unattributedSnapshot !== true)
+		) {
 			return cached.value;
 		}
 
 		const failure = this.#deps.cache.get<number | null>(failureKey);
 		if (failure && failure.expiresAt > now) {
-			return this.#deps.cache.lastGood(cacheKey);
+			return snapshotMaxAge === undefined ? this.#deps.cache.lastGood(cacheKey) : null;
 		}
 
 		// Invalidation must not fork an already-running credential probe. Share it;
@@ -503,7 +514,7 @@ export class UsageService implements UsageApi {
 		const refreshEpoch = this.#deps.cache.refreshEpoch(request.provider);
 		const recoveryEpoch = this.#deps.cache.recoveryEpoch(request.provider);
 		const promise = (async () => {
-			const result = await this.#fetchUsageUncached(request, timeoutMs);
+			const result = await this.#fetchUsageUncached(request, allowUnattributedSnapshot, timeoutMs);
 			// Block marks bump the generation too: a report racing a fresh 429 may
 			// predate it, so it answers this probe but is neither cached nor used
 			// to heal blocks.
@@ -518,9 +529,11 @@ export class UsageService implements UsageApi {
 				// per source IP regardless of account, and synchronized 5-credential
 				// fan-out trips 429s every cycle. With ±25% jitter on TTL the refresh
 				// times decorrelate within a few cycles.
+				const expiresAt = Date.now() + USAGE_REPORT_TTL_MS + ttlJitter;
 				this.#deps.cache.set(cacheKey, {
 					value: report,
-					expiresAt: Date.now() + USAGE_REPORT_TTL_MS + ttlJitter,
+					expiresAt:
+						snapshotMaxAge === undefined ? expiresAt : Math.min(expiresAt, report.fetchedAt + snapshotMaxAge),
 				});
 				this.#recordUsageHistory(request, report);
 				return report;
@@ -529,7 +542,6 @@ export class UsageService implements UsageApi {
 			// re-hit the endpoint on every poll. Most providers serve the last good
 			// value through transient failures. Session-cookie providers can opt out
 			// so an expired login does not display stale quota indefinitely.
-			const providerImpl = this.providerFor(request.provider);
 			const retainLastGood = !invalidated && providerImpl?.retainLastGoodOnFailure !== false;
 			const lastGood = retainLastGood ? this.#deps.cache.lastGood(cacheKey) : null;
 			const failureBackoffMs = providerImpl?.failureBackoffMs ?? USAGE_FAILURE_BACKOFF_MS;

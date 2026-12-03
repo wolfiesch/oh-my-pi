@@ -1930,7 +1930,8 @@ export class CommandController {
 		}
 	}
 
-	async handleRenameCommand(title: string): Promise<void> {
+	/** Apply a `/rename` title: a typed one pins the name, a `generated` one stays automatic. */
+	async handleRenameCommand(title: string, options?: { generated?: boolean }): Promise<void> {
 		const session = this.ctx.session;
 		const sessionManager = this.ctx.sessionManager;
 		const sessionId = sessionManager.getSessionId();
@@ -1943,7 +1944,9 @@ export class CommandController {
 			sessionManager.getSessionId() === sessionId &&
 			sessionManager.titleRevision === titleRevision;
 		try {
-			const persistence = sessionManager.setSessionName(title, "user");
+			const persistence = options?.generated
+				? sessionManager.setSessionName(title, "auto", "rename")
+				: sessionManager.setSessionName(title, "user");
 			titleRevision = sessionManager.titleRevision;
 			const stored = await persistence;
 			if (!isCurrent()) return;

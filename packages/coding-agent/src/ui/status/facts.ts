@@ -6,12 +6,17 @@
  */
 import type { Model } from "@oh-my-pi/pi-ai";
 import type { FastServiceTier } from "../../config/service-tier";
-import type { StatusLineSettings } from "../../modes/view-model/status-line/types";
-import type { JobWidgetView } from "../../tools/details/job-widget";
+import type { StatusProviderUsage } from "../../modes/view-model/status-line/account-usage";
+import type {
+	PromptCacheStatus,
+	SessionTreePosition,
+	StatusLineWakeups,
+} from "../../modes/view-model/status-line/host";
 import type { LoopConditionConfig, LoopLimitRuntime } from "../../modes/view-model/status-line/loop";
-import type { PromptCacheStatus, SessionTreePosition } from "../../modes/view-model/status-line/host";
+import type { StatusLineSettings } from "../../modes/view-model/status-line/types";
 import type { AiuTotals } from "../../session/aiu-billing";
 import type { SessionSpend } from "../../session/session-entries";
+import type { JobWidgetView } from "../../tools/details/job-widget";
 
 export type { StatusLineSettings };
 
@@ -88,6 +93,8 @@ export interface StatusQuota {
 		readonly unavailableReason?: string;
 		readonly expiring?: { readonly tier: "soon" | "imminent"; readonly count: number };
 	};
+	/** Per-account meters, set only for the `accounts` layout. */
+	readonly accounts?: readonly StatusProviderUsage[];
 }
 
 /** Advisor roster summary (the eye after the model name). */
@@ -189,6 +196,8 @@ export interface StatusFacts {
 	readonly awaitingAnswer?: boolean;
 	readonly treePosition?: SessionTreePosition;
 	readonly quota?: StatusQuota;
+	/** Scheduled checkbacks of the session, absent in display-only sessions. */
+	readonly wakeups?: StatusLineWakeups | null;
 	readonly promptCache?: PromptCacheStatus;
 	/** Extension statuses, ordered by key. */
 	readonly hooks: readonly string[];

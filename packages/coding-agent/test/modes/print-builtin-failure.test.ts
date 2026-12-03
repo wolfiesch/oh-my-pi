@@ -9,6 +9,7 @@ import { TempDir } from "@oh-my-pi/pi-utils";
 function printSession(cwd: string, overrides: Partial<AgentSession> = {}) {
 	const prompts: string[] = [];
 	const session = {
+		completeExtensionStartup: async () => {},
 		subscribe: () => () => {},
 		settings: Settings.isolated(),
 		sessionManager: SessionManager.inMemory(cwd),

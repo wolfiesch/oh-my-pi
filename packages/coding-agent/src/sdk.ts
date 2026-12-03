@@ -56,6 +56,8 @@ import {
 	formatAdvisorMemoryPrompt,
 } from "./advisor/watchdog";
 import { AsyncJobManager, type AsyncJobManagerApi } from "./async";
+import { WakeupManager, type WakeupCheckResult } from "./async/wakeup-manager";
+import { recordWakeupDelivery } from "./async/wakeup-telemetry";
 import { AutoLearnController, buildAutoLearnInstructions } from "./autolearn/controller";
 import { createAutoresearchExtension } from "./autoresearch";
 import { loadCapability, reset as resetCapabilities } from "./capability";
@@ -219,7 +221,6 @@ import {
 	type PlanYolo,
 	type Prewalk,
 } from "./session/agent-session";
-import type { AgentSessionDisposeOptions } from "./session/agent-session-types";
 import { isLegacyImageDescription } from "./session/queued-messages";
 import type { AdvisorToolFactory } from "./session/session-advisors";
 import {
@@ -295,6 +296,7 @@ import { SessionModelRestoreError } from "./session/model-restore-error";
 import { resolvePrewalkTarget } from "./session/prewalk-target";
 import { createSettingsAwareStreamFn } from "./session/settings-stream-fn";
 import { SnapcompactInlineTransformer } from "./session/snapcompact-inline";
+import { InheritedContextFrames, restoreEvictedFrames } from "./task/inherited-context";
 import { createSnapcompactSavingsRecorder } from "./session/snapcompact-savings-journal";
 import { createSpeculativeToolExecutionConfig } from "./speculation/host";
 import { closeAllConnections } from "./ssh/connection-manager";
@@ -2892,6 +2894,10 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 			},
 			getContextMessages: () => convertToLlm(session?.messages ?? [], session?.model),
 			noteEvalPreludeCall: name => session?.noteEvalPreludeCall(name),
+			// A getter: `obfuscator` is rebuilt when secret hiding is switched on mid-session.
+			get providerSecrets() {
+				return obfuscator;
+			},
 			setWorkPoolYieldItems: items => session.setWorkPoolYieldItems(items),
 			getCheckpointState: () => session.getCheckpointState(),
 			setCheckpointState: state => session.setCheckpointState(state ?? undefined),
@@ -2944,6 +2950,59 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 				? undefined
 				: startSpotlightExperiment(settings, sessionManager, () => toolSession.getActiveModel?.()?.provider);
 		if (spotlightExperiment) toolSession.spotlight = spotlightExperiment;
+		let wakeupUIReady = false;
+		if (
+			tuiTranscript &&
+			options.hasUI === true &&
+			sessionManager.getSessionFile() &&
+			sessionManager.supportsExclusiveOwnership()
+		) {
+			const manager = new WakeupManager({
+				journal: sessionManager,
+				cwd: () => sessionManager.getCwd(),
+				enabled: () =>
+					wakeupUIReady &&
+					session?.hasCompletedExtensionStartup === true &&
+					!session.isDisposed &&
+					!session.isSessionTransitioning,
+				claimOwnership: () => sessionManager.claimExclusiveOwnership(),
+				refreshJournal: () => sessionManager.refreshExclusiveJournal(),
+				check: async (command, cwd, timeoutMs, signal) => {
+					await session.loadDeferredExtensions();
+					signal.throwIfAborted();
+					if (!session?.getEvalBridgeToolNames().includes("bash") || !session.hasBuiltInTool("bash"))
+						throw new Error(
+							"Conditional wakeup requires the enabled native bash tool, not an extension replacement",
+						);
+					const native = new BashTool(toolSession).createWakeupCheck(command, cwd, timeoutMs);
+					const guarded = new ExtensionToolWrapper(native, extensionRunner);
+					const result = await guarded.execute(
+						`wakeup_${Bun.randomUUIDv7()}`,
+						{
+							command,
+							cwd,
+							timeout: timeoutMs / 1000,
+						},
+						signal,
+						undefined,
+						toolContextStore.getContext(),
+					);
+					if (result.isError) throw new Error("Conditional check was rejected");
+					return result.details as WakeupCheckResult;
+				},
+				deliver: async delivery => {
+					await session.loadDeferredExtensions();
+					if (!manager.isCurrent(delivery)) {
+						recordWakeupDelivery("stale", delivery.reason);
+						return;
+					}
+					await session.yieldQueue.enqueueWithReceipt("wakeup", delivery);
+					recordWakeupDelivery("enqueued", delivery.reason);
+				},
+			});
+			toolSession.wakeupManager = manager;
+			startupCleanup.defer(() => manager.suspend());
+		}
 		let browserPrelude: EvalPreludeDefinition | undefined;
 		let computerPrelude: EvalPreludeDefinition | undefined;
 		let ratchetPrelude: EvalPreludeDefinition | undefined;
@@ -4183,6 +4242,22 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 		for (const tool of toolRegistry.values()) {
 			toolRegistry.set(tool.name, new ExtensionToolWrapper(tool, extensionRunner));
 		}
+		// `ctx.invokeReadTool` is intentionally separate from same-tool `ctx.invokeTool`: it may cross
+		// from an extension tool into only the native repository readers, so it must enter a fresh
+		// `ExtensionToolWrapper` and re-run target validation, hooks, and approval. Keep the unwrapped
+		// native instances here so `read` remains the sole snapshot/seen-line owner even if an extension
+		// re-registers a same-named tool in the visible registry.
+		const nativeReadToolsByName = new Map<string, Tool>();
+		for (const name of ["read", "grep", "glob"] as const) {
+			const nativeTool = nativeToolsByName.get(name);
+			if (nativeTool) nativeReadToolsByName.set(name, new ExtensionToolWrapper(nativeTool, extensionRunner));
+		}
+		extensionRunner.setNativeReadToolResolver(name => {
+			const tool = nativeReadToolsByName.get(name);
+			const available =
+				toolSession.isToolActive?.(name) === true || toolSession.toolCommands?.mountedNames.has(name) === true;
+			return tool && available ? { tool, makeContext: () => toolContextStore.getContext() } : undefined;
+		});
 		// Image and speech generation are optional custom tools gated by live settings.
 		// They install here, not through the custom-tools extension, so the settings
 		// reconcile can add and remove exactly the entries it owns and never a
@@ -5040,12 +5115,24 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 		// Only the main loop journals its reminders in the session.
 		const createTransformProviderContext = (journal?: DateCwdReminderJournal) => {
 			const dateCwdReminder = new DateCwdReminderInjector(journal);
+			// A task child's inherited parent tail, drawn as frames for vision models (after obfuscation,
+			// before inline snapcompact). Per conversation: its render cache holds one model's frames.
+			const inheritedContextFrames = new InheritedContextFrames();
 			return async (context: Context, transformModel: Model, signal?: AbortSignal): Promise<Context> => {
 				// First, so the obfuscator also redacts secrets a description read off an image.
 				let transformed = await imageDescriptions.transform(context, transformModel, signal);
 				transformed = obfuscator ? obfuscateProviderContext(obfuscator, transformed) : transformed;
 				// The archive was sized for the model active at the last context build; a model switch may have lowered the budget.
 				transformed = capArchiveFrameBytes(transformed, transformModel);
+				// Before inline snapcompact: its planner counts these frames against the image budget.
+				const unframed = transformed;
+				transformed = await inheritedContextFrames.transform(
+					transformed,
+					transformModel,
+					cfgImagesBlockImages.get(settings),
+					cfgSnapcompactShape.get(settings),
+				);
+				const framed = transformed;
 				transformed = await snapcompactInline.transform(transformed, transformModel);
 				transformed = clampProviderContextImages(transformed, transformModel);
 				transformed = await normalizeProviderContextImagesForModel(transformed, transformModel);
@@ -5056,6 +5143,8 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 				transformed = await blobBroker.decorateContext(transformed, transformModel);
 				// Byte budget after decoration: URL/file-referenced images carry no inline bytes.
 				transformed = clampProviderContextImageBytes(transformed, transformModel);
+				// A clamp that dropped inherited frames would leave the child neither frames nor the tail.
+				transformed = restoreEvictedFrames(transformed, unframed, framed);
 				// Keep per-request volatility out of the system prompt: the date/cwd
 				// reminder rides on the first user turn so open-weight providers keep
 				// their tool-schema prefix cache (#7404).
@@ -5078,6 +5167,14 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 
 		const setToolUIContext = (uiContext: ExtensionUIContext, hasUI: boolean) => {
 			toolContextStore.setUIContext(uiContext, hasUI);
+			if (toolSession.wakeupManager && wakeupUIReady !== hasUI) {
+				wakeupUIReady = hasUI;
+				if (hasUI && session.hasCompletedExtensionStartup) {
+					void toolSession.wakeupManager.activate().catch(() => {
+						logger.warn("Could not restore session wakeups");
+					});
+				} else toolSession.wakeupManager.suspend();
+			}
 		};
 
 		const initialTools = initialToolNames
@@ -5430,6 +5527,8 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 		const createAdvisorToolSession = (): ToolSession => ({
 			...toolSession,
 			state: new ToolConversationState(),
+			wakeupManager: undefined,
+			tuiTranscript: false,
 			// An advisor is a conversation of its own with no hidden-message channel: its preludes stay read-first.
 			noteEvalPreludeCall: undefined,
 			get cwd() {
@@ -5444,6 +5543,8 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 			get skills() {
 				return toolSession.skills;
 			},
+			// The spread `getContextMessages` reads the primary's transcript, not the advisor's own, so its task spawns never inherit.
+			withholdInheritedContext: true,
 			hasEditTool: true,
 			requireYieldTool: false,
 			getSessionId: () => {
@@ -6223,7 +6324,8 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 		{
 			const originalDispose = session.dispose.bind(session);
 			let tinyClientReleased = false;
-			session.dispose = async (disposeOptions?: AgentSessionDisposeOptions) => {
+			let disposeCall: Promise<void> | undefined;
+			const disposeOnce: AgentSession["dispose"] = async disposeOptions => {
 				try {
 					// Reject new session work (eval starts) the moment disposal
 					// begins — the lifecycle await below opens an async gap before
@@ -6279,6 +6381,7 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 					unregisterMcpPostmortem = undefined;
 				}
 			};
+			session.dispose = disposeOptions => (disposeCall ??= disposeOnce(disposeOptions));
 		}
 
 		const prewarmModel = session.model;

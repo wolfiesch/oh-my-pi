@@ -11,23 +11,17 @@ import type { UsageReport } from "@oh-my-pi/pi-ai";
 import { summarizeUsageResetCredits } from "../../session/usage-display";
 import type { StatusQuota } from "../../ui/status/facts";
 import type { CodexResetUsageSnapshot } from "../view-model/overlays/codex-reset-fireworks";
+import {
+	classifyUsageWindow,
+	MONTHLY_SUBSCRIPTION_PROVIDERS,
+	scopeStatusUsageLimits,
+	type UsageWindowClass,
+} from "../view-model/status-line/account-usage";
 import type { StatusAccountIdentity, StatusLineHost } from "../view-model/status-line/host";
-
-/**
- * Providers whose subscription quota is a single monthly bucket. Providers that
- * merely report a monthly side-counter (GitHub Copilot premium requests) stay out.
- */
-const MONTHLY_SUBSCRIPTION_PROVIDERS: Readonly<Record<string, true>> = {
-	"alibaba-token-plan": true,
-	cursor: true,
-	"opencode-go": true,
-};
-
-type WindowClass = "5h" | "daily" | "7d" | "monthly";
 
 interface WindowCandidate {
 	readonly id?: string;
-	readonly windowClass: WindowClass;
+	readonly windowClass: UsageWindowClass;
 	readonly fraction: number;
 	readonly resetsAt?: number;
 }
@@ -64,22 +58,6 @@ export function reportMatchesExactIdentity(report: UsageReport, identity: Status
 	return true;
 }
 
-function windowClassOf(
-	windowId: unknown,
-	durationMs: number | undefined,
-	monthlyProvider: boolean,
-): WindowClass | undefined {
-	if (windowId === "5h" || windowId === "7d") return windowId;
-	if (windowId === "daily" || windowId === "24h" || windowId === "1d") return "daily";
-	if (durationMs !== undefined) {
-		if (Math.abs(durationMs - 5 * 3_600_000) <= 60_000) return "5h";
-		if (Math.abs(durationMs - 86_400_000) <= 60_000) return "daily";
-		if (Math.abs(durationMs - 7 * 86_400_000) <= 60_000) return "7d";
-	}
-	if (monthlyProvider && (windowId === "monthly" || windowId === "30d")) return "monthly";
-	return undefined;
-}
-
 /** Cursor's monthly rails: the personal dashboard ones win over legacy per-model fractions. */
 function cursorMonthlyPriority(limitId: string | undefined): number {
 	if (limitId === "cursor:usd:individual-auto") return 0;
@@ -112,13 +90,13 @@ export function quotaFromReports(
 		if (report.resetCredits && (!context.identity || reportMatchesExactIdentity(report, context.identity))) {
 			resetReports.push(report);
 		}
-		for (const limit of report.limits) {
+		for (const limit of scopeStatusUsageLimits(report, context)) {
 			if (!limit?.scope || !limit.amount) continue;
 			if (context.identity && !host.limitMatchesActiveAccount(report, limit, context.identity)) continue;
 			const fraction = limit.amount.usedFraction;
 			if (typeof fraction !== "number") continue;
 			const durationMs = typeof limit.window?.durationMs === "number" ? limit.window.durationMs : undefined;
-			const windowClass = windowClassOf(limit.scope.windowId, durationMs, monthlyProvider);
+			const windowClass = classifyUsageWindow(limit.scope.windowId, durationMs, monthlyProvider);
 			if (!windowClass) continue;
 			const modelId = normalizeScopeValue(limit.scope.modelId);
 			if (modelId && modelId !== activeModelId) continue;

@@ -19,6 +19,7 @@ import { $env, isTerminalHeadless, isWsl, logger, prompt } from "@oh-my-pi/pi-ut
 import { cfgOffline } from "../config/auxiliary-model-policy";
 import type { ModelRegistry } from "../config/model-registry";
 import { roleCandidatePool } from "../config/model-roles";
+import { isAntigravityProvider } from "../session/antigravity-side-requests";
 import { formatModelStringWithRouting } from "../config/model-resolver";
 import { collectOnlineTinyCandidates, expandOnlineTinyModelFallbacks } from "../tiny/online-candidates";
 import type { Settings } from "../config/settings";
@@ -153,10 +154,17 @@ const LEADING_THINKING_FENCE_RE = /^\s*```(?:thinking|reasoning)\b[\s\S]*?```\s*
 const LEADING_PROSE_THINKING_PREAMBLE_RE =
 	/^[ \t]*(?:(?:here(?:['’]s| is)[ \t]+(?:a|the|my)[ \t]+)|my[ \t]+)?(?:thinking|thought|reasoning)[ \t]+process[ \t]*:?[ \t]*(?:\r?\n|$)/i;
 
-function getTitleModels(registry: ModelRegistry, settings: Settings, currentModel?: Model<Api>): Model<Api>[] {
+/**
+ * The models that may name a session, in order. Antigravity providers never appear (neither from the
+ * role pool nor as the session-model fallback): a title request there would reuse the conversation's
+ * request envelope while the main turn streams.
+ */
+export function getTitleModels(registry: ModelRegistry, settings: Settings, currentModel?: Model<Api>): Model<Api>[] {
 	const offline = cfgOffline.get(settings);
 	if (offline && !currentModel?.provider) return [];
-	const availableModels = roleCandidatePool("tiny", settings, registry);
+	const availableModels = roleCandidatePool("tiny", settings, registry).filter(
+		model => !isAntigravityProvider(model.provider),
+	);
 	if (availableModels.length === 0) return [];
 
 	const models = collectOnlineTinyCandidates(["tiny", "commit", "smol"], settings, availableModels).map(
@@ -174,6 +182,7 @@ function getTitleModels(registry: ModelRegistry, settings: Settings, currentMode
 	}
 	if (
 		currentModel &&
+		!isAntigravityProvider(currentModel.provider) &&
 		(models.length === 0 ||
 			(offline && !models.some(model => model.provider === currentModel.provider)) ||
 			cfgRetryModelFallback.get(settings) !== false) &&

@@ -411,6 +411,8 @@ export interface UsageFetchParams {
 	credential: UsageCredential;
 	/** Stable credential identity key derived by the auth storage layer. */
 	accountKey?: string;
+	/** Local usage snapshots may omit account identity only when a single stored credential can own them. */
+	allowUnattributedSnapshot?: boolean;
 	baseUrl?: string;
 	signal?: AbortSignal;
 }
@@ -443,6 +445,8 @@ export interface UsageProvider {
 	supports?(params: UsageFetchParams): boolean;
 	/** True when fetchUsage contacts upstream and can authenticate the credential for health checks. */
 	validatesCredentials?: boolean;
+	/** Read-only local snapshots need no OAuth refresh and must not be cached past this age. */
+	localSnapshotMaxAgeMs?: number;
 	/** Whether a failed refresh may serve the previous successful report. Defaults to true. */
 	retainLastGoodOnFailure?: boolean;
 	/** Provider-specific cool-down after a failed refresh. Defaults to the shared short backoff. */

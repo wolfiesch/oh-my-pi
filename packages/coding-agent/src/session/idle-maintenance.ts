@@ -17,6 +17,7 @@ import idleRecapPrompt from "../prompts/system/recap-user.md" with { type: "text
 import { nextActionableTask } from "../tools/todo";
 import type { AgentSession } from "./agent-session";
 import type { AgentSessionEvent } from "./agent-session-events";
+import { resolveSideRequestModel } from "./antigravity-side-requests";
 import { getCacheWarmingDelayMs } from "./cache-warmer";
 import {
 	cfgCompactionIdleEnabled,
@@ -54,6 +55,7 @@ export type IdleMaintenanceSession = SessionSettleState &
 		| "runIdleCompaction"
 		| "promptCacheEntry"
 		| "runEphemeralTurn"
+		| "modelRegistry"
 	>;
 
 const RECAP_MIN_SECONDS = 1;
@@ -321,7 +323,19 @@ export class IdleMaintenance {
 				goal: this.#goalText() ?? "",
 				task: nextActionableTask(session.getTodoPhases())?.content ?? "",
 			});
-			const { replyText } = await session.runEphemeralTurn({ promptText, purpose: "recap", signal: run.signal });
+			// An Antigravity session recaps on the smol role's model (its own credentials) so the request never
+			// moves the Antigravity conversation envelope; with no usable smol model the recap is skipped.
+			const modelOverride = resolveSideRequestModel(session);
+			if (modelOverride === null) {
+				this.#complete(pending, "recap");
+				return;
+			}
+			const { replyText } = await session.runEphemeralTurn({
+				promptText,
+				purpose: "recap",
+				signal: run.signal,
+				...(modelOverride ? { modelOverride } : {}),
+			});
 			if (this.#recapRun !== run || run.signal.aborted) return;
 			if (this.#isBlocked()) return;
 			if (!this.#isSettled()) {

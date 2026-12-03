@@ -95,6 +95,8 @@ describe("read group", () => {
 		expect(plain).toContain("Read (3)");
 		expect(plain).toContain(`${sym("tree.branch")} ${one}`);
 		expect(plain).toContain(`${sym("tree.last")} ${three}`);
+		expect(plain).not.toContain(`${sym("tree.branch")} ${sym("status.success")}`);
+		expect(plain).not.toContain(`${sym("tree.last")} ${sym("status.success")}`);
 		const lines = plain.split("\n");
 		const row = (text: string) => lines.findIndex(line => line.includes(text));
 		expect(row("2026-01-02 03:04:05")).toBe(row(one) + 1);
@@ -102,6 +104,24 @@ describe("read group", () => {
 		expect(row(three)).toBeGreaterThan(row(two));
 		expect(row("2026-01-02 03:04:06")).toBe(row(three) + 1);
 		expect(lines.filter(line => line.includes("2026-01-02 03:04:06"))).toHaveLength(1);
+	});
+
+	it("captions only the read-only turn whose timestamp matches, above its usage row", () => {
+		const group = new ReadGroup();
+		addRead(group, one, { id: "one" });
+		addRead(group, two, { id: "two" });
+		group.attachUsage(["one"], usage, 1_000, 500, time(5));
+		group.attachUsage(["two"], usage, 1_000, 500, time(6));
+
+		expect(group.setUsageSummary(time(7), "Nobody owns this")).toBe(false);
+		expect(group.setUsageSummary(time(6), "  Read the second module  ")).toBe(true);
+
+		const lines = paint(group).plain.split("\n");
+		const captionIndex = lines.findIndex(line => line.includes("› Read the second module"));
+		expect(captionIndex).toBe(lines.findIndex(line => line.includes(two)) + 1);
+		expect(lines.findIndex(line => line.includes("2026-01-02 03:04:06"))).toBe(captionIndex + 1);
+		expect(lines.filter(line => line.includes("›"))).toHaveLength(1);
+		expect(lines.join("\n")).not.toContain("Nobody owns this");
 	});
 
 	it("splits one argument with comma and semicolon selectors into child rows", () => {

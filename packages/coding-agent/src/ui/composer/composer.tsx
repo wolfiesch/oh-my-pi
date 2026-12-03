@@ -451,7 +451,7 @@ export class Composer {
 	#spaceHold: SpaceHoldGesture | undefined;
 	readonly #predictions = signal<ComposerPredictions | undefined>(undefined);
 	readonly #words = signal<ComposerWordCompletion | undefined>(undefined);
-	/** The draft a prediction insert produced: equal to one of several, Tab lists them instead. */
+	/** The draft a prediction insert produced: equal to one of several, Tab or Right lists them instead. */
 	#insertedPrediction: string | undefined;
 	/** The open popup lists predictions (accepting replaces the whole draft). */
 	#predictionPopup = false;
@@ -1096,16 +1096,27 @@ export class Composer {
 		return true;
 	}
 
+	/** Two or more predictions, and which one the single-line draft equals with the caret at its end: a list opens from there. */
+	readonly #alternatives = computed((): { choices: readonly string[]; index: number } | undefined => {
+		const choices = this.#predictions()?.choices();
+		if (!choices || choices.length < 2 || this.#completion() !== null) return undefined;
+		const typed = this.#text();
+		if (typed.includes("\n") || this.#cursor() !== typed.length) return undefined;
+		const index = choices.indexOf(typed);
+		return index < 0 ? undefined : { choices, index };
+	});
+
 	/** Over a draft equal to one of two or more predictions: list them all, that one selected. */
 	#listPredictions(): boolean {
-		const choices = this.#predictions.peek()?.choices();
-		const typed = this.#text();
-		if (!choices || choices.length < 2 || typed.includes("\n") || this.#cursor() !== typed.length) return false;
-		const index = choices.indexOf(typed);
-		if (index < 0) return false;
+		const alternatives = this.#alternatives();
+		if (!alternatives) return false;
 		this.#closeCompletion();
 		this.#predictionPopup = true;
-		this.#completion.set({ items: choices.map(value => ({ value, label: value })), prefix: "", selected: index });
+		this.#completion.set({
+			items: alternatives.choices.map(value => ({ value, label: value })),
+			prefix: "",
+			selected: alternatives.index,
+		});
 		return true;
 	}
 
@@ -1162,7 +1173,7 @@ export class Composer {
 	/**
 	 * The dim ghost at the end of the caret's line, first that applies: the selected completion's
 	 * hint; the shown prediction; over a draft equal to one of several predictions, how many more
-	 * Tab lists; the provider's argument hint; the word completion.
+	 * Tab or Right lists; the provider's argument hint; the word completion.
 	 */
 	readonly #ghost = computed((): string | undefined => {
 		const at = this.#wordQuery();
@@ -1171,11 +1182,11 @@ export class Composer {
 		if (open) return this.#predictionPopup || this.#replacing ? undefined : open.items[open.selected]?.hint;
 		const prediction = this.#shownPrediction();
 		if (prediction) return prediction.suffix;
-		const choices = this.#predictions()?.choices();
-		const typed = this.#text();
-		if (choices && choices.length > 1 && !typed.includes("\n") && choices.includes(typed)) {
-			const tab = actionKey("tui.input.tab");
-			if (tab) return ` ${tab} ${choices.length - 1} more`;
+		const alternatives = this.#alternatives();
+		if (alternatives) {
+			// Tab or Right opens the list from here; without a bound key there is nothing to hint.
+			const key = actionKey("tui.input.tab") || actionKey("tui.editor.cursorRight");
+			if (key) return ` ${key} ${alternatives.choices.length - 1} more`;
 		}
 		const provider = this.#autocomplete;
 		const hint = provider?.getInlineHint && untrack(() => provider.getInlineHint!(at.lines, at.line, at.col));
@@ -1691,10 +1702,12 @@ export class Composer {
 		}
 		if (this.#predictionPopup) {
 			this.#closeCompletion();
+			const rank = this.#predictions.peek()?.choices()?.indexOf(value) ?? -1;
+			// The request can expire while the list is open. Keeping the current line also inserts nothing.
+			if (rank < 0 || value === this.#text()) return;
 			this.#change(0, this.#text().length, value, value.length, "edit");
 			this.#insertedPrediction = value;
-			const rank = this.#predictions.peek()?.choices()?.indexOf(value) ?? -1;
-			if (rank >= 0) this.#predictions.peek()?.accepted(rank);
+			this.#predictions.peek()?.accepted(rank);
 			return;
 		}
 		const provider = this.#autocomplete;
@@ -2006,7 +2019,16 @@ export class Composer {
 		const submit = bindings.matches(key, "tui.input.submit");
 		const tab = bindings.matches(key, "tui.input.tab");
 		const right = bindings.matches(key, "tui.editor.cursorRight");
-		const open = this.#completion();
+		let open = this.#completion();
+		// A prediction list still selecting the line already in the draft: Right keeps it open, so a held Right
+		// settles on the open list instead of toggling it, and Enter closes it and sends that line.
+		if (open && this.#predictionPopup && open.items[open.selected]?.value === this.#text()) {
+			if (right) return true;
+			if (submit && key.raw !== "\n") {
+				this.#closeCompletion();
+				open = null;
+			}
+		}
 		if (open) {
 			if (bindings.matches(key, "tui.select.cancel")) {
 				this.#closeCompletion();
@@ -2073,7 +2095,7 @@ export class Composer {
 			return true;
 		}
 		if (right && this.field.fieldSelection!.anchor === null)
-			return this.#acceptPrediction() || this.#acceptWord(false);
+			return this.#acceptPrediction() || this.#listPredictions() || this.#acceptWord(false);
 		if (bindings.matches(key, "tui.editor.cursorUp")) return this.#historyUp();
 		if (bindings.matches(key, "tui.editor.cursorDown")) return this.#historyDown();
 		if (bindings.matches(key, "tui.editor.jumpForward")) this.#jump = "forward";
@@ -2508,6 +2530,32 @@ export class Composer {
 					title={this.#options.dictating?.() ? "Finish dictation before sending" : "Send  ⏎"}
 				/>
 			);
+		// A touch keyboard may have no Tab key: the prediction Tab inserts and the list Tab opens get tappable
+		// controls. Word completions stay Tab-only; they come and go per keystroke and would blink the button.
+		const acceptControl = (): JSXNode =>
+			this.#shownPrediction() ? (
+				<text
+					key="accept"
+					actions={{ click: "accept" }}
+					role="omp.composer.accept"
+					text="Accept"
+					title={`Accept suggestion  ${formatTooltipKey("tab")}`}
+					wrap="none"
+				/>
+			) : null;
+		const alternativesControl = (): JSXNode => {
+			const alternatives = this.#alternatives();
+			return alternatives ? (
+				<text
+					key="alternatives"
+					actions={{ click: "alternatives" }}
+					role="omp.composer.alternatives"
+					text={`${alternatives.choices.length - 1} more`}
+					title={`Show other suggestions  ${formatTooltipKey("tab")}`}
+					wrap="none"
+				/>
+			) : null;
+		};
 		const popup = (): JSXNode => {
 			const open = this.#completion();
 			if (!open) return null;
@@ -2748,6 +2796,10 @@ export class Composer {
 						if (!this.#options.dictating?.()) this.submit();
 					} else if (act === "composer.to.clear") {
 						this.clearAddress();
+					} else if (act === "accept") {
+						this.#acceptPrediction();
+					} else if (act === "alternatives") {
+						this.#listPredictions();
 					} else if (!this.#actionHandlers.some(handler => handler(act, event.value))) {
 						logger.debug("Unhandled composer action", { action: act, key: event.key });
 					}
@@ -2767,6 +2819,8 @@ export class Composer {
 					{() => this.#slots().rate}
 					{() => this.#slots().extras ?? <row key="gap" grow={1} />}
 					{() => this.#slots().usage}
+					{acceptControl}
+					{alternativesControl}
 					{() => this.#slots().dictation}
 					{submitControl}
 				</row>

@@ -20,7 +20,7 @@ import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
 import { sanitizeText } from "@oh-my-pi/pi-utils";
 import type { EditBodyPart, EditCard, EditTerm } from "../../tools/edit";
 import { displayPath } from "../../tools/file-common";
-import { diagnosticsRows, fileLink } from "./file-common";
+import { diagnosticsRows, fileLink, lineChangeBadge } from "./file-common";
 import { edgeRow, expandHint, PREVIEW_WINDOW_ROWS, spinnerGlyph } from "./frame";
 import { defineToolLook, toolProps } from "./look";
 
@@ -293,14 +293,7 @@ function headGlyph(state: PaintState, icon: EditCard["icon"]): string {
 function headRow(state: PaintState, card: EditCard, width: number): string {
 	const theme = state.cx.theme;
 	const glyph = headGlyph(state, card.icon);
-	let suffix = "";
-	if (card.stats && (card.stats.added > 0 || card.stats.removed > 0)) {
-		const parts = [
-			card.stats.added > 0 ? theme.fg("toolDiffAdded", `+${card.stats.added}`) : undefined,
-			card.stats.removed > 0 ? theme.fg("toolDiffRemoved", `-${card.stats.removed}`) : undefined,
-		].filter(Boolean);
-		suffix += ` ${theme.fg("dim", theme.symbols.symbol("format.bracketLeft"))}${parts.join(theme.fg("dim", "/"))}${theme.fg("dim", theme.symbols.symbol("format.bracketRight"))}`;
-	}
+	let suffix = card.stats ? lineChangeBadge(theme, card.stats.added, card.stats.removed) : "";
 	if (card.more) suffix += theme.fg("dim", ` (+${card.more} more)`);
 	const build = (max?: number): { text: string; pathWidth: number } => {
 		const icon = theme.fg("muted", theme.symbols.langIcon(languageFromPath(card.path) ?? "text"));

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added an optional `UserMessage.inheritedContext` marker for a task subagent's inherited parent tail; a provider transform may render that turn as image frames, and provider mappers ignore the field ([#19033](https://github.com/can1357/oh-my-pi/pull/19033) by [@wolfiesch](https://github.com/wolfiesch))
+
+### Fixed
+
+- Antigravity CLI reports per-model quotas from the local `agy` snapshot without polling Google. ACP refusals are terminal and do not put the account on quota cooldown.
+
 ## [19.4.1] - 2026-12-01
 
 ### Added

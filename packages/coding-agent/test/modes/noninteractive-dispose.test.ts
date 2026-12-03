@@ -10,6 +10,7 @@ import * as telemetryExport from "../../src/telemetry-export";
 
 function session(message: AssistantMessage, overrides: Partial<AgentSession>) {
 	return {
+		completeExtensionStartup: async () => {},
 		subscribe: () => {},
 		settings: Settings.isolated(),
 		sessionManager: SessionManager.inMemory(),

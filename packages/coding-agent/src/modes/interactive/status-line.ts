@@ -34,6 +34,8 @@ import { BRAND_FADE_MS, type StatusFacts, type StatusLineSettings, statusModel }
 import { effectiveStatusSettings } from "../../ui/status/segments";
 import type { CollabStatus, StatusLineModel } from "../types";
 import { statusLineHost } from "../status-line-host";
+import { nextAccountCountdown, summarizeAccountUsage } from "../view-model/status-line/account-usage";
+import type { StatusLineWakeups } from "../view-model/status-line/host";
 import type { LoopConditionConfig, LoopLimitRuntime } from "../view-model/status-line/loop";
 import {
 	type CodexResetFireworksEvent,
@@ -136,7 +138,15 @@ export class SessionStatusLine implements StatusLineModel {
 	readonly #modes = signal<StatusModes>({});
 	readonly #autoCompact = signal(true);
 	readonly #vcs = signal<VcsSnapshot | undefined>(undefined);
-	readonly #quota = signal<StatusFacts["quota"]>(undefined);
+	/** The last usage refresh, kept together so both layouts read the same snapshot. */
+	readonly #usage = signal<
+		| {
+				quota: StatusFacts["quota"];
+				reports: unknown;
+				context: Parameters<typeof quotaFromReports>[1];
+		  }
+		| undefined
+	>(undefined);
 
 	#session: StatusSession;
 	#focusedAgentId: string | undefined;
@@ -153,6 +163,12 @@ export class SessionStatusLine implements StatusLineModel {
 	/** The active model's next tariff change, and the wakeup repainting the cost at it. */
 	#pricingTimer: NodeJS.Timeout | undefined;
 	#pricingAt: number | undefined;
+	/** The session's pending wakeups and their unsubscribe. */
+	readonly #wakeups = signal<StatusLineWakeups | null>(null);
+	#unwatchWakeups: (() => void) | undefined;
+	/** One repaint for whichever visible wakeup or quota countdown changes next. */
+	#countdownTimer: NodeJS.Timeout | undefined;
+	#countdownAt: number | undefined;
 	/** When the working state last changed (the brand's color fades across it). */
 	#brandEdgeAt: number | undefined;
 	/** Drops {@link #brandEdgeAt} once its fade is over. */
@@ -192,10 +208,34 @@ export class SessionStatusLine implements StatusLineModel {
 	readonly #live: Signal<boolean>;
 
 	readonly settings: Accessor<StatusLineSettings> = computed(() => ({ ...this.#saved(), ...this.#preview() }));
-	/** Segment ids the bar renders: a built-in preset's lists, not the stored custom ones (#20911). */
+	readonly #effectiveSettings = computed(() => effectiveStatusSettings(this.settings()));
+	/** Segment ids the bar renders in either row: the effective lists, not the stored custom ones (#20911). */
 	readonly #segments = computed(() => {
-		const { leftSegments, rightSegments } = effectiveStatusSettings(this.settings());
-		return [...leftSegments, ...rightSegments];
+		const { leftSegments, rightSegments, secondaryLeftSegments, secondaryRightSegments } = this.#effectiveSettings();
+		return [...leftSegments, ...rightSegments, ...secondaryLeftSegments, ...secondaryRightSegments];
+	});
+	readonly #usageQuota = computed(() => {
+		const input = this.#usage();
+		if (!input) return undefined;
+		const { context, quota, reports } = input;
+		const options = this.#effectiveSettings().segmentOptions.usage;
+		if (options?.layout !== "accounts" || !Array.isArray(reports)) return quota;
+		const providers = options.providers ?? (context.provider ? [context.provider] : []);
+		const accounts = summarizeAccountUsage(reports, {
+			providers,
+			activeProvider: context.provider,
+			activeModelId: context.modelId,
+			isActiveReport: report => {
+				const identity = context.identity;
+				return (
+					identity !== undefined &&
+					report.limits.some(
+						limit => limit?.scope && statusLineHost.limitMatchesActiveAccount(report, limit, identity),
+					)
+				);
+			},
+		});
+		return accounts.length > 0 ? { ...quota, accounts } : quota;
 	});
 
 	readonly #sessionFacts = computed(() => this.#buildSessionFacts());
@@ -491,6 +531,9 @@ export class SessionStatusLine implements StatusLineModel {
 		clearInterval(this.#clockTimer);
 		clearTimeout(this.#usageTimer);
 		clearTimeout(this.#pricingTimer);
+		this.#stopCountdownTimer();
+		this.#unwatchWakeups?.();
+		this.#unwatchWakeups = undefined;
 		clearTimeout(this.#brandFade);
 		clearTimeout(this.#vcsTimer);
 	}
@@ -530,8 +573,60 @@ export class SessionStatusLine implements StatusLineModel {
 			else if (event.type === "agent_end") this.#settleVcs();
 			this.#queueBump("session");
 		});
-		this.#quota.set(undefined);
+		this.#usage.set(undefined);
 		this.#usageKey = "";
+		this.#unwatchWakeups?.();
+		this.#stopCountdownTimer();
+		this.#wakeups.set(statusLineHost.getWakeups?.(session) ?? null);
+		this.#unwatchWakeups = statusLineHost.subscribeWakeups?.(session, () => this.#onWakeupsChanged(session));
+		this.#clock.set(Date.now());
+	}
+
+	/** The session's pending wakeups changed: re-read them and the wall clock the countdown reads. */
+	#onWakeupsChanged(session: AgentViewSession): void {
+		if (this.#disposed || session !== this.#session) return;
+		this.#wakeups.set(statusLineHost.getWakeups?.(session) ?? null);
+		this.#clock.set(Date.now());
+	}
+
+	#stopCountdownTimer(): void {
+		clearTimeout(this.#countdownTimer);
+		this.#countdownTimer = undefined;
+		this.#countdownAt = undefined;
+	}
+
+	/** Repaint at visible countdown boundaries, without ticking every second while idle. */
+	#syncCountdownTimer(dueAt: number | null | undefined, quota: StatusFacts["quota"]): void {
+		if (this.#disposed) return;
+		const now = Date.now();
+		let at: number | undefined;
+		if (dueAt != null && dueAt > now) at = dueAt - (Math.ceil((dueAt - now) / 60_000) - 1) * 60_000;
+		if (quota?.accounts) {
+			const countdown = this.#effectiveSettings().segmentOptions.usage?.countdown ?? "all";
+			if (countdown !== "none") {
+				for (const { accounts } of quota.accounts) {
+					for (const { exhausted, resetsAt } of accounts) {
+						if (resetsAt === undefined || (countdown === "spent" && !exhausted)) continue;
+						const next = nextAccountCountdown(resetsAt, now);
+						if (next !== undefined && (at === undefined || next < at)) at = next;
+					}
+				}
+			}
+		}
+		if (at === this.#countdownAt) return;
+		this.#stopCountdownTimer();
+		if (at === undefined) return;
+		this.#countdownAt = at;
+		const timer = setTimeout(
+			() => {
+				if (this.#disposed || this.#countdownTimer !== timer) return;
+				this.#stopCountdownTimer();
+				this.#clock.set(Date.now());
+			},
+			Math.min(2_147_483_647, Math.max(1, at - now)),
+		);
+		this.#countdownTimer = timer;
+		timer.unref?.();
 	}
 
 	/** A full session refresh also covers tool progress in the same event burst. */
@@ -638,6 +733,10 @@ export class SessionStatusLine implements StatusLineModel {
 					? "ultrafast"
 					: "priority"
 				: undefined;
+		const pendingWakeups = segments.includes("wakeups") ? this.#wakeups() : null;
+		const wakeups = pendingWakeups && pendingWakeups.pending > 0 ? pendingWakeups : undefined;
+		const quota = this.#usageQuota();
+		this.#syncCountdownTimer(wakeups?.nextDueAt, segments.includes("usage") ? quota : undefined);
 
 		return {
 			...(model ? { model: statusModel(model) } : {}),
@@ -716,8 +815,9 @@ export class SessionStatusLine implements StatusLineModel {
 			...(turnStartedAt !== undefined ? { turnStartedAt } : {}),
 			...(this.#brandEdgeAt !== undefined ? { brandEdgeAt: this.#brandEdgeAt } : {}),
 			...(this.#awaiting() ? { awaitingAnswer: true } : {}),
+			...(wakeups ? { wakeups } : {}),
 			...(this.#focusedAgentId === undefined ? { treePosition: this.#treePosition() } : {}),
-			...(this.#quota() ? { quota: this.#quota() } : {}),
+			...(quota ? { quota } : {}),
 			hooks: [...this.#hooks()].sort(([a], [b]) => a.localeCompare(b)).map(([, text]) => text),
 		};
 	}
@@ -897,7 +997,12 @@ export class SessionStatusLine implements StatusLineModel {
 		if (key !== this.#usageKey) {
 			this.#usageKey = key;
 			this.#usageFetchedAt = 0;
-			if (this.#quota.peek() !== undefined) queueMicrotask(() => this.#quota.set(undefined));
+			const previous = this.#usage.peek();
+			if (previous !== undefined) {
+				queueMicrotask(() => {
+					if (this.#usage.peek() === previous) this.#usage.set(undefined);
+				});
+			}
 		}
 		if (this.#usageInFlight || (this.#usageFetchedAt > 0 && Date.now() - this.#usageFetchedAt < USAGE_TTL_MS)) return;
 		this.#usageInFlight = true;
@@ -931,7 +1036,9 @@ export class SessionStatusLine implements StatusLineModel {
 			if (this.#disposed || this.#session !== session || this.#usageKey !== key) return;
 			if (sequence < this.#usageApplied) return;
 			this.#usageApplied = sequence;
-			this.#quota.set(quotaFromReports(reports, context, statusLineHost, Date.now()));
+			const now = Date.now();
+			this.#usage.set({ reports, context, quota: quotaFromReports(reports, context, statusLineHost, now) });
+			this.#clock.set(now);
 			if (this.#focusedAgentId === undefined && Array.isArray(reports) && this.#onResetExpiryNotice) {
 				const notice = statusLineHost.resetExpiryNotice?.(session, reports, Date.now());
 				if (notice) this.#onResetExpiryNotice(notice);

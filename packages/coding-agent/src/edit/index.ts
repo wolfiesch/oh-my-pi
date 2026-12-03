@@ -274,6 +274,7 @@ function toPerFileResult(file: EditFileOutcome, mode: EditMode, checkoutNotice?:
 		path: resultPath,
 		checkoutNotice,
 		diff: file.diff,
+		deletedLines: file.deletedLines,
 		firstChangedLine: file.firstChangedLine,
 		diagnostics,
 		op: operationFromNative(file.op),
@@ -305,6 +306,7 @@ function aggregateDetails(
 		const [file] = perFileResults;
 		return {
 			diff: file.diff,
+			deletedLines: file.deletedLines,
 			firstChangedLine: file.firstChangedLine,
 			diagnostics: file.diagnostics,
 			op: file.op,

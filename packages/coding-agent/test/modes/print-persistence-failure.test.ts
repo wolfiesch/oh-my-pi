@@ -71,6 +71,7 @@ function captureStderr(broken = false) {
 
 function session(manager: SessionManager, overrides: Partial<AgentSession> = {}): AgentSession {
 	return {
+		completeExtensionStartup: async () => {},
 		subscribe: () => {},
 		settings: Settings.isolated(),
 		sessionManager: manager,

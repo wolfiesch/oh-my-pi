@@ -247,6 +247,7 @@ async function createShutdownHost() {
 			syncExtensionLinks() {},
 			session: {
 				extensionRunner: runner,
+				completeExtensionStartup: async () => {},
 				get isStreaming() {
 					return state.streaming;
 				},

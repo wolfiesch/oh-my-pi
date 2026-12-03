@@ -21,10 +21,18 @@ import * as path from "node:path";
 import { type Accessor, computed, type JSXNode, type Signal, signal } from "@oh-my-pi/pi-tui";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { formatDuration, formatNumber, isUrlLikePath, sanitizeText } from "@oh-my-pi/pi-utils";
-import type { TspCardStatus, TspSpan, TspText, TspTone } from "@oh-my-pi/pi-wire";
+import {
+	INTENT_FIELD,
+	toolIntentLabel,
+	type TspCardStatus,
+	type TspSpan,
+	type TspText,
+	type TspTone,
+} from "@oh-my-pi/pi-wire";
 import { splitUrlScheme } from "../../internal-urls/url-scheme";
 import type { ReadToolDetails } from "../../tools/details/read";
 import { shortenPath } from "../../utils/render-utils";
+import { stepSummarySpans } from "../overlays/panels/usage-row";
 import { fileHref } from "../tools/file-common";
 import { ContentCode, firstSelectorLine, readLinkPath, splitTarget } from "../tools/read";
 import { presenterRows } from "./figures/presented-block";
@@ -50,6 +58,8 @@ export interface ReadUsageRow {
 	readonly ttftMs?: number;
 	readonly timestamp?: number;
 	readonly turnElapsedMs?: number;
+	/** Plain-English caption of the request, shown above its metrics (`display.stepSummaries`). */
+	readonly summary?: string;
 }
 
 /** A read as the group keeps it. */
@@ -424,6 +434,7 @@ export class ReadGroup {
 			readonly path?: unknown;
 			readonly file_path?: unknown;
 			readonly raw?: unknown;
+			readonly i?: unknown;
 		},
 		id: string,
 		timestamp?: number,
@@ -569,6 +580,25 @@ export class ReadGroup {
 		return true;
 	}
 
+	/**
+	 * Caption the usage row of the request whose assistant message has
+	 * `timestamp`. Returns false when no row here belongs to that request.
+	 */
+	setUsageSummary(timestamp: number, summary: string): boolean {
+		const trimmed = summary.trim();
+		if (!trimmed) return false;
+		for (const [anchor, row] of this.#usage()) {
+			if (row.timestamp !== timestamp) continue;
+			if (row.summary !== trimmed) {
+				const rows = new Map(this.#usage());
+				rows.set(anchor, { ...row, summary: trimmed });
+				this.#usage.set(rows);
+			}
+			return true;
+		}
+		return false;
+	}
+
 	/** Ctrl+O: every read opens or folds. */
 	setExpanded(expanded: boolean): void {
 		this.#expanded.set(expanded);
@@ -676,6 +706,16 @@ export class ReadGroup {
 
 // ---------------------------------------------------------------- terminal facts
 
+/** One request's usage in a terminal summary: its caption (when it has one) over its metrics line. */
+export interface ReadTermUsage {
+	readonly summary?: string;
+	readonly line: string;
+}
+
+function termUsage(row: ReadUsageRow): ReadTermUsage {
+	return { ...(row.summary ? { summary: row.summary } : {}), line: usageLine(row) };
+}
+
 /** One row of a terminal summary. */
 export interface ReadTermRow {
 	readonly status: ReadStatus;
@@ -686,7 +726,7 @@ export interface ReadTermRow {
 	readonly selectors: string;
 	readonly correctedFrom?: string;
 	readonly conflicts?: number;
-	readonly usage: readonly string[];
+	readonly usage: readonly ReadTermUsage[];
 	/** Where the path links: the file read (at its first selected line), else a web URL. */
 	readonly link?: { readonly file?: string; readonly url?: string; readonly line?: number };
 }
@@ -702,7 +742,7 @@ export interface ReadTermPreview {
 	readonly expanded: boolean;
 	readonly startLine?: number;
 	readonly lineNumbers?: readonly (number | null)[];
-	readonly usage?: string;
+	readonly usage?: ReadTermUsage;
 }
 
 /** Terminal-only facts of a read group (`term`). */
@@ -770,7 +810,7 @@ function termRow(row: SummaryRow, usage: readonly ReadUsageRow[]): ReadTermRow {
 		...pathParts(row),
 		...(corrected ? { correctedFrom: shortenPath(corrected) } : {}),
 		...(conflicts ? { conflicts } : {}),
-		usage: usage.map(usageLine),
+		usage: usage.map(termUsage),
 		...(link ? { link } : {}),
 	};
 }
@@ -814,8 +854,15 @@ function FileRow(props: { readonly row: SummaryRow }): JSXNode {
 }
 
 function UsageText(props: { readonly usage: ReadUsageRow; readonly nodeKey: string }): JSXNode {
+	const { usage, nodeKey } = props;
+	const metrics = [{ s: "dim", t: usageLine(usage) }];
+	// A step caption sits on its own line above the metrics.
+	if (!usage.summary) return <text propKey={nodeKey} spans={metrics} wrap="word" role="omp.usage" />;
 	return (
-		<text propKey={props.nodeKey} spans={[{ s: "dim", t: usageLine(props.usage) }]} wrap="word" role="omp.usage" />
+		<col propKey={nodeKey} role="omp.usage.step" gap="none">
+			<text spans={stepSummarySpans(usage.summary)} wrap="word" />
+			<text spans={metrics} wrap="word" role="omp.usage" />
+		</col>
 	);
 }
 
@@ -866,6 +913,17 @@ interface GroupNodeProps {
 	/** The (single) read's concise row. */
 	readonly activityLine?: HubRecentLine;
 	readonly onToggle: (collapsed: boolean) => void;
+}
+
+/** The first intent (`i` arg) the calls behind `entries` state, as its brief label. */
+function statedIntent(entries: readonly ReadEntry[]): string | undefined {
+	for (const { args } of entries) {
+		if (!args || typeof args !== "object" || !(INTENT_FIELD in args)) continue;
+		const value = (args as Record<string, unknown>)[INTENT_FIELD];
+		const intent = typeof value === "string" ? toolIntentLabel(value).trim() : "";
+		if (intent) return intent;
+	}
+	return undefined;
 }
 
 /**
@@ -968,6 +1026,7 @@ function GroupNode(props: GroupNodeProps): JSXNode {
 				title="Read"
 				status={status}
 				frame="inline"
+				intent={statedIntent(entries)}
 				collapsible
 				collapsed
 				role="omp.tool.read"
@@ -994,6 +1053,7 @@ function GroupNode(props: GroupNodeProps): JSXNode {
 			title="Read"
 			status={status}
 			frame="inline"
+			intent={statedIntent(entries)}
 			collapsible={collapsible}
 			collapsed={collapsible ? !entries.some(entry => entry.expanded) : undefined}
 			preview={collapsible ? TRIMMED_BODY_PREVIEW : undefined}
@@ -1065,7 +1125,7 @@ function groupTerm(
 			expanded: entry.expanded,
 			...(entry.codeStartLine !== undefined ? { startLine: entry.codeStartLine } : {}),
 			...(entry.codeLineNumbers ? { lineNumbers: entry.codeLineNumbers } : {}),
-			...(usage ? { usage: usageLine(usage) } : {}),
+			...(usage ? { usage: termUsage(usage) } : {}),
 		};
 	});
 	if (rows.length === 1) {

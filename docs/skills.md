@@ -110,6 +110,7 @@ Capability dedup key is skill name; the first item with a given name wins in the
 - `disabledExtensions` entries with `skill:<name>`
 - `ignoredSkills` (exclude; glob patterns)
 - `includeSkills` (include allowlist; glob patterns; empty means include all)
+- `hideSkills` (keep loaded but omit from the model-visible catalog; skill-name glob patterns; empty means hide none)
 
 Filter order is:
 
@@ -117,6 +118,7 @@ Filter order is:
 2. source enabled
 3. not ignored
 4. included (if include list present)
+5. hidden from the model-visible catalog if a `hideSkills` pattern matches the final skill name
 
 The `agents` provider (`.agent[s]/skills`) has its own `enableAgentsUser`/`enableAgentsProject` toggles — disabling Claude/Codex/Pi does **not** turn it off. Claude, Codex, and OpenCode skills load only from project roots (`.claude/skills`, `.codex/skills`, `.opencode/skills`); their home-directory skills are never read. Native OMP sources and marketplace plugins registered under `~/.omp/plugins` load by default.
 
@@ -134,6 +136,8 @@ skills:
 - `*` does not cross `/`; use `**` to match namespaced names as well.
 - `manualSkills` only adds hiding: frontmatter-hidden skills stay hidden, and `ignoredSkills` still removes a skill entirely.
 - Like other array settings, a project `manualSkills` replaces the global list; project `manualSkills: []` clears it.
+
+`skills.hideSkills` also hides skills from the model catalog but matches only final names after collision resolution. For example, `hideSkills: ["calendar"]` hides the bare `calendar` while leaving `second/calendar` visible; `manualSkills: ["calendar"]` hides both. Both settings only add hiding and can be used together.
 
 ### Collision and duplicate handling
 
@@ -162,7 +166,7 @@ System prompt construction (`src/system-prompt.ts`) uses discovered skills as fo
 
 When no tool metadata is supplied, the prompt builder uses the presence of `read` as a compatibility fallback.
 
-`hide: true` does not disable the skill. Hidden skills are still loaded and remain reachable through `skill://<name>` and `/skill:<name>` when skill commands are enabled.
+`hide: true` and configured `skills.hideSkills` do not disable a skill. Hidden skills are still loaded and remain reachable through `skill://<name>` and `/skill:<name>` when skill commands are enabled.
 
 Task tool subagents receive the session's discovered/provided skills list via normal session creation; there is no per-task skill pinning override.
 

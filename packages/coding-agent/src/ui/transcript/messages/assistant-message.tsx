@@ -55,6 +55,7 @@ import {
 import { resolveAssistantErrorPresentation } from "../../../session/transcript/transcript-render-helpers";
 import type { AssistantTextRenderer, AssistantThinkingRenderer } from "../../../extensibility/extensions/render-types";
 import { extensionTheme, renderExtension } from "../../extensions/render-output";
+import { statsSpans } from "../../tools/stats-meta";
 import { type EmbedHost, EmbedFigure, parseEmbed } from "../figures/embed";
 import { figureSegments, mightHaveFigures, SvgFence } from "../figures/figure-markdown";
 import type { FigureCell } from "../figures/svg";
@@ -636,6 +637,14 @@ export function AssistantMessageBlock(props: { model: AssistantMessageModel }): 
 								<text key="dot" text="·" />,
 							]}
 						<text key="text" text={line.text} />
+						{summary.lineChanges && (
+							<text
+								key="diff"
+								role="omp.turn.diff"
+								wrap="none"
+								spans={statsSpans(summary.lineChanges.added, summary.lineChanges.removed)}
+							/>
+						)}
 					</row>
 				);
 			}}

@@ -1,7 +1,7 @@
 /** @jsxImportSource @oh-my-pi/pi-tui */
 /**
- * Write: the file's content as numbered code under `Write path · N lines`
- * (executable and diagnostics chips once written), a drawing for figure
+ * Write: the file's content as numbered code under `Write path · +N −M`
+ * (Create for a new file; executable and diagnostics chips once written), a drawing for figure
  * files (svg, mermaid, 3D) above the source, and LSP diagnostics. Writes to
  * `agent://`, `proc://` and `cfg://` URLs are a peer message, process input
  * or a setting change instead.
@@ -14,6 +14,7 @@ import type { TspSpan, TspTone } from "@oh-my-pi/pi-wire";
 import type { JSXNode } from "@oh-my-pi/pi-tui";
 import { shortenHome } from "@oh-my-pi/pi-tui/text/sanitize";
 import { formatDuration } from "@oh-my-pi/pi-utils";
+import type { WriteToolDetails } from "../../tools/details/write";
 import type {
 	ToolActivity,
 	ToolFigure,
@@ -35,6 +36,7 @@ import {
 	pendingLinkPath,
 } from "./file-common";
 import { registerToolPresenter } from "./registry";
+import { statsSpans } from "./stats-meta";
 
 export interface WriteArgs {
 	readonly path?: unknown;
@@ -52,6 +54,7 @@ export interface WriteDetails {
 	readonly diagnostics?: FileDiagnostics;
 	readonly madeExecutable?: boolean;
 	readonly resolvedPath?: string;
+	readonly fileChange?: WriteToolDetails["fileChange"];
 	readonly message?: {
 		readonly to?: string;
 		/** Session title of a recipient in another omp instance, shown in place of its pid `to`. */
@@ -436,17 +439,19 @@ function Source(props: { readonly path: string; readonly content: string }): JSX
 }
 
 function fileHead(raw: string, content: string, details?: WriteDetails): ToolHead {
-	const lines = countLines(content);
+	const change = details?.fileChange;
+	const lines = change ? 0 : countLines(content);
+	const stats = change ? statsSpans(change.added, change.removed) : [];
 	const badges: { text: string; tone?: TspTone }[] = [];
 	if (details?.madeExecutable) badges.push({ text: "executable", tone: "success" });
 	const diagnostics = diagnosticsBadge([details?.diagnostics]);
 	if (diagnostics) badges.push(diagnostics);
 	return {
-		title: "Write",
+		title: change?.operation === "create" ? "Create" : "Write",
 		target: raw ? cleanText(displayPath(raw)) : undefined,
 		targetKind: "path",
 		href: fileHref(details?.resolvedPath),
-		meta: lines > 0 ? [`${lines} line${lines === 1 ? "" : "s"}`] : undefined,
+		meta: stats.length > 0 ? [stats] : lines > 0 ? [`${lines} line${lines === 1 ? "" : "s"}`] : undefined,
 		badges: badges.length > 0 ? badges : undefined,
 	};
 }
@@ -507,15 +512,21 @@ export const writePresenter: ToolPresenter<WriteArgs, WriteDetails> = {
 		const content = contentOf(args);
 		const partial = state.isPartial;
 		const diagnostics = partial ? undefined : result.details?.diagnostics;
+		const fileChange =
+			!partial && !state.cancelled && !result.isError && !result.details?.touchesNoFiles
+				? result.details?.fileChange
+				: undefined;
 		const head = fileHead(raw, content, {
 			madeExecutable: !partial && result.details?.madeExecutable === true,
 			resolvedPath: result.details?.resolvedPath,
+			fileChange,
 			diagnostics,
 		});
 		const term = {
 			look: "write",
 			path: cleanText(shortenHome(raw)),
 			...(result.details?.resolvedPath ? { link: result.details.resolvedPath } : {}),
+			fileChange,
 			executable: head.badges?.some(b => b.text === "executable"),
 		};
 		if (result.isError)

@@ -1,4 +1,5 @@
 import { prompt } from "@oh-my-pi/pi-utils";
+import { getContextLiveState } from "./context-live-state";
 import type { CustomEntry, SessionEntry } from "./session-entries";
 import contextNotesPrompt from "../prompts/system/context-notes.md" with { type: "text" };
 
@@ -49,11 +50,13 @@ export function getContextNotes(entries: readonly SessionEntry[]): ContextNotesR
 }
 
 /**
- * Renders the context injection for the latest visible non-empty notebook revision.
- * An absent or explicitly cleared notebook returns an empty string so callers add no context.
+ * Renders the context injection for the latest visible notebook revision and machine-owned live state.
+ * With neither, or an explicitly cleared notebook and no live state, it returns an empty string so
+ * callers add no context.
  */
 export function renderContextNotes(entries: readonly SessionEntry[]): string {
-	const notes = getContextNotes(entries);
-	if (!notes || notes.text.length === 0) return "";
-	return prompt.render(contextNotesPrompt, { notes: notes.text }).trim();
+	const notes = getContextNotes(entries)?.text ?? "";
+	const liveState = getContextLiveState(entries)?.text ?? "";
+	if (notes.length === 0 && liveState.length === 0) return "";
+	return prompt.render(contextNotesPrompt, { notes, liveState }).trim();
 }

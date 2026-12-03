@@ -710,6 +710,12 @@ export interface EphemeralTurnOptions {
 	 */
 	purpose?: string;
 	signal?: AbortSignal;
+	/**
+	 * Run the side turn on this model instead of the session's: the request uses its credentials,
+	 * context shaping and `thinkingLevel` (unset means no reasoning request), and never touches the
+	 * session model's provider conversation or prompt-cache lineage.
+	 */
+	modelOverride?: { model: Model; thinkingLevel?: ThinkingLevel };
 	dedupeReply?: boolean;
 	/** UTF-8 byte cap of the deduped reply (default 4 KiB); `Infinity` keeps a long answer whole. */
 	replyMaxBytes?: number;

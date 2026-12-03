@@ -9,8 +9,10 @@ import type {
 	AgentToolUpdateCallback,
 	ToolApprovalDecision,
 } from "@oh-my-pi/pi-agent-core";
+import { diffLines } from "@oh-my-pi/pi-natives";
 import {
 	BINARY_SNIFF_BYTES,
+	countNewlines,
 	errorMessage,
 	isEnoent,
 	isProbablyBinaryHeader,
@@ -75,7 +77,7 @@ import {
 } from "./sqlite-reader";
 import { ToolError } from "./tool-errors";
 import { toolResult } from "./tool-result";
-import { maybeWriteSnapshotHeader, stripWriteContent } from "./write-content";
+import { maybeWriteSnapshotHeader, readWriteFileSnapshot, stripWriteContent } from "./write-content";
 
 const EXECUTABLE_NOTICE = "[Notice: Made executable via chmod +x]";
 const STRIPPED_NOTE = "Note: auto-stripped hashline display prefixes from content before writing.";
@@ -313,6 +315,25 @@ function textFileConventionNote(applied: TextFileConvention, finalText: string):
 	if (applied.crlf && detectLineEnding(finalText) === "\r\n") kept.push("CRLF line endings");
 	if (applied.bom && finalText.startsWith("\uFEFF")) kept.push("UTF-8 BOM");
 	return kept.length === 0 ? undefined : `Note: kept the replaced file's ${kept.join(" and ")}.`;
+}
+
+/** Exact diff of committed line tokens, with no phantom line after a final LF. */
+function computeWriteFileChange(before: string | null | undefined, after: string): WriteToolDetails["fileChange"] {
+	if (before === undefined || after.includes("\0")) return undefined;
+	const operation = before === null ? "create" : "update";
+	if (before === after) return { operation, added: 0, removed: 0 };
+	if (!before || !after) {
+		const text = before || after;
+		const count = text === "" ? 0 : countNewlines(text) + (text.endsWith("\n") ? 0 : 1);
+		return { operation, added: before ? 0 : count, removed: before ? count : 0 };
+	}
+	let added = 0;
+	let removed = 0;
+	for (const run of diffLines(before, after.toWellFormed())) {
+		if (run.added) added += run.count;
+		if (run.removed) removed += run.count;
+	}
+	return { operation, added, removed };
 }
 
 interface ResolvedArchiveWritePath {
@@ -698,7 +719,11 @@ export class WriteTool implements AgentTool<typeof writeSchema, WriteToolDetails
 			const displayPath = target ? path : formatPathRelativeToCwd(absolutePath, this.session.cwd);
 			const batchRequest = getLspBatchRequest(context?.toolCall);
 
-			const existing = await fs.stat(absolutePath).catch(() => undefined);
+			let missing = false;
+			const existing = await fs.stat(absolutePath).catch(error => {
+				missing = isEnoent(error);
+				return undefined;
+			});
 			if (target && existing?.isDirectory()) {
 				throw new ToolError(`${target.url.protocol}// URL must resolve to a file: ${path}`);
 			}
@@ -736,11 +761,18 @@ export class WriteTool implements AgentTool<typeof writeSchema, WriteToolDetails
 			const writeBytes = writeContent === cleanContent ? cleanBytes : Buffer.byteLength(writeContent, "utf8");
 			emitWriteProgress(writeBytes, displayPath, absolutePath);
 
-			const before = this.session.recordFileChange ? await readSnapshot(absolutePath) : undefined;
+			// Only ordinary files have line-change metadata. A failed stat/read is not evidence of creation.
+			const trackFileChange = !target && (missing || existing?.isFile() === true);
+			const hasJournal = this.session.recordFileChange !== undefined;
+			const snapshot = trackFileChange ? await readWriteFileSnapshot(absolutePath, hasJournal) : undefined;
+			const before = trackFileChange ? snapshot : hasJournal ? await readSnapshot(absolutePath) : undefined;
+			const textBefore = snapshot?.canDiff ? snapshot.text : undefined;
+			signal?.throwIfAborted();
 			const fileResult = (
 				finalContent: string,
 				bytes: number,
 				madeExecutable: boolean,
+				committedText: string | undefined,
 				conventionNote?: string,
 				diagnostics?: WriteToolDetails["diagnostics"],
 			): AgentToolResult<WriteToolDetails> => {
@@ -749,7 +781,7 @@ export class WriteTool implements AgentTool<typeof writeSchema, WriteToolDetails
 						path: absolutePath,
 						tool: "write",
 						before: before.text,
-						after: finalContent,
+						after: committedText ?? finalContent,
 					});
 				}
 				const lines = [
@@ -759,11 +791,14 @@ export class WriteTool implements AgentTool<typeof writeSchema, WriteToolDetails
 					conventionNote,
 					madeExecutable ? EXECUTABLE_NOTICE : undefined,
 				];
+				const fileChange =
+					committedText === undefined ? undefined : computeWriteFileChange(textBefore, committedText);
 				return {
 					content: [{ type: "text", text: lines.filter(Boolean).join("\n") }],
 					details: {
 						resolvedPath: absolutePath,
 						madeExecutable: madeExecutable || undefined,
+						...(fileChange && { fileChange }),
 						...(diagnostics && {
 							diagnostics,
 							meta: outputMeta()
@@ -775,12 +810,19 @@ export class WriteTool implements AgentTool<typeof writeSchema, WriteToolDetails
 			};
 
 			// Editor-visible paths go through the ACP bridge; internal artifacts (local:// plans) are OMP's.
-			const bridgeWrite = await routeWriteThroughBridge(this.session, path, absolutePath, cleanContent, signal);
+			const bridgeWrite = await routeWriteThroughBridge(
+				this.session,
+				path,
+				absolutePath,
+				cleanContent,
+				signal,
+				textBefore,
+			);
 			if (bridgeWrite) {
 				// Key the header and executable bit on the verified post-write content so a drifted
 				// write (client format-on-save) still hands back a tag that matches the disk.
 				const madeExecutable = await maybeMarkExecutableForShebang(absolutePath, bridgeWrite.text);
-				return fileResult(bridgeWrite.text, cleanBytes, madeExecutable);
+				return fileResult(bridgeWrite.text, cleanBytes, madeExecutable, bridgeWrite.verifiedText);
 			}
 
 			const { writethrough, deferred } = this.#lspWritethrough();
@@ -806,7 +848,7 @@ export class WriteTool implements AgentTool<typeof writeSchema, WriteToolDetails
 			// A non-final batch entry returns before the batch's formatter runs: claim nothing yet.
 			const conventionNote =
 				batchRequest?.flush === false ? undefined : textFileConventionNote(applied, finalContent);
-			return fileResult(finalContent, finalBytes, madeExecutable, conventionNote, result.diagnostics);
+			return fileResult(finalContent, finalBytes, madeExecutable, finalContent, conventionNote, result.diagnostics);
 		});
 	}
 }

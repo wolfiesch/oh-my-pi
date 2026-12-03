@@ -24,7 +24,7 @@ describe("InputController tool output expansion", () => {
 });
 
 describe("InputController tool activity cycle", () => {
-	it("cycles detailed, concise and hidden, persisting each, rebuilding scrollback and folding tools", () => {
+	it("cycles all three modes for this session, rebuilding scrollback and folding tools without saving the mode", () => {
 		const settings = Settings.isolated();
 		const replayHistory = vi.fn();
 		const showStatus = vi.fn();
@@ -40,7 +40,7 @@ describe("InputController tool activity cycle", () => {
 			ctx.toolOutputExpanded = true;
 			controller.cycleToolActivity();
 			expect(ctx.toolActivity).toBe(mode);
-			expect(cfgDisplayToolActivity.get(settings)).toBe(mode);
+			expect(cfgDisplayToolActivity.get(settings)).toBe("detailed");
 			expect(ctx.toolOutputExpanded).toBe(false);
 			expect(replayHistory).toHaveBeenCalledTimes(index + 1);
 			expect(showStatus).toHaveBeenLastCalledWith(`Tool activity: ${mode}`);

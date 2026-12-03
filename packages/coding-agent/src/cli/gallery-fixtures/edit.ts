@@ -76,6 +76,7 @@ export const editFixtures: Record<string, GalleryFixture> = {
 				op: "delete",
 				path: "scripts/prune-changelogs.ts",
 				diff: "",
+				deletedLines: 2,
 				oldText: "#!/usr/bin/env bun\n// obsolete changelog pruning helper\n",
 			},
 		},

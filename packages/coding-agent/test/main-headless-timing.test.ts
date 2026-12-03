@@ -22,16 +22,19 @@ function spanRecorded(): boolean {
 }
 
 describe("startup timing after a headless runner starts", () => {
-	it("stops recording before print mode runs the prompt", async () => {
+	it("stops recording and starts watching settings before print mode runs the prompt", async () => {
 		await using dir = await TempDir.create("@pi-headless-timing-");
 		const authStorage = await AuthStorage.create(":memory:");
 		const manager = SessionManager.create(dir.path(), `${dir.path()}/sessions`);
+		const settings = Settings.isolated({ "marketplace.autoUpdate": "off" });
+		const watchSpy = spyOn(settings, "startWatching");
 		let recordedDuringPrompt: boolean | undefined;
+		let watchingDuringPrompt = false;
 		const session = {
 			...createSessionDefaults(),
 			extensionRunner: undefined,
 			model: { provider: "anthropic", id: "test-model" },
-			settings: Settings.isolated(),
+			settings,
 			sessionManager: manager,
 			subscribe: () => {},
 			setScopedModelsRefresher: () => {},
@@ -41,6 +44,7 @@ describe("startup timing after a headless runner starts", () => {
 			setTextOutputCommitted: () => {},
 			prompt: async () => {
 				recordedDuringPrompt = spanRecorded();
+				watchingDuringPrompt = watchSpy.mock.calls.length === 1;
 			},
 			dispose: () => manager.close(),
 		} as unknown as AgentSession;
@@ -51,16 +55,18 @@ describe("startup timing after a headless runner starts", () => {
 		try {
 			await runRootCommand(headlessArgs(["--print", "hello"], dir.path()), ["--print", "hello"], {
 				discoverAuthStorage: async () => authStorage,
-				settings: Settings.isolated({ "marketplace.autoUpdate": "off" }),
+				settings,
 				createAgentSession: async () => ({ session }) as unknown as CreateAgentSessionResult,
 			});
 		} finally {
 			if (savedTiming !== undefined) process.env.PI_TIMING = savedTiming;
 			quitSpy.mockRestore();
+			watchSpy.mockRestore();
 			authStorage.close();
 			await manager.close().catch(() => undefined);
 		}
 		expect(recordedDuringPrompt).toBe(false);
+		expect(watchingDuringPrompt).toBe(true);
 	}, 15_000);
 
 	it("stops recording before the ACP server runs", async () => {

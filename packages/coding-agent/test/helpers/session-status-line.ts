@@ -11,7 +11,7 @@ import type { AgentViewSession } from "../../src/session/agent-session-handle";
 import { printRows } from "../../src/ui/print-rows";
 import type { StatusFacts } from "../../src/ui/status/facts";
 import { effectiveStatusSettings, segmentView } from "../../src/ui/status/segments";
-import { StatusLine } from "../../src/ui/status/status-line";
+import { createStatusLine, StatusLine } from "../../src/ui/status/status-line";
 
 /** Session members the status line reads, every one overridable. */
 export type StatusSessionStub = Record<string, unknown>;
@@ -90,6 +90,25 @@ export function statusRows(settings: StatusLineSettings, facts: StatusFacts, wid
 /** {@link statusRows} as plain text. */
 export function statusText(settings: StatusLineSettings, facts: StatusFacts, width = 160): string {
 	return Bun.stripANSI(statusRows(settings, facts, width).join("\n"));
+}
+
+/** The optional second row for `facts` under `settings`, painted at `width`, escapes kept (`native`: as Tern draws it). */
+export function secondaryRows(settings: StatusLineSettings, facts: StatusFacts, width = 160, native = false): string[] {
+	return printRows(
+		() =>
+			createStatusLine({
+				settings: () => settings,
+				facts: () => facts,
+				placement: signal({ bar: "full", gap: false, autocomplete: false }),
+				native: () => native,
+			}).secondary,
+		width,
+	);
+}
+
+/** {@link secondaryRows} as plain text. */
+export function secondaryText(settings: StatusLineSettings, facts: StatusFacts, width = 160): string[] {
+	return secondaryRows(settings, facts, width).map(row => Bun.stripANSI(row));
 }
 
 /** The model's current bar as plain text. */

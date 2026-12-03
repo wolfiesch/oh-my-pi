@@ -1,9 +1,42 @@
-import { formatHashlineHeader, stripHashlinePrefixes } from "./hashline-format";
+import { isEnoent } from "@oh-my-pi/pi-utils";
+import type { FileSnapshot } from "../commit/selective/journal";
 import { normalizeToLF } from "../edit/normalize";
 import { getEditStore } from "../edit/store";
 import { resolveFileDisplayMode } from "../utils/file-display-mode";
+import { formatHashlineHeader, stripHashlinePrefixes } from "./hashline-format";
 import type { ToolSession } from "./index";
 import { formatPathRelativeToCwd } from "./path-utils";
+
+const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+const JOURNAL_UTF8 = new TextDecoder("utf-8", { ignoreBOM: true });
+
+interface WriteFileSnapshot extends FileSnapshot {
+	/** Whether the snapshot holds valid UTF-8 text or confirms the file did not exist. */
+	canDiff: boolean;
+}
+
+/**
+ * Read a preimage or a verified commit without discarding an on-disk BOM.
+ * Journal and bridge callers can retain the legacy lossy decode for opaque bytes.
+ */
+export async function readWriteFileSnapshot(
+	filePath: string,
+	keepOpaque: boolean,
+): Promise<WriteFileSnapshot | undefined> {
+	try {
+		const bytes = await Bun.file(filePath).bytes();
+		if (!bytes.includes(0)) {
+			try {
+				return { text: STRICT_UTF8.decode(bytes), canDiff: true };
+			} catch {
+				// Invalid UTF-8 is never diffed, even when a legacy consumer needs its lossy text.
+			}
+		}
+		return keepOpaque ? { text: JOURNAL_UTF8.decode(bytes), canDiff: false } : undefined;
+	} catch (error) {
+		return isEnoent(error) ? { text: null, canDiff: true } : undefined;
+	}
+}
 
 const LOOSE_HASHLINE_HEADER_RE = /^\s*\[[^#\r\n]+#[^ \t\r\n]*\]\s*$/;
 /**

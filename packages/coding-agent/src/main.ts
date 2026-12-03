@@ -2545,11 +2545,10 @@ export async function runRootCommand(
 			process.exit(1);
 		}
 
-		if (isRpcMode(mode) || isInteractive) {
-			// Long-lived hosts apply on-disk config edits live (no-op unless this is the persisting global instance).
-			settingsInstance.startWatching();
-			postmortem.register("settings-file-watcher", () => settingsInstance.stopWatching(), { exitOnly: true });
-		}
+		// Print runs can host async work just like interactive and RPC runs.
+		// Watch config.yml, project settings, and --config overlays in all three.
+		settingsInstance.startWatching();
+		postmortem.register("settings-file-watcher", () => settingsInstance.stopWatching(), { exitOnly: true });
 
 		if (isRpcMode(mode)) {
 			const { runRpcMode } = await import("./modes/rpc/rpc-mode");

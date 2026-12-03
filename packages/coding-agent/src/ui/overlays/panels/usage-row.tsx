@@ -5,6 +5,7 @@
  */
 import type { Usage } from "@oh-my-pi/pi-ai";
 import { type JSXNode, type Reactive, read } from "@oh-my-pi/pi-tui";
+import type { TspSpan } from "@oh-my-pi/pi-wire";
 import { formatDuration, formatNumber } from "@oh-my-pi/pi-utils";
 import "../../styles/panels/usage-row";
 
@@ -25,6 +26,8 @@ export interface UsageRowProps {
 	readonly turnElapsedMs?: number;
 	/** The terminal's clock; 24-hour when unset. */
 	readonly hour12?: Reactive<boolean | undefined>;
+	/** The step's caption (`display.stepSummaries`), set once the caption model answers. */
+	readonly summary?: Reactive<string | undefined>;
 }
 
 /** One metric of the terminal strip: an optional icon (symbol key) and its value. */
@@ -80,11 +83,23 @@ export function usageMetrics(props: UsageRowProps): UsageMetric[] {
 	return metrics;
 }
 
-export function UsageRow(props: UsageRowProps): JSXNode {
+/** Leads a step caption in the accent color so the italic caption reads apart from transcript prose. */
+export const STEP_SUMMARY_MARKER = "›";
+
+/** A step caption as TSP spans: accent marker, then the caption in muted italics. */
+export function stepSummarySpans(summary: string): TspSpan[] {
+	return [
+		{ s: "accent", t: `${STEP_SUMMARY_MARKER} ` },
+		{ s: "muted em", t: summary },
+	];
+}
+
+/** The metrics line (`omp.usage.turn`) alone: the foot of a step that reads summary-first natively. */
+export function UsageMetricsRow(props: UsageRowProps): JSXNode {
 	const rate = throughput(props);
 	const metrics = usageMetrics(props);
 	const shared = sharedMetrics(props).map(({ label, value }) => (label ? `${label} ${value}` : value));
-	return () => {
+	const line = (): string => {
 		const hour12 = read(props.hour12);
 		const parts = [...shared];
 		if (stamped(props)) {
@@ -94,20 +109,36 @@ export function UsageRow(props: UsageRowProps): JSXNode {
 					: stamp(props.timestamp, false).slice(11, 16),
 			);
 		}
+		return parts.join(" · ");
+	};
+	return (
+		<row
+			role="omp.usage.turn"
+			gap="none"
+			align="baseline"
+			title={() => (stamped(props) ? stamp(props.timestamp, read(props.hour12)) : undefined)}
+			term={{ metrics }}
+		>
+			<text spans={() => [{ s: "dim", t: line() }]} />
+			{rate !== undefined && [
+				<text spans={[{ s: "dim", t: " · " }]} />,
+				<rate value={Math.round(rate * 10) / 10} unit="tok/s" />,
+			]}
+		</row>
+	);
+}
+
+export function UsageRow(props: UsageRowProps): JSXNode {
+	const metricsRow = <UsageMetricsRow {...props} />;
+	return () => {
+		const summary = read(props.summary);
+		// A step caption arriving after the request ends sits above the metrics.
+		if (!summary) return metricsRow;
 		return (
-			<row
-				role="omp.usage.turn"
-				gap="none"
-				align="baseline"
-				title={stamped(props) ? stamp(props.timestamp, hour12) : undefined}
-				term={{ metrics }}
-			>
-				<text spans={[{ s: "dim", t: parts.join(" · ") }]} />
-				{rate !== undefined && [
-					<text spans={[{ s: "dim", t: " · " }]} />,
-					<rate value={Math.round(rate * 10) / 10} unit="tok/s" />,
-				]}
-			</row>
+			<col role="omp.usage.step" gap="none">
+				<text spans={stepSummarySpans(summary)} />
+				{metricsRow}
+			</col>
 		);
 	};
 }

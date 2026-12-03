@@ -389,7 +389,9 @@ async function handleRename(command: ParsedSlashCommand, runtime: SlashCommandRu
 				await runtime.output("Could not generate a session title. Use /rename <title> to set one.");
 				return;
 			}
-			const persistence = sessionManager.setSessionName(title, "user");
+			const persistence = command.args.trim()
+				? sessionManager.setSessionName(title, "user")
+				: sessionManager.setSessionName(title, "auto", "rename");
 			titleRevision = sessionManager.titleRevision;
 			const ok = await persistence;
 			if (!isCurrent()) return;
@@ -672,7 +674,7 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 	{
 		name: "rename",
 		icon: "pencil",
-		description: "Rename the current session (omit title to generate)",
+		description: "Rename the current session (omit title to generate one and resume automatic titles)",
 		inlineHint: "[title]",
 		allowArgs: true,
 		handle: handleRename,
@@ -691,7 +693,7 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 				title === undefined
 			)
 				return;
-			if (title) await ctx.handleRenameCommand(title);
+			if (title) await ctx.handleRenameCommand(title, { generated: !command.args.trim() });
 			else ctx.showStatus("Could not generate a session title. Use /rename <title> to set one.");
 		}),
 	},

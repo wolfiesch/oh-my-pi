@@ -5,14 +5,22 @@ import { quotaFromReports } from "@oh-my-pi/pi-coding-agent/modes/interactive/st
 import { statusLineHost } from "@oh-my-pi/pi-coding-agent/modes/status-line-host";
 import type { StatusQuota } from "@oh-my-pi/pi-coding-agent/ui/status/facts";
 import { effectiveStatusSettings, segmentView } from "@oh-my-pi/pi-coding-agent/ui/status/segments";
+import type {
+	StatusLineSettings,
+	StatusLineUsageOptions,
+} from "@oh-my-pi/pi-coding-agent/modes/view-model/status-line/types";
+import { secondaryStatusSegs } from "../src/ui/status/status-line";
 import {
 	disposeStatusLines,
 	flushStatus,
 	lineText,
+	secondaryRows,
+	secondaryText,
 	segmentText,
 	statusFacts,
 	statusLine,
 	statusSession,
+	statusText,
 } from "./helpers/session-status-line";
 
 const HOUR = 3_600_000;
@@ -72,6 +80,24 @@ const codexSparkReports = [
 	},
 ];
 
+const antigravityReports = [
+	{
+		provider: "antigravity-cli",
+		limits: [
+			lim("daily", 0.99, {}, { id: "antigravity-cli:default:default:daily" }),
+			lim("daily", 0.91, {}, { id: "antigravity-cli:google:default:daily" }),
+			lim("daily", 0.24, {}, { id: "antigravity-cli:anthropic:default:daily" }),
+			lim("daily", 0.24, {}, { id: "antigravity-cli:openai:default:daily" }),
+			lim(
+				"weekly",
+				0.63,
+				{},
+				{ id: "antigravity-cli:google-argon:default:weekly", window: { durationMs: 168 * HOUR } },
+			),
+		],
+	},
+];
+
 // Regression for #19456: with two stored opencode-go API-key credentials,
 // the segment must show the account the session router serves from (the
 // sticky credential row), not the first stored row's numbers.
@@ -114,6 +140,53 @@ describe("usage status-line segment", () => {
 		expect(quotaText({})).toBeNull();
 	});
 
+	it("renders active-provider usage on the optional second row", () => {
+		const facts = statusFacts({ quota: { fiveHour: { percent: 24 }, sevenDay: { percent: 8 } } });
+		const settings: StatusLineSettings = {
+			preset: "custom",
+			leftSegments: [],
+			rightSegments: [],
+			secondaryLeftSegments: ["usage"],
+			secondaryRightSegments: ["context_pct"],
+			sessionAccent: false,
+		};
+		const primary = statusText(settings, facts, 200);
+		const secondary = secondaryText(settings, facts, 200);
+
+		expect(primary).not.toContain("5h");
+		expect(secondary).toHaveLength(1);
+		expect(secondary[0]).toContain("5h");
+		expect(secondary[0]).toContain("24%");
+		expect(secondary[0]).toContain("7d");
+		expect(secondary[0]).toContain("8%");
+	});
+
+	it("keeps the primary bar and the second row's segments apart", () => {
+		const facts = statusFacts({ quota: { fiveHour: { percent: 24 } } });
+		const settings: StatusLineSettings = {
+			preset: "custom",
+			leftSegments: ["pi"],
+			rightSegments: [],
+			secondaryLeftSegments: ["usage"],
+			secondaryRightSegments: ["context_pct"],
+			sessionAccent: false,
+		};
+		const primary = statusText(settings, facts, 200);
+		const secondary = secondaryText(settings, facts, 200);
+
+		expect(primary).toContain("π");
+		expect(primary).not.toContain("5h");
+		expect(secondary).toHaveLength(1);
+		expect(secondary[0]).toContain("5h");
+		expect(secondary[0]).not.toContain("π");
+	});
+
+	it("draws no second row while its lists are empty", () => {
+		const settings: StatusLineSettings = { preset: "custom", leftSegments: ["pi"], rightSegments: [] };
+
+		expect(secondaryText(settings, statusFacts(), 200)).toEqual([]);
+	});
+
 	it("sanitizes tier labels before rendering", () => {
 		const content = quotaText({ tier: "\u001b[31mbad\t tier\nvalue\u001b[0m", fiveHour: { percent: 50 } });
 		expect(content).toContain("bad tier value");
@@ -153,6 +226,56 @@ describe("usage status-line segment", () => {
 			options: { provider: "openai-codex", modelId: "gpt-5.3-codex-spark" },
 			has: ["spark", "5h", "7d"],
 			lacks: ["8%"],
+		},
+		...[
+			{ modelId: "gpt-5.6-sol", percent: "80%", excluded: "10%" },
+			{ modelId: "gpt-5.3-codex-spark", percent: "10%", excluded: "80%" },
+		].map(({ modelId, percent, excluded }) => ({
+			name: `shows exactly the Codex meter consumed by ${modelId}`,
+			reports: [
+				{
+					provider: "openai-codex",
+					limits: [
+						lim("5h", 0.8, {}, { id: "openai-codex:primary" }),
+						lim("5h", 0.1, { tier: "spark" }, { id: "openai-codex:spark:primary" }),
+					],
+				},
+			],
+			options: { provider: "openai-codex", modelId },
+			has: ["5h", percent],
+			lacks: [excluded],
+		})),
+		{
+			name: "does not substitute the chat meter when Spark's meter is missing",
+			reports: [{ limits: [lim("5h", 0.8, {}, { id: "openai-codex:primary" })] }],
+			options: { provider: "openai-codex", modelId: "gpt-5.3-codex-spark" },
+			has: [],
+			lacks: ["5h", "80%"],
+		},
+		...[
+			{ modelId: "claude-opus-4-6", has: ["1d", "24%"], lacks: ["91%", "63%", "99%"] },
+			{ modelId: "gpt-5.5", has: ["1d", "24%"], lacks: ["91%", "63%", "99%"] },
+			{ modelId: "gemini-3.1-pro-preview", has: ["1d", "91%"], lacks: ["24%", "63%", "99%"] },
+			{ modelId: "gemini-4-argon", has: ["7d", "63%"], lacks: ["1d", "91%", "24%", "99%"] },
+		].map(({ modelId, has, lacks }) => ({
+			name: `shows the Antigravity CLI counter consumed by ${modelId}`,
+			reports: antigravityReports,
+			options: { provider: "antigravity-cli", modelId },
+			has,
+			lacks,
+		})),
+		{
+			name: "does not substitute another Antigravity CLI meter when Argon's meter is missing",
+			reports: [{ limits: antigravityReports[0].limits.slice(0, -1) }],
+			options: { provider: "antigravity-cli", modelId: "gemini-4-argon" },
+			has: [],
+			lacks: ["1d", "7d", "91%", "99%"],
+		},
+		{
+			name: "shows the Antigravity CLI default counter when a non-Argon counter is missing",
+			reports: [{ limits: antigravityReports[0].limits.slice(0, 1) }],
+			options: { provider: "antigravity-cli", modelId: "claude-opus-4-6" },
+			has: ["1d", "99%"],
 		},
 		{
 			name: "labels untiered windows with the report's plan tier (Z.AI planType)",
@@ -398,5 +521,153 @@ describe("cost segment after a fork", () => {
 		["after more spend", 4.5, 1.5, "$0.50 (+0.50) [$5.00]"],
 	])("counts from zero above what it held %s", (_, cost, subagentTreeCost, text) => {
 		expect(segmentText("cost", statusFacts({ usage: usage(cost), subagentTreeCost, forkBaseline }))).toBe(text);
+	});
+});
+
+describe("usage status-line accounts layout", () => {
+	function accountReports(now: number): unknown[] {
+		const weekly = (fraction: number, resetHours: number, extra: Record<string, unknown> = {}) => ({
+			id: "anthropic:7d",
+			scope: { provider: "anthropic", windowId: "7d", shared: true, ...extra },
+			window: { durationMs: 7 * 24 * HOUR, resetsAt: now + resetHours * HOUR },
+			amount: { usedFraction: fraction },
+			status: fraction >= 1 ? "exhausted" : "ok",
+		});
+		const fable = (fraction: number, resetHours: number) => ({
+			...weekly(fraction, resetHours),
+			id: "anthropic:7d:fable",
+			scope: { provider: "anthropic", windowId: "7d", tier: "fable" },
+		});
+		return [
+			{
+				provider: "anthropic",
+				metadata: { email: "a@x" },
+				limits: [weekly(0, 156), fable(0.1, 156)],
+				resetCredits: { availableCount: 4 },
+			},
+			{ provider: "anthropic", metadata: { email: "b@x" }, limits: [weekly(0.66, 28), fable(0.4, 28)] },
+			{ provider: "anthropic", metadata: { email: "c@x" }, limits: [weekly(1, 4), fable(0.74, 4)] },
+			{
+				provider: "openai-codex",
+				metadata: { email: "free@x", planType: "free" },
+				limits: [
+					{
+						scope: { provider: "openai-codex", windowId: "30d" },
+						window: { durationMs: 30 * 24 * HOUR, resetsAt: now + 200 * HOUR },
+						amount: { usedFraction: 0.2 },
+					},
+				],
+			},
+			{
+				provider: "openai-codex",
+				metadata: { email: "pro@x", planType: "pro" },
+				limits: [
+					{
+						scope: { provider: "openai-codex", windowId: "7d" },
+						window: { durationMs: 7 * 24 * HOUR, resetsAt: now + 66 * HOUR },
+						amount: { usedFraction: 1 },
+						status: "exhausted",
+					},
+				],
+			},
+		];
+	}
+
+	async function accountsLine(modelId: string, usage: StatusLineUsageOptions = {}) {
+		vi.useFakeTimers();
+		const model = { provider: "anthropic", id: modelId, contextWindow: 1_000, input: ["text"] };
+		const reports = accountReports(Date.now());
+		const line = statusLine(
+			statusSession({
+				state: { messages: [], model },
+				model,
+				fetchUsageReports: async () => reports,
+				modelRegistry: {
+					isUsingSubscription: () => false,
+					authStorage: { oauth: { identity: () => ({ email: "a@x" }) } },
+				},
+			}),
+			{
+				preset: "custom",
+				leftSegments: ["pi"],
+				rightSegments: [],
+				secondaryLeftSegments: ["usage"],
+				sessionAccent: false,
+				segmentOptions: { usage: { layout: "accounts", providers: ["anthropic", "openai-codex"], ...usage } },
+			},
+		);
+		line.facts();
+		vi.advanceTimersByTime(2_000);
+		await flushStatus();
+		return line;
+	}
+
+	async function renderAccounts(modelId: string, usage?: StatusLineUsageOptions): Promise<string> {
+		const line = await accountsLine(modelId, usage);
+		return secondaryText(line.settings(), line.facts(), 200).join("\n");
+	}
+
+	it("meters every subscription account, brackets the current one, and drops free 30-day accounts", async () => {
+		const line = await accountsLine("claude-fable-5-2");
+		const settings = line.settings();
+		const facts = line.facts();
+		const secondary = secondaryText(settings, facts, 200);
+		expect(secondary).toHaveLength(1);
+		expect(lineText(line, 200)).not.toContain("28h");
+		const content = secondary.join("\n");
+
+		// The current account on Fable is bound by its 10% Fable meter; full bars mean exhausted.
+		// Each meter carries its countdown in its largest unit, hours until a day and a half.
+		expect(content).toContain("A [▍░░░] 6d  ██▋░ 28h  ████ 4h");
+		expect(content).toContain("O ████ 2d");
+		expect(content).not.toContain("✦");
+		const [usage] = secondaryStatusSegs(settings, facts);
+		expect(usage?.spans.map(span => span.t).join("")).toContain("A [▍░░░] 6d  ██▋░ 28h  ████ 4h");
+		expect(usage?.title).toContain("A a@x (current): 10%, resets ");
+		expect(usage?.title).toContain("O pro@x: spent, resets ");
+		expect(usage?.title).not.toContain("free@x");
+		expect(Bun.stripANSI(secondaryRows(settings, facts, 200, true).join("\n"))).toContain("O ████ 2d");
+	});
+
+	it("ignores tier meters the active model does not consume", async () => {
+		const content = await renderAccounts("claude-opus-5-5");
+
+		expect(content).toContain("A [░░░░] 6d  ██▋░ 28h  ████ 4h");
+	});
+
+	it("uses the Fable-labelled scoped counter for Mythos too", async () => {
+		expect(await renderAccounts("claude-mythos-5")).toContain("A [▍░░░] 6d");
+	});
+
+	it("updates account reset countdowns while idle", async () => {
+		const line = await accountsLine("claude-opus-5-5");
+		expect(secondaryText(line.settings(), line.facts(), 200).join("\n")).toContain("28h");
+		vi.advanceTimersByTime(60_000);
+		expect(secondaryText(line.settings(), line.facts(), 200).join("\n")).toContain("27h");
+	});
+
+	it("can limit countdowns to spent accounts", async () => {
+		const content = await renderAccounts("claude-fable-5-2", { countdown: "spent" });
+
+		expect(content).toContain("A [▍░░░]  ██▋░  ████ 4h · O ████ 2d");
+	});
+
+	it("can hide all countdowns while keeping meters", async () => {
+		const content = await renderAccounts("claude-fable-5-2", { countdown: "none" });
+		expect(content).toContain("A [▍░░░]  ██▋░  ████");
+		expect(content).not.toContain("28h");
+		expect(content).not.toContain("2d");
+	});
+
+	it("shows saved resets when asked to always", async () => {
+		const content = await renderAccounts("claude-fable-5-2", { resets: "always" });
+
+		expect(content).toContain("✦ 4");
+	});
+
+	it("lets showResetCredits suppress the badge in accounts layout", async () => {
+		const content = await renderAccounts("claude-fable-5-2", { resets: "always", showResetCredits: false });
+		expect(content).toContain("A [▍░░░]");
+		expect(content).not.toContain("✦");
 	});
 });

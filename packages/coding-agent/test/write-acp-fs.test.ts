@@ -59,7 +59,8 @@ describe("write tool ACP fs routing", () => {
 			const session = createSession(tmpDir, { bridge });
 			const tool = new WriteTool(session);
 
-			await tool.execute("call-1", { path: filePath, content: FILE_CONTENT });
+			const result = await tool.execute("call-1", { path: filePath, content: FILE_CONTENT });
+			expect(result.details?.fileChange).toBeUndefined();
 
 			// Bridge was called with the exact path and content
 			expect(bridgeSpy).toHaveBeenCalledTimes(1);
@@ -74,11 +75,11 @@ describe("write tool ACP fs routing", () => {
 	it("keys the returned snapshot header on bridge-transformed disk content", async () => {
 		const filePath = path.join(tmpDir, "formatted.ts");
 		const requested = "function f() {\n    return 1;\n}\n";
-		const persisted = "function f() {\n\treturn 1;\n}\n";
+		const persisted = "function f() {\n\treturn 1;\n}\n\n";
 		const bridge: ClientBridge = {
 			capabilities: { writeTextFile: true },
 			writeTextFile: async ({ path: target, content }) => {
-				await Bun.write(target, content.replace(/^ {4}/gm, "\t"));
+				await Bun.write(target, `${content.replace(/^ {4}/gm, "\t")}\n`);
 			},
 		};
 		const session = createSession(tmpDir, { bridge });
@@ -89,6 +90,42 @@ describe("write tool ACP fs routing", () => {
 		expect(await Bun.file(filePath).text()).toBe(persisted);
 		expect(text).toContain(`[formatted.ts#${hashlineFileHash(persisted)}]`);
 		expect(text).not.toContain(`[formatted.ts#${hashlineFileHash(requested)}]`);
+		expect(result.details?.fileChange).toEqual({ operation: "create", added: 4, removed: 0 });
+	});
+
+	it("verifies a BOM-only editor change without mistaking it for an unpersisted write", async () => {
+		const filePath = path.join(tmpDir, "bom.txt");
+		await Bun.write(filePath, "same\n");
+		const bridge: ClientBridge = {
+			capabilities: { writeTextFile: true },
+			writeTextFile: async ({ path: target, content }) => {
+				await Bun.write(target, content);
+			},
+		};
+		const content = "\uFEFFsame\n";
+		const result = await new WriteTool(createSession(tmpDir, { bridge })).execute("call-bom", {
+			path: filePath,
+			content,
+		});
+		expect(await fs.readFile(filePath, "utf8")).toBe(content);
+		expect(result.details?.fileChange).toEqual({ operation: "update", added: 1, removed: 1 });
+	});
+
+	it("counts the editor's persisted update rather than the requested payload", async () => {
+		const filePath = path.join(tmpDir, "formatted.txt");
+		await Bun.write(filePath, "keep\nold\n");
+		const bridge: ClientBridge = {
+			capabilities: { writeTextFile: true },
+			writeTextFile: async ({ path: target, content }) => {
+				await Bun.write(target, `${content}extra\n`);
+			},
+		};
+		const result = await new WriteTool(createSession(tmpDir, { bridge })).execute("call-update", {
+			path: filePath,
+			content: "keep\nnew\n",
+		});
+		expect(await Bun.file(filePath).text()).toBe("keep\nnew\nextra\n");
+		expect(result.details?.fileChange).toEqual({ operation: "update", added: 2, removed: 1 });
 	});
 
 	it("emits a progress snapshot before filesystem writes complete", async () => {
@@ -129,7 +166,8 @@ describe("write tool ACP fs routing", () => {
 			bridge,
 			planMode: { enabled: true, planFilePath: "local://PLAN.md", workflow: "parallel", reentry: false },
 		});
-		await new WriteTool(session).execute("write", { path: target, content: FILE_CONTENT });
+		const result = await new WriteTool(session).execute("write", { path: target, content: FILE_CONTENT });
+		expect(result.details?.fileChange).toBeUndefined();
 		expect(write).not.toHaveBeenCalled();
 		expect(await Bun.file(resolveLocalUrlToPath(localUrl, session.localProtocolOptions!)).text()).toBe(FILE_CONTENT);
 	});

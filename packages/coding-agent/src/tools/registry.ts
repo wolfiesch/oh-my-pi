@@ -4,6 +4,7 @@ import type { FetchImpl, ImageContent, Message, Model, ServiceTierByFamily, Tool
 import { logger } from "@oh-my-pi/pi-utils";
 import type { AsyncJobManagerApi } from "../async/job-manager";
 import type { NotifyBatch } from "../async/notify";
+import type { WakeupManager } from "../async/wakeup-manager";
 import type { Rule } from "../capability/rule";
 import type { EffectiveExtensionRoots } from "../capability/types";
 import type { EvalPreludeDefinition } from "../eval/preludes";
@@ -42,6 +43,7 @@ import type { CustomMessage } from "../session/messages";
 import type { UsageStatistics } from "../session/session-entries";
 import type { SessionManager } from "../session/session-manager";
 import type { ToolChoiceQueue } from "../session/tool-choice-queue";
+import type { SecretObfuscator } from "../secrets/obfuscator";
 import { TaskTool } from "../task";
 import type { PerCallModelAdvertisement } from "../task/model-approval";
 import type { AgentOutputManager } from "../task/output-manager";
@@ -83,6 +85,7 @@ import { WriteTool } from "./write";
 import type * as VibeTools from "./vibe";
 import { WaitTool } from "./wait";
 import { isMountableAsToolCommand, resolveToolCommand, type ToolCommandState } from "./tool-commands";
+import { WakeupTool } from "./wakeup";
 import { YieldTool } from "./yield";
 import { specialToolApplies } from "./special-tools";
 import {
@@ -195,6 +198,8 @@ export interface ToolSession {
 	 * false for print, RPC, ACP, and subagent sessions. See `CreateAgentSessionOptions.tuiTranscript`.
 	 */
 	tuiTranscript?: boolean;
+	/** Timer scheduler owned only by a persistent top-level interactive session. */
+	wakeupManager?: WakeupManager;
 	/** Whether this session has begun disposal. */
 	isDisposed?: () => boolean;
 	/**
@@ -509,6 +514,17 @@ export interface ToolSession {
 	getContextMessages?: () => readonly Message[];
 	/** Records a call into an eval prelude, so the session can send that prelude's first-call guide. */
 	noteEvalPreludeCall?: (name: string) => void;
+	/**
+	 * The session's provider secret encoder: absent until secret hiding is first enabled, and passing text
+	 * through unchanged while hiding is off. An inherited task tail is cut on encoded text, so no secret
+	 * is split at the cut, then decoded for the child's own boundary.
+	 */
+	providerSecrets?: SecretObfuscator;
+	/**
+	 * Set where `getContextMessages` reads another agent's transcript (the advisor's session shares the
+	 * primary's): task spawns never inherit context there, and the task schema omits `inheritContext`.
+	 */
+	withholdInheritedContext?: boolean;
 	/** The Spotlight experiment's handle on this session; present only while `spotlight.experiment.enabled`. */
 	spotlight?: SpotlightSession;
 	/** Replace the active workpool item contract and refresh its provider-facing prompt. */
@@ -619,6 +635,7 @@ export const BUILTIN_TOOLS: Record<BuiltinToolName, ToolFactory> = {
 	new_context: NewContextTool.createIf,
 	task: s => TaskTool.create(s),
 	wait: s => new WaitTool(s),
+	wakeup: WakeupTool.createIf,
 	todo: s => new TodoTool(s),
 	web_search: s => new WebSearchTool(s),
 	write: s => new WriteTool(s),
@@ -815,6 +832,7 @@ async function buildBuiltinToolPlan(
 		// Without an edit tool, bash is the remaining way to modify existing files.
 		if (name === "edit") return !editDisabled;
 		if (name === "bash") return editDisabled || cfgBashEnabled.get(session.settings);
+		if (name === "wakeup") return session.wakeupManager !== undefined && session.tuiTranscript === true;
 		if (name === "eval") return allowEval;
 		if (name === "debug") return cfgDebugEnabled.get(session.settings);
 		if (name === "todo")

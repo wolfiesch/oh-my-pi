@@ -488,6 +488,33 @@ describe("skill description compressor model selection", () => {
 		expect(compressor.modelKey()).toBe("skill-custom/anthropic/claude-opus-4-5:high");
 	});
 
+	it("never compresses on an Antigravity model, even when it is the configured smol or default", () => {
+		const { registry, settings, compressor } = fixture({ default: "antigravity-cli/gemini-4-carbon" });
+		registry.registerProvider("antigravity-cli", {
+			baseUrl: "https://example.invalid",
+			api: "antigravity-acp",
+			apiKey: "test-key",
+			models: [
+				{
+					id: "gemini-4-carbon",
+					name: "Gemini 4 Carbon",
+					reasoning: false,
+					input: ["text"],
+					cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+					contextWindow: 8192,
+					maxTokens: 1024,
+				},
+			],
+		});
+		expect(registry.find("antigravity-cli", "gemini-4-carbon")).toBeDefined();
+		for (const smol of [undefined, "antigravity-cli/gemini-4-carbon"]) {
+			if (smol) settings.setModelRole("smol", smol);
+			const key = compressor.modelKey();
+			expect(key).toBeDefined();
+			expect(key?.startsWith("antigravity-cli/")).toBe(false);
+		}
+	});
+
 	it("observes live role, disabled-provider and runtime catalog changes after a scoped lookup", () => {
 		const { registry, settings, compressor } = fixture({ smol: "anthropic/claude-haiku-4-5" });
 		expect(compressor.modelKey()).toBe("anthropic/claude-haiku-4-5");

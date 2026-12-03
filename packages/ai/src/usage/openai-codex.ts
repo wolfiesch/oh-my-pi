@@ -886,7 +886,7 @@ function codexGatingLimits(report: UsageReport): UsageLimit[] {
 	return report.limits.filter(limit => limit.id !== CODEX_SPEND_CAP_LIMIT_ID);
 }
 
-function scopeCodexLimitsForRequest(report: UsageReport, isSparkRequest: boolean): UsageLimit[] {
+export function scopeCodexLimitsForRequest(report: UsageReport, isSparkRequest: boolean): UsageLimit[] {
 	return codexGatingLimits(report).filter(limit => {
 		if (limit.id === "openai-codex:primary" || limit.id === "openai-codex:secondary") {
 			return !isSparkRequest;
@@ -901,7 +901,7 @@ function scopeCodexLimitsForRequest(report: UsageReport, isSparkRequest: boolean
 }
 
 /** True when the requested model spends the separate Spark meter. */
-function isCodexSparkRequest(context?: CredentialRankingContext): boolean {
+export function isCodexSparkRequest(context?: CredentialRankingContext): boolean {
 	return context?.modelId !== undefined && quotaTierFor("openai-codex", context.modelId) === "spark";
 }
 

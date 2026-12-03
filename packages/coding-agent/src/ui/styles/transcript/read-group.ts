@@ -15,8 +15,9 @@ import type { UiNode } from "@oh-my-pi/pi-tui";
 import type { Block, PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { languageFromPath } from "@oh-my-pi/pi-tui/text/lang";
 import { renderMarkdown } from "@oh-my-pi/pi-tui/text/markdown/index";
-import { truncate, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
+import { truncate, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
 import { styledText } from "@oh-my-pi/pi-tui/term/painters/layout";
+import { STEP_SUMMARY_MARKER } from "../../overlays/panels/usage-row";
 import { terminalPaddingX } from "../terminal-padding";
 import {
 	READ_PREVIEW_LINES,
@@ -24,6 +25,7 @@ import {
 	type ReadStatus,
 	type ReadTermPreview,
 	type ReadTermRow,
+	type ReadTermUsage,
 } from "../../transcript/read-group";
 import { paintPresenterRows } from "../figures/presented";
 import { recentActivityRow } from "../pickers/agent-hub";
@@ -70,6 +72,16 @@ function title(cx: PaintContext): string {
 	return cx.theme.fg("toolTitle", bold("Read"));
 }
 
+/** The step caption above its dim metrics, both preserving the tree's hanging prefix on wrapped lines. */
+function usageRows(cx: PaintContext, usage: ReadTermUsage, prefix: string, width: number): string[] {
+	const theme = cx.theme;
+	const indent = theme.fg("dim", prefix);
+	const metrics = hangingWrap(indent, indent, theme.fg("dim", usage.line), width);
+	if (!usage.summary) return metrics;
+	const caption = `${theme.fg("accent", `${STEP_SUMMARY_MARKER} `)}\x1b[3m${theme.fg("muted", usage.summary)}\x1b[23m`;
+	return [...hangingWrap(indent, indent, caption, width), ...metrics];
+}
+
 function previewRows(cx: PaintContext, preview: ReadTermPreview, width: number): string[] {
 	const theme = cx.theme;
 	const head = preview.head.path ? `Read ${readPath(cx, preview.head)}` : "Read";
@@ -103,7 +115,7 @@ function previewRows(cx: PaintContext, preview: ReadTermPreview, width: number):
 	if (preview.usage) {
 		const paddingX = terminalPaddingX(3);
 		const pad = " ".repeat(paddingX);
-		rows.push(...wrap(theme.fg("dim", preview.usage), Math.max(1, width - 2 * paddingX)).map(row => pad + row));
+		rows.push(...usageRows(cx, preview.usage, "", Math.max(1, width - 2 * paddingX)).map(row => pad + row));
 	}
 	return rows;
 }
@@ -137,7 +149,7 @@ function paintReadGroup(node: UiNode, cx: PaintContext): Block {
 			rows.push(
 				...hangingWrap(prefix, " ".repeat(visibleWidth(prefix)), `${title(cx)} ${readPath(cx, single)}`, width),
 			);
-			for (const usage of single.usage) rows.push(...hangingWrap(indent, indent, theme.fg("dim", usage), width));
+			for (const usage of single.usage) rows.push(...usageRows(cx, usage, indent, width));
 		}
 		return { rows: [...rows, ...previews] };
 	}
@@ -161,8 +173,7 @@ function paintReadGroup(node: UiNode, cx: PaintContext): Block {
 				width,
 			),
 		);
-		const usagePrefix = theme.fg("dim", `${indent}${continuation} `);
-		for (const usage of row.usage) rows.push(...hangingWrap(usagePrefix, usagePrefix, theme.fg("dim", usage), width));
+		for (const usage of row.usage) rows.push(...usageRows(cx, usage, `${indent}${continuation} `, width));
 	});
 	return { rows: [...rows, ...previews] };
 }

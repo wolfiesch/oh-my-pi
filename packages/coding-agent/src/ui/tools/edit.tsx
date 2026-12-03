@@ -24,6 +24,7 @@ import { normalizeEditMode } from "../../edit/settings";
 import {
 	diffStats,
 	type EditMode,
+	editResultStats,
 	type EditToolDetails,
 	type EditToolPerFileResult,
 	inspectionFileEntries,
@@ -49,6 +50,7 @@ import {
 	pendingLinkPath,
 } from "./file-common";
 import { registerToolPresenter } from "./registry";
+import { statsMeta, statsSpans } from "./stats-meta";
 
 export interface EditArgs {
 	readonly path?: unknown;
@@ -318,11 +320,6 @@ function operationTitle(op: Operation | undefined): string {
 	return op === "create" ? "Create" : op === "delete" ? "Delete" : "Edit";
 }
 
-function statsMeta(added: number, removed: number): string | undefined {
-	const parts = [added > 0 ? `+${added}` : undefined, removed > 0 ? `−${removed}` : undefined].filter(Boolean);
-	return parts.length > 0 ? parts.join(" ") : undefined;
-}
-
 function shownPath(raw: string): string {
 	return displayPath(sanitizeText(raw));
 }
@@ -336,16 +333,17 @@ interface HeadFacts {
 	readonly rename?: string;
 	readonly added: number;
 	readonly removed: number;
+	readonly colorStats?: boolean;
 	readonly diagnostics?: readonly (FileDiagnostics | undefined)[];
 }
 
 /** `Edit · path:line · +8 −1 · → new/path` for one file, `Edit · 3 files · +21 −4` for several. */
 function editHead(facts: HeadFacts): ToolHead {
 	const multi = (facts.files ?? 0) > 1;
-	const meta = [
-		statsMeta(facts.added, facts.removed),
-		!multi && facts.rename ? `→ ${shownPath(facts.rename)}` : undefined,
-	].filter((part): part is string => part !== undefined);
+	const stats = facts.colorStats ? statsSpans(facts.added, facts.removed) : statsMeta(facts.added, facts.removed);
+	const meta: NonNullable<ToolHead["meta"]>[number][] = [];
+	if (stats?.length) meta.push(stats);
+	if (!multi && facts.rename) meta.push(`→ ${shownPath(facts.rename)}`);
 	const badge = facts.diagnostics && diagnosticsBadge(facts.diagnostics);
 	return {
 		title: multi ? "Edit" : operationTitle(facts.op),
@@ -369,12 +367,15 @@ function DiffNode(props: { readonly diff: string; readonly path: string }): JSXN
 /** A file's section in a multi-file view: path and its `+a −r` head. */
 function FileSection(props: {
 	readonly path: string;
+	readonly op?: Operation;
 	readonly added?: number;
 	readonly removed?: number;
 	readonly error?: boolean;
 	readonly children?: JSXNode;
 }): JSXNode {
 	const head: TspSpan[] = [{ s: "path", t: shownPath(props.path) }];
+	if (props.op === "create" || props.op === "delete")
+		head.unshift({ s: "toolTitle", t: `${operationTitle(props.op)} ` });
 	if (props.added) head.push({ s: "ins", t: ` +${props.added}` });
 	if (props.removed) head.push({ s: "del", t: ` −${props.removed}` });
 	return (
@@ -603,7 +604,7 @@ function fileParts(
 	args?: EditArgs,
 ): FileParts {
 	const details = result.details;
-	const isError = Boolean(result.isError ?? (details && "isError" in details ? details.isError : false));
+	const isError = result.isError === true || Boolean(details && "isError" in details && details.isError);
 	const first = args?.edits?.[0];
 	const mode = context.editMode;
 	const hashlineFirst =
@@ -618,7 +619,7 @@ function fileParts(
 		detailPath ??
 		hashlineFirst?.path ??
 		"";
-	const op = args?.op || first?.op || details?.op;
+	const op = details?.op ?? args?.op ?? first?.op;
 	const rename = str(args?.rename) ?? str(first?.rename) ?? str(first?.move) ?? details?.move;
 	// Details that only class a failure leave the streamed preview to locate it.
 	const preview = details && !("errorKind" in details && details.errorKind) ? undefined : context.editDiffPreview;
@@ -649,7 +650,13 @@ function fileParts(
 	else if (details && op !== "delete" && op !== "create" && !rename)
 		body.push(<NoteText message={`No changes were made${shown ? ` to ${shown}` : ""}.`} />);
 	if (diagnostics) body.push(<DiagnosticsSection diagnostics={diagnostics} />);
-	const stats = diffText ? diffStats(diffText) : { added: 0, removed: 0 };
+	const completed = !state.isPartial && !state.cancelled && !isError;
+	const stats =
+		completed && details
+			? editResultStats(details)
+			: !state.cancelled && op !== "delete" && diffText
+				? diffStats(diffText)
+				: { added: 0, removed: 0 };
 
 	const inline =
 		!isError &&
@@ -666,13 +673,13 @@ function fileParts(
 			rename,
 			link: paths,
 			icon: op === "delete" ? "delete" : "move",
+			stats,
 			body: [],
 			phase: "success",
 		};
 	} else {
 		const parts: EditBodyPart[] = [];
 		if (checkoutNotice) parts.push({ k: "note", text: checkoutNotice });
-		const headerDiff = isError ? undefined : details?.diff || previewDiff;
 		if (isError) {
 			if (errorText) parts.push({ k: "error", text: errorText });
 		} else if (details?.diff) parts.push({ k: "diff", diff: details.diff, path: rawPath });
@@ -693,7 +700,7 @@ function fileParts(
 			rename,
 			link,
 			icon: isError ? "error" : state.isPartial ? "success" : "edit",
-			stats: headerDiff ? diffStats(headerDiff) : undefined,
+			stats,
 			body: parts,
 			phase: isError ? "error" : state.isPartial ? "partial" : "success",
 		};
@@ -705,6 +712,7 @@ function fileParts(
 			line,
 			rename: rename === undefined ? undefined : sanitizeText(rename),
 			href: fileHref(detailPath),
+			colorStats: completed,
 			...stats,
 		},
 		isError,
@@ -736,6 +744,7 @@ function resultView(
 			return (
 				<FileSection
 					path={parts.head.path}
+					op={parts.head.colorStats ? parts.head.op : undefined}
 					added={parts.head.added}
 					removed={parts.head.removed}
 					error={parts.isError}
@@ -753,6 +762,7 @@ function resultView(
 				files: Math.max(totalFiles, perFile.length),
 				added,
 				removed,
+				colorStats: !state.isPartial && !state.cancelled,
 				diagnostics: perFile.map(file => file.diagnostics as FileDiagnostics | undefined),
 			}),
 			body,
@@ -761,7 +771,7 @@ function resultView(
 			term: { look: "edit", spinning: false, margin: false, edit: { cards, pending: remaining } satisfies EditTerm },
 		};
 	}
-	const file = fileParts(result, state, context, args);
+	const file = fileParts({ ...result, details: perFile?.[0] ?? result.details }, state, context, args);
 	return {
 		head: editHead({ ...file.head, diagnostics: [file.diagnostics] }),
 		body: file.body.length > 0 ? file.body : undefined,

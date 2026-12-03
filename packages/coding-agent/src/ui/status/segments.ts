@@ -9,12 +9,14 @@ import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { formatDuration, formatNumber } from "@oh-my-pi/pi-utils";
 import type { TspSpan, TspTone } from "@oh-my-pi/pi-wire";
 import type { StatusLineSegmentId } from "../../config/status-line-schema";
+import { sanitizeStatusText } from "../../modes/view-model/chrome/shared";
+import type { StatusAccountUsage } from "../../modes/view-model/status-line/account-usage";
+import type { StatusLineWakeups } from "../../modes/view-model/status-line/host";
 import { STATUS_LINE_PRESETS } from "../../modes/view-model/status-line/presets";
 import type { StatusLineSegmentOptions, StatusLineSettings } from "../../modes/view-model/status-line/types";
-import { sanitizeStatusText } from "../../modes/view-model/chrome/shared";
-import { truncateToWidth } from "../../utils/text-width";
 import type { SessionSpend } from "../../session/session-entries";
 import { sessionSpend, spendSinceFork } from "../../session/session-spend";
+import { truncateToWidth } from "../../utils/text-width";
 import type { StatusFacts } from "./facts";
 import {
 	billingSummary,
@@ -32,6 +34,9 @@ import type { IconPiece, LookPiece, SegLook, TextPiece } from "./look";
 export interface EffectiveStatusSettings extends StatusLineSettings {
 	readonly leftSegments: StatusLineSegmentId[];
 	readonly rightSegments: StatusLineSegmentId[];
+	/** The optional second row's segments: opt-in and independent of the preset. */
+	readonly secondaryLeftSegments: StatusLineSegmentId[];
+	readonly secondaryRightSegments: StatusLineSegmentId[];
 	readonly segmentOptions: StatusLineSegmentOptions;
 }
 
@@ -47,6 +52,8 @@ export function effectiveStatusSettings(settings: StatusLineSettings): Effective
 		...settings,
 		leftSegments: custom ? (settings.leftSegments ?? preset.leftSegments) : preset.leftSegments,
 		rightSegments: custom ? (settings.rightSegments ?? preset.rightSegments) : preset.rightSegments,
+		secondaryLeftSegments: settings.secondaryLeftSegments ?? [],
+		secondaryRightSegments: settings.secondaryRightSegments ?? [],
 		separator: settings.separator ?? preset.separator,
 		segmentOptions: options as StatusLineSegmentOptions,
 	};
@@ -554,46 +561,146 @@ function resetSpan(value: number, unit: "m" | "h"): string {
 	return hours > 0 ? `${Math.floor(value / 24)}d ${hours}h` : `${Math.floor(value / 24)}d`;
 }
 
-function usageSeg(input: SegInput): SegView | null {
+type UsageResetCredits = NonNullable<NonNullable<StatusFacts["quota"]>["resetCredits"]>;
+
+/** `✦ 4 (1 usable) ▲ 2 exp 3d`. */
+function resetCreditsText(resets: UsageResetCredits): string {
+	let text = `✦ ${resets.bankedCount}`;
+	if (resets.redeemableCount !== resets.bankedCount) text += ` (${resets.redeemableCount} usable)`;
+	if (resets.expiryHours !== undefined) {
+		text += ` ${resets.expiring ? `▲ ${resets.expiring.count} ` : ""}exp ${resetSpan(resets.expiryHours, "h")}`;
+	} else if (resets.expired) text += " expired";
+	if (resets.redeemableCount === 0 && resets.unavailableReason) {
+		const reason = sanitizeStatusText(resets.unavailableReason);
+		if (reason) text += ` ${reason}`;
+	}
+	return text;
+}
+
+function resetCreditsColor(resets: UsageResetCredits): string {
+	if (resets.expiring) return resets.expiring.tier === "imminent" ? "error" : "warning";
+	return resets.redeemableCount > 0 ? "success" : "warning";
+}
+
+/** Default provider names in the `accounts` layout; `segmentOptions.usage.labels` overrides them. */
+const USAGE_PROVIDER_LABELS: Record<string, string> = {
+	anthropic: "A",
+	"openai-codex": "O",
+	"antigravity-cli": "AG",
+	"github-copilot": "GH",
+};
+
+const BAR_CELLS = 4;
+/** Left-aligned eighth blocks: index n fills n/8 of a cell. */
+const BAR_EIGHTHS = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
+const SPARK_LEVELS = ["▁", "▂", "▃", "▄", "▅", "▆", "▇"];
+
+/** A run of text and the theme color it is drawn in, shared by the native and terminal renderings. */
+type UsagePiece = [text: string, color?: string];
+
+function accountUsageColor(account: StatusAccountUsage): string {
+	if (account.exhausted || account.fraction >= 0.8) return "error";
+	return account.fraction >= 0.5 ? "warning" : "success";
+}
+
+/**
+ * One account's meter. A full meter always means exhausted: live windows stop
+ * one step short, and any use shows at least one step.
+ */
+function accountMeter(account: StatusAccountUsage, bar: "blocks" | "spark" | "none", ascii: boolean): UsagePiece[] {
+	const color = accountUsageColor(account);
+	if (bar === "none") return [[`${Math.round(account.fraction * 100)}%`, color]];
+	if (bar === "spark") {
+		if (account.exhausted) return [[ascii ? "X" : "█", color]];
+		const level = Math.floor(account.fraction * (ascii ? 10 : SPARK_LEVELS.length));
+		return [[ascii ? String(level) : SPARK_LEVELS[level], account.fraction > 0 ? color : "dim"]];
+	}
+	const steps = ascii ? BAR_CELLS : BAR_CELLS * 8;
+	let filled = account.exhausted ? steps : Math.round(account.fraction * steps);
+	if (!account.exhausted) filled = Math.min(Math.max(filled, account.fraction > 0 ? 1 : 0), steps - 1);
+	let fill: string;
+	let track: string;
+	if (ascii) {
+		fill = "#".repeat(filled);
+		track = ".".repeat(BAR_CELLS - filled);
+	} else {
+		const partial = BAR_EIGHTHS[filled % 8];
+		fill = "█".repeat(Math.floor(filled / 8)) + partial;
+		track = "░".repeat(BAR_CELLS - Math.floor(filled / 8) - (partial ? 1 : 0));
+	}
+	const pieces: UsagePiece[] = [];
+	if (fill) pieces.push([fill, color]);
+	if (track) pieces.push([track, "dim"]);
+	return pieces;
+}
+
+/** Largest whole unit; retain hours until 36h so tomorrow's reset does not read as `1d`. */
+function formatCompactCountdown(resetsAt: number, nowMs: number): string | undefined {
+	const minutes = Math.ceil((resetsAt - nowMs) / 60_000);
+	if (minutes <= 0) return undefined;
+	if (minutes < 60) return `${minutes}m`;
+	const hours = Math.floor(minutes / 60);
+	return hours < 36 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
+}
+
+const RESET_CLOCK = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" });
+
+/** One group per provider, with the current account bracketed and full meters for spent accounts. */
+function accountUsageGroups(input: SegInput): { groups: UsagePiece[][]; title: string } {
 	const quota = input.facts.quota;
-	const resets = input.options.usage?.showResetCredits === false ? undefined : quota?.resetCredits;
-	if (!quota || (!quota.fiveHour && !quota.daily && !quota.sevenDay && !quota.monthly && !resets)) {
-		return null;
+	const options = input.options.usage ?? {};
+	const bar = options.bar ?? "blocks";
+	const countdown = options.countdown ?? "all";
+	const ascii = input.symbols.preset === "ascii";
+	const labels = new Map<string, string>();
+	for (const [key, label] of Object.entries(options.labels ?? {})) {
+		const clean = sanitizeStatusText(String(label));
+		if (clean) labels.set(key.trim().toLowerCase(), clean);
 	}
-	const groups: TspSpan[][] = [];
-	if (quota.tier) {
-		const tier = sanitizeStatusText(quota.tier);
-		if (tier) groups.push([span(tier.length > 40 ? `${tier.slice(0, 39)}…` : tier, nativeAccent(input, "accent"))]);
-	}
-	const window = (label: string, percent: number, reset: number | undefined, unit: "m" | "h", floor: boolean) => {
-		const whole = floor ? Math.floor(percent) : Math.round(percent);
-		const spans = [span(`${label} `), span(`${whole}%`, quotaColor(percent))];
-		if (reset !== undefined) spans.push(span(` (${resetSpan(reset, unit)})`, "muted"));
-		groups.push(spans);
-	};
-	if (quota.fiveHour) window("5h", quota.fiveHour.percent, quota.fiveHour.resetMinutes, "m", false);
-	if (quota.daily) window("1d", quota.daily.percent, quota.daily.resetMinutes, "m", false);
-	if (quota.sevenDay) window("7d", quota.sevenDay.percent, quota.sevenDay.resetHours, "h", false);
-	if (quota.monthly) window("mo", quota.monthly.percent, quota.monthly.resetHours, "h", true);
-	if (resets) {
-		let text = `✦ ${resets.bankedCount}`;
-		if (resets.redeemableCount !== resets.bankedCount) text += ` (${resets.redeemableCount} usable)`;
-		if (resets.expiryHours !== undefined) {
-			text += ` ${resets.expiring ? `▲ ${resets.expiring.count} ` : ""}exp ${resetSpan(resets.expiryHours, "h")}`;
-		} else if (resets.expired) text += " expired";
-		if (resets.redeemableCount === 0 && resets.unavailableReason) {
-			const reason = sanitizeStatusText(resets.unavailableReason);
-			if (reason) text += ` ${reason}`;
+	const groups: UsagePiece[][] = [];
+	const titleLines: string[] = [];
+	for (const { provider, accounts } of quota?.accounts ?? []) {
+		const providerLabel = labels.get(provider) ?? USAGE_PROVIDER_LABELS[provider] ?? sanitizeStatusText(provider);
+		const pieces: UsagePiece[] = [[providerLabel, "muted"]];
+		for (const account of accounts) {
+			// Spark cells sit close like a sparkline; wider meters get a double gap between accounts.
+			pieces.push([pieces.length === 1 || bar === "spark" ? " " : "  "]);
+			let label: string | undefined;
+			for (const id of account.identifiers) {
+				label = labels.get(id);
+				if (label) break;
+			}
+			if (label) pieces.push([label, "muted"]);
+			if (account.active) pieces.push(["[", "accent"]);
+			pieces.push(...accountMeter(account, bar, ascii));
+			if (account.active) pieces.push(["]", "accent"]);
+			const showCountdown = countdown === "all" || (countdown === "spent" && account.exhausted);
+			const resetAt = account.resetsAt;
+			const reset =
+				showCountdown && resetAt !== undefined ? formatCompactCountdown(resetAt, input.facts.now) : undefined;
+			if (reset) {
+				pieces.push([
+					bar === "spark" ? reset : ` ${reset}`,
+					account.exhausted ? accountUsageColor(account) : "muted",
+				]);
+			}
+			const who = label ?? sanitizeStatusText(account.identifiers[0] ?? "account");
+			const when = resetAt === undefined ? "" : `, resets ${RESET_CLOCK.format(resetAt)}`;
+			const state = account.exhausted ? "spent" : `${Math.round(account.fraction * 100)}%`;
+			titleLines.push(`${providerLabel} ${who}${account.active ? " (current)" : ""}: ${state}${when}`);
 		}
-		const color = resets.expiring
-			? resets.expiring.tier === "imminent"
-				? "error"
-				: "warning"
-			: resets.redeemableCount > 0
-				? "success"
-				: "warning";
-		groups.push([span(text, color)]);
+		groups.push(pieces);
 	}
+	const resets = options.showResetCredits === false ? undefined : quota?.resetCredits;
+	const resetsMode = options.resets ?? "expiring";
+	if (resets && (resetsMode === "always" || (resetsMode === "expiring" && resets.expiring))) {
+		groups.push([[resetCreditsText(resets), resetCreditsColor(resets)]]);
+	}
+	return { groups, title: titleLines.join("\n") };
+}
+
+/** A usage segment from its groups of colored runs, a dim dot between groups. */
+function usageView(input: SegInput, groups: readonly (readonly UsagePiece[])[]): SegView {
 	const spans: TspSpan[] = [];
 	const pieces: LookPiece[] = [{ icon: "time" }];
 	for (const group of groups) {
@@ -601,11 +708,43 @@ function usageSeg(input: SegInput): SegView | null {
 			spans.push(span(glyph(input, "sep.dot"), "dim"));
 			pieces.push({ icon: "sep.dot", space: "none" });
 		}
-		spans.push(...group);
-		for (const part of group)
-			pieces.push({ t: part.t, s: part.s === "accent" ? lookAccent(input, "accent") : part.s });
+		for (const [text, color] of group) {
+			spans.push(span(text, color));
+			pieces.push(color ? { t: text, s: color === "accent" ? lookAccent(input, "accent") : color } : { t: text });
+		}
 	}
 	return view(input, spans, pieces, "time");
+}
+
+function usageSeg(input: SegInput): SegView | null {
+	if (input.options.usage?.layout === "accounts") {
+		const { groups, title } = accountUsageGroups(input);
+		if (groups.length === 0) return null;
+		const segment = usageView(input, groups);
+		return title ? { ...segment, title } : segment;
+	}
+	const quota = input.facts.quota;
+	const resets = input.options.usage?.showResetCredits === false ? undefined : quota?.resetCredits;
+	if (!quota || (!quota.fiveHour && !quota.daily && !quota.sevenDay && !quota.monthly && !resets)) {
+		return null;
+	}
+	const groups: UsagePiece[][] = [];
+	if (quota.tier) {
+		const tier = sanitizeStatusText(quota.tier);
+		if (tier) groups.push([[tier.length > 40 ? `${tier.slice(0, 39)}…` : tier, nativeAccent(input, "accent")]]);
+	}
+	const window = (label: string, percent: number, reset: number | undefined, unit: "m" | "h", floor: boolean) => {
+		const whole = floor ? Math.floor(percent) : Math.round(percent);
+		const group: UsagePiece[] = [[`${label} `], [`${whole}%`, quotaColor(percent)]];
+		if (reset !== undefined) group.push([` (${resetSpan(reset, unit)})`, "muted"]);
+		groups.push(group);
+	};
+	if (quota.fiveHour) window("5h", quota.fiveHour.percent, quota.fiveHour.resetMinutes, "m", false);
+	if (quota.daily) window("1d", quota.daily.percent, quota.daily.resetMinutes, "m", false);
+	if (quota.sevenDay) window("7d", quota.sevenDay.percent, quota.sevenDay.resetHours, "h", false);
+	if (quota.monthly) window("mo", quota.monthly.percent, quota.monthly.resetHours, "h", true);
+	if (resets) groups.push([[resetCreditsText(resets), resetCreditsColor(resets)]]);
+	return usageView(input, groups);
 }
 
 function vimSeg(input: SegInput): SegView | null {
@@ -673,6 +812,55 @@ function treeSeg(input: SegInput): SegView | null {
 		),
 		title: `Session tree: ${facts.join(", ")}\nOpen /tree to move between branches`,
 	};
+}
+
+/**
+ * Time until `dueAt` in whole minutes rounded up (`1m` through the final
+ * minute, `1h05m` past the hour), `due` once reached. Static text: the status
+ * line repaints on each minute boundary.
+ */
+function formatWakeupCountdown(dueAt: number, nowMs: number): string {
+	const minutes = Math.ceil((dueAt - nowMs) / 60_000);
+	if (minutes <= 0) return "due";
+	if (minutes < 60) return `${minutes}m`;
+	return `${Math.floor(minutes / 60)}h${(minutes % 60).toString().padStart(2, "0")}m`;
+}
+
+/** Local 12-hour wall clock of a due time (`5:07 PM`). */
+function formatWakeupClock(dueAt: number): string {
+	const date = new Date(dueAt);
+	const hours = date.getHours();
+	return `${hours % 12 || 12}:${date.getMinutes().toString().padStart(2, "0")} ${hours >= 12 ? "PM" : "AM"}`;
+}
+
+/** Tooltip: one line per pending wakeup, soonest first, conditional ones marked. */
+function wakeupTitle(wakeups: StatusLineWakeups): string {
+	const lines = [
+		wakeups.conditional > 0
+			? `Wakeups: ${wakeups.pending} pending, ${wakeups.conditional} conditional`
+			: `Wakeups: ${wakeups.pending} pending`,
+	];
+	for (const item of wakeups.items.toSorted((a, b) => a.dueAt - b.dueAt)) {
+		const id = sanitizeStatusText(item.id);
+		lines.push(`${formatWakeupClock(item.dueAt)}  ${id}${item.conditional ? "  (conditional)" : ""}`);
+	}
+	return lines.join("\n");
+}
+
+/** Scheduled checkbacks for this session: count and time to the next one; hidden when none are pending. */
+function wakeupsSeg(input: SegInput): SegView | null {
+	const wakeups = input.facts.wakeups;
+	if (!wakeups || wakeups.pending <= 0) return null;
+	const label = `${wakeups.pending} ${wakeups.pending === 1 ? "wakeup" : "wakeups"}`;
+	const spans: TspSpan[] = [span(label)];
+	const pieces: LookPiece[] = [{ icon: "time" }, { t: label }];
+	if (wakeups.nextDueAt !== null) {
+		const countdown = formatWakeupCountdown(wakeups.nextDueAt, input.facts.now);
+		const color = countdown === "due" ? "warning" : "muted";
+		spans.push(span(glyph(input, "sep.dot"), "dim"), span(countdown, color));
+		pieces.push({ icon: "sep.dot", space: "none" }, { t: countdown, s: color });
+	}
+	return { ...view(input, spans, pieces, "time"), title: wakeupTitle(wakeups) };
 }
 
 /** The view of segment `id` in the active theme, or null while it shows nothing. */
@@ -849,6 +1037,8 @@ export function segmentView(
 			return vimSeg(input);
 		case "tree":
 			return treeSeg(input);
+		case "wakeups":
+			return wakeupsSeg(input);
 		default:
 			return null;
 	}

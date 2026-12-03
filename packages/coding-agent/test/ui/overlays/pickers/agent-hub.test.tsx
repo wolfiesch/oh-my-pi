@@ -2,11 +2,19 @@
 import { expect, test } from "bun:test";
 import type { TspPickerProps } from "@oh-my-pi/pi-wire";
 import { nativeShell } from "../../../helpers/native-shell";
+import { signal } from "@oh-my-pi/pi-tui";
+import { NARROW_SHEET_COLS } from "@oh-my-pi/pi-tui/native/reconcile";
 import { CORPUS_NOW } from "@oh-my-pi/pi-tui/testing/corpus";
 import type { AgentActivityRow } from "../../../../src/modes/view-model/overlays/agent-activity";
 import type { AgentRecordLike } from "../../../../src/registry/agent-hub-types";
 import type { ObservableSession } from "../../../../src/task/session-observer-registry";
-import { AgentHub, type AgentHubHandle } from "../../../../src/ui/overlays/pickers/agent-hub";
+import { agentHubView } from "../../../../src/modes/controllers/selector-views";
+import {
+	AgentHub,
+	type AgentHubHandle,
+	hubCardSize,
+	SCREEN_PICKER_MIN_ROWS,
+} from "../../../../src/ui/overlays/pickers/agent-hub";
 import { agentSlot, resetAgentIdentities } from "../../../../src/ui/tools/agent-identity";
 import { type Driver, pickerSuite } from "./harness";
 
@@ -293,4 +301,58 @@ pickerSuite({
 			},
 		};
 	},
+});
+
+function hubProps(card: () => boolean): Parameters<typeof AgentHub>[0] {
+	const agents = roster();
+	return {
+		registry: { list: () => agents, get: id => agents.find(ref => ref.id === id), onChange: () => () => {} },
+		observers: { getSessions: () => [], getSession: () => undefined, onChange: () => () => {} },
+		activity: { setLive: () => {}, sync: async () => {}, query: () => [], recent: () => [] },
+		irc: { unreadCount: () => 0 },
+		lifecycle: () => ({ ensureLive: async () => {}, release: async () => false }),
+		loadPersisted: async () => {},
+		hubKeys: [],
+		rows: () => 30,
+		card,
+		onDone: () => {},
+	};
+}
+
+test("hubCardSize floats the hub as a card only on tall panes and fills narrow ones", () => {
+	expect(hubCardSize(120, SCREEN_PICKER_MIN_ROWS - 1)).toBeUndefined();
+	expect(hubCardSize(120, SCREEN_PICKER_MIN_ROWS)).toBe("lg");
+	expect(hubCardSize(NARROW_SHEET_COLS, 200)).toBe("lg");
+	expect(hubCardSize(NARROW_SHEET_COLS - 1, SCREEN_PICKER_MIN_ROWS)).toBe("full");
+	expect(hubCardSize(NARROW_SHEET_COLS - 1, SCREEN_PICKER_MIN_ROWS - 1)).toBeUndefined();
+});
+
+test("The hub picker is an lg sheet by default and fills the card on a tall pane", async () => {
+	await using ui = await nativeShell();
+	const card = signal(false);
+	ui.shell.overlays.show(() => <AgentHub {...hubProps(card)} />);
+	expect(ui.node("picker").p.size).toBe("lg");
+	card.set(true);
+	expect(ui.node("picker").p.size).toBe("screen");
+	card.set(false);
+	expect(ui.node("picker").p.size).toBe("lg");
+});
+
+test("The tall hub is a modal card around the screen picker, not a page", async () => {
+	await using ui = await nativeShell();
+	const size = signal<"lg" | "full" | undefined>("lg");
+	ui.shell.overlays.show(() => agentHubView(<AgentHub {...hubProps(() => size() !== undefined)} />, size));
+	const picker = ui.node("picker");
+	expect(picker.p.size).toBe("screen");
+	const card = ui.get(picker.parent!);
+	expect(card.k).toBe("overlay");
+	// The 80-column test pane is narrow, so Tern fills a sheet whose content reaches the viewport: size `lg` becomes `full`.
+	expect(card.p).toMatchObject({ role: "omp.overlay.agentHub", anchor: "center", modal: true });
+	expect(["lg", "full"]).toContain(card.p.size as string);
+	size.set("full");
+	expect(ui.get(picker.parent!).p.size).toBe("full");
+	// A short pane has no card: the hub is the page's sheet again.
+	size.set(undefined);
+	expect(ui.node("picker").p.size).toBe("lg");
+	expect(ui.get(ui.node("picker").parent!).p.role).not.toBe("omp.overlay.agentHub");
 });

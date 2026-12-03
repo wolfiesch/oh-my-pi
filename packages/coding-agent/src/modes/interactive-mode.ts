@@ -331,6 +331,8 @@ import {
 	cfgStatusLineLeftSegments,
 	cfgStatusLinePreset,
 	cfgStatusLineRightSegments,
+	cfgStatusLineSecondaryLeftSegments,
+	cfgStatusLineSecondaryRightSegments,
 	cfgStatusLineSegmentOptions,
 	cfgStatusLineSeparator,
 	cfgStatusLineSessionAccent,
@@ -549,6 +551,8 @@ const cfgLiveUiSettings = combine({
 	"statusLine.preset": cfgStatusLinePreset,
 	"statusLine.leftSegments": cfgStatusLineLeftSegments,
 	"statusLine.rightSegments": cfgStatusLineRightSegments,
+	"statusLine.secondaryLeftSegments": cfgStatusLineSecondaryLeftSegments,
+	"statusLine.secondaryRightSegments": cfgStatusLineSecondaryRightSegments,
 	"statusLine.separator": cfgStatusLineSeparator,
 	"statusLine.showHookStatus": cfgStatusLineShowHookStatus,
 	"statusLine.sessionAccent": cfgStatusLineSessionAccent,
@@ -1498,8 +1502,12 @@ export class InteractiveMode implements InteractiveModeContext {
 		this.hud.modelCycle.clear();
 		this.#resetPendingCommandOutput();
 		this.#syncDeferredCommandPreview();
-		// A session reset (not a view switch) hands the compaction queue back to the editor.
-		if (!options?.viewOnly) this.#inputController.restoreCompactionQueueToEditor();
+		// A new session restores the configured display and hands the compaction queue back to the editor.
+		if (!options?.viewOnly) {
+			this.toolActivity = cfgDisplayToolActivity.get(this.settings);
+			this.toolOutputExpanded = false;
+			this.#inputController.restoreCompactionQueueToEditor();
+		}
 		this.streaming = undefined;
 		this.streamingMessage = undefined;
 		this.lastAssistantUsage = undefined;
@@ -7105,8 +7113,8 @@ export class InteractiveMode implements InteractiveModeContext {
 		return this.#btwController.withSessionMove(operation);
 	}
 
-	handleRenameCommand(title: string): Promise<void> {
-		return this.#commandController.handleRenameCommand(title);
+	handleRenameCommand(title: string, options?: { generated?: boolean }): Promise<void> {
+		return this.#commandController.handleRenameCommand(title, options);
 	}
 
 	handleMemoryCommand(text: string): Promise<void> {

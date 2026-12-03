@@ -5,8 +5,9 @@ import * as path from "node:path";
 import { resetSettingsForTest, Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import { fileToolSession } from "./helpers/Ucodingagen24";
 import { EditTool, getEditStore } from "@oh-my-pi/pi-coding-agent/edit";
-import { type EditToolDetails } from "@oh-my-pi/pi-coding-agent/tools/details/edit";
+import { editResultStats, type EditToolDetails } from "@oh-my-pi/pi-coding-agent/tools/details/edit";
 import type { EditMode } from "@oh-my-pi/pi-coding-agent/tools/details/edit";
+import { fileLineCounts } from "@oh-my-pi/pi-coding-agent/tools/details/file-line-counts";
 import type { ToolSession } from "@oh-my-pi/pi-coding-agent/tools";
 import { ReadTool } from "@oh-my-pi/pi-coding-agent/tools/read";
 import { removeWithRetries } from "@oh-my-pi/pi-utils";
@@ -93,9 +94,10 @@ describe("EditTool details", () => {
 		expect(await Bun.file(path.join(tempDir, "first.txt")).text()).toBe("before\n");
 	});
 
-	test("apply_patch reports complete per-file update, move, and create details", async () => {
+	test("apply_patch reports complete per-file update, move, create, and delete details", async () => {
 		await Bun.write(path.join(tempDir, "update.txt"), "old\n");
 		await Bun.write(path.join(tempDir, "move.txt"), "move me\n");
+		await Bun.write(path.join(tempDir, "deleted.txt"), "first\nsecond");
 		const input = [
 			"*** Begin Patch",
 			"*** Update File: update.txt",
@@ -109,6 +111,7 @@ describe("EditTool details", () => {
 			"+moved",
 			"*** Add File: created.txt",
 			"+created",
+			"*** Delete File: deleted.txt",
 			"*** End Patch",
 			"",
 		].join("\n");
@@ -123,7 +126,6 @@ describe("EditTool details", () => {
 				op: "update",
 				oldText: "old\n",
 				newText: "new\n",
-				diff: expect.stringContaining("+1|new"),
 			},
 			{
 				path: path.join(tempDir, "moved.txt"),
@@ -132,11 +134,16 @@ describe("EditTool details", () => {
 				move: path.join(tempDir, "moved.txt"),
 				oldText: "move me\n",
 				newText: "moved\n",
-				diff: expect.stringContaining("+1|moved"),
 			},
 			{ path: path.join(tempDir, "created.txt"), firstChangedLine: 1, op: "create", newText: "created\n" },
+			{ path: path.join(tempDir, "deleted.txt"), op: "delete", deletedLines: 2 },
 		]);
 		expect(details.perFileResults?.[2]?.oldText).toBeUndefined();
+		expect(details.perFileResults?.[0]?.diff).toContain("+1|new");
+		expect(details.perFileResults?.[1]?.diff).toContain("+1|moved");
+		expect(details.perFileResults?.[2]?.diff).toContain("+1|created");
+		expect(editResultStats(details)).toEqual({ added: 3, removed: 4 });
+		expect(fileLineCounts("apply_patch", result.details, result.isError)).toEqual({ added: 3, removed: 4 });
 	});
 
 	test("hashline reports one structured result per edited file", async () => {
@@ -167,6 +174,44 @@ describe("EditTool details", () => {
 				diff: expect.stringContaining(`+1|${name.toUpperCase()}`),
 			})),
 		);
+	});
+
+	test("hashline REM retains its removal count after pruning the deleted source snapshot", async () => {
+		const session = makeSession(tempDir);
+		const before = `${`${"x".repeat(120)}\r\n`.repeat(300)}last`;
+		const absolute = path.join(tempDir, "large.txt");
+		await Bun.write(absolute, before);
+		const tag = getEditStore(session).recordSnapshot(absolute, before);
+		const result = await new EditTool(session, "hashline").execute("remove-large", {
+			input: `[large.txt#${tag}]\nREM`,
+		});
+		expect(result.isError).not.toBe(true);
+		expect(await Bun.file(absolute).exists()).toBe(false);
+		const details = result.details as EditToolDetails;
+		expect(details).toMatchObject({ op: "delete", diff: "", deletedLines: 301, snapshotsPruned: true });
+		expect(details.oldText).toBeUndefined();
+		expect(editResultStats(details)).toEqual({ added: 0, removed: 301 });
+	});
+
+	test("hashline batches retain an empty deletion beside a changed file", async () => {
+		const session = makeSession(tempDir);
+		const store = getEditStore(session);
+		const empty = path.join(tempDir, "empty.txt");
+		const edited = path.join(tempDir, "update.txt");
+		await Bun.write(empty, "");
+		await Bun.write(edited, "old\n");
+		const emptyTag = store.recordSnapshot(empty, "");
+		const editedTag = store.recordSnapshot(edited, "old\n");
+
+		const result = await new EditTool(session, "hashline").execute("remove-empty", {
+			input: `[empty.txt#${emptyTag}]\nREM\n[update.txt#${editedTag}]\nPUT 1-1:\n+new`,
+		});
+		expect(result.isError).not.toBe(true);
+		expect(await Bun.file(empty).exists()).toBe(false);
+		expect(await Bun.file(edited).text()).toBe("new\n");
+		const details = result.details as EditToolDetails;
+		expect(details.perFileResults?.[0]).toMatchObject({ op: "delete", deletedLines: 0 });
+		expect(editResultStats(details)).toEqual({ added: 1, removed: 1 });
 	});
 
 	test("a refused edit carries the engine's error kind beside the message", async () => {

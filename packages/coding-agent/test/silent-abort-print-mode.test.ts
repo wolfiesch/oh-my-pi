@@ -37,6 +37,7 @@ function mockSession(messages: AssistantMessage[], settledAs?: AssistantMessage)
 			onPersistenceError: () => () => {},
 			onPersistenceNotice: () => () => {},
 		},
+		completeExtensionStartup: async () => {},
 		extensionRunner: undefined,
 		subscribe: () => () => {},
 		prompt: async () => {},

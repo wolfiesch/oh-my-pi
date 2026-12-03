@@ -38,6 +38,7 @@ import { type WidgetContext, widgetContext, widgetFor } from "../term/widgets";
 import "../term/painters";
 import type { NativeClock, TspConnection } from "./connection";
 import { Reconciler } from "./reconcile";
+import { OMP_STYLES, OMP_STYLESHEET } from "./styles";
 
 /** How long the oldest unacknowledged frame may wait before the credits reset. */
 export const STALLED_ACK_MS = 5000;
@@ -165,6 +166,8 @@ export class NativeBackend {
 	#opened = false;
 	#surfaceState: "open" | "reopening" | "lost" = "open";
 	#openedAfter = 0;
+	/** omp's stylesheet is installed; the terminal keeps it with the surface, adopted or closed. */
+	#styled = false;
 	#seq = 0;
 	#pending: PendingOps | undefined;
 	#unacked: { readonly s: number; readonly sentAt: number }[] = [];
@@ -307,6 +310,7 @@ export class NativeBackend {
 			...(this.#options.role === undefined ? {} : { role: this.#options.role }),
 			...(adopt ? { adopt: true } : {}),
 		};
+		if (!adopt) this.#styled = false;
 		this.#openedAfter = this.#seq;
 		this.#opened = true;
 		this.#connection!.sendJson("o", open);
@@ -340,6 +344,11 @@ export class NativeBackend {
 		let reconciled = false;
 		do {
 			if (!this.#pending) {
+				if (!this.#styled && connection.hasFeature("styles")) {
+					// Before the first frame that draws the roles it styles.
+					connection.sendJson("s", { sf: this.id, name: OMP_STYLESHEET, css: OMP_STYLES });
+					this.#styled = true;
+				}
 				reconciled = true;
 				const { ops, blobs } = reconciler.reconcile();
 				if (ops.length === 0) break;

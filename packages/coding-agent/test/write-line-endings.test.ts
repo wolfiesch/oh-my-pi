@@ -23,17 +23,18 @@ describe("write tool keeps the replaced file's line endings and BOM", () => {
 	const write = (filePath: string, content: string, ...rest: [AbortSignal?, undefined?, AgentToolContext?]) =>
 		new WriteTool(fileToolSession(tmpDir)).execute("write", { path: filePath, content }, ...rest);
 
-	it.each([
-		["CRLF", "a\r\nb\r\n", "x\ny\n", "x\r\ny\r\n"],
-		["UTF-8 BOM", "\uFEFFa\nb\n", "x\ny\n", "\uFEFFx\ny\n"],
-		["CRLF", "a\r\nb\nc\n", "x\ny\n", "x\r\ny\r\n"],
-	])("keeps %s when replacing a file", async (label, original, content, expected) => {
+	it.each<[string, string, string, string, number, number]>([
+		["CRLF line endings", "keep\r\nold\r\n", "keep\nnew\n", "keep\r\nnew\r\n", 1, 1],
+		["UTF-8 BOM", "\uFEFFkeep\nold\n", "keep\nnew\n", "\uFEFFkeep\nnew\n", 1, 1],
+		["CRLF line endings", "a\r\nb\nc\n", "x\ny\n", "x\r\ny\r\n", 2, 3],
+	])("keeps %s when replacing a file", async (label, original, content, expected, added, removed) => {
 		const file = path.join(tmpDir, "text.txt");
 		await Bun.write(file, original);
 		const result = await write(file, content);
 		expect(await fs.readFile(file, "utf8")).toBe(expected);
 		expect(textOutput(result)).toContain(`Successfully wrote ${Buffer.byteLength(expected)} bytes to text.txt`);
 		expect(textOutput(result)).toContain(label);
+		expect(result.details?.fileChange).toEqual({ operation: "update", added, removed });
 	});
 
 	it("keeps both CRLF and the BOM, and the returned tag edits the file", async () => {
@@ -47,6 +48,7 @@ describe("write tool keeps the replaced file's line endings and BOM", () => {
 		});
 		expect(await fs.readFile(filePath, "utf8")).toBe("\uFEFFclass A {}\r\nclass B {}\r\n");
 		expect(textOutput(writeResult)).toContain("Note: kept the replaced file's CRLF line endings and UTF-8 BOM.");
+		expect(writeResult.details?.fileChange).toEqual({ operation: "update", added: 1, removed: 0 });
 
 		const headerLine = textOutput(writeResult).split("\n")[0] ?? "";
 		await new EditTool(session, "hashline").execute("call-2", {
@@ -55,24 +57,76 @@ describe("write tool keeps the replaced file's line endings and BOM", () => {
 		expect(await fs.readFile(filePath, "utf8")).toBe("\uFEFFclass A {}\r\nclass C {}\r\n");
 	});
 
-	it.each<[string, string | Uint8Array | undefined, string]>([
-		["new file", undefined, "a\nb\n"],
-		["LF file", "a\nb\n", "x\ny\n"],
-		["new CRLF content", "a\nb\n", "x\r\ny\r\n"],
-		["new mixed content", "a\r\nb\r\n", "x\ny\r\n"],
-		["LF-first mixed file", "a\nb\r\nc\r\n", "x\ny\n"],
+	it.each<[string, string | Uint8Array | undefined, string, [number, number] | undefined]>([
+		["new file", undefined, "a\nb\n", [2, 0]],
+		["new empty file", undefined, "", [0, 0]],
+		["LF file", "a\nb\n", "x\ny\n", [2, 2]],
+		["new CRLF content", "a\nb\n", "x\r\ny\r\n", [2, 2]],
+		["new mixed content", "a\r\nb\r\n", "x\ny\r\n", [2, 2]],
+		["LF-first mixed file", "a\nb\r\nc\r\n", "x\ny\n", [2, 3]],
 		[
 			"binary file with a CRLF pair",
 			new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]),
 			"text\n",
+			undefined,
 		],
-		["BOM file emptied", "\uFEFFold\r\n", ""],
-	])("writes content verbatim for a %s", async (_label, original, content) => {
+		["invalid UTF-8 without NUL bytes", new Uint8Array([0x80, 0x0a]), "text\n", undefined],
+		["new binary payload", undefined, "a\0b", undefined],
+		["BOM file emptied", "\uFEFFold\r\n", "", [0, 1]],
+	])("writes content verbatim for a %s", async (_label, original, content, counts) => {
 		const file = path.join(tmpDir, "text.txt");
 		if (original !== undefined) await Bun.write(file, original);
 		const result = await write(file, content);
 		expect(await fs.readFile(file, "utf8")).toBe(content);
 		expect(textOutput(result)).not.toContain("Note: kept");
+		const fileChange: NonNullable<typeof result.details>["fileChange"] =
+			counts === undefined
+				? undefined
+				: { operation: original === undefined ? "create" : "update", added: counts[0], removed: counts[1] };
+		expect(result.details?.fileChange).toEqual(fileChange);
+	});
+
+	it("counts only changed lines on overwrite and reports zero when unchanged", async () => {
+		const filePath = path.join(tmpDir, "overwrite.txt");
+		await Bun.write(filePath, "keep\nold\nalso keep\n");
+
+		const content = "keep\nnew\nextra\nalso keep\n";
+		const changed = await write(filePath, content);
+		expect(changed.details?.fileChange).toEqual({ operation: "update", added: 2, removed: 1 });
+
+		const unchanged = await write(filePath, content);
+		expect(unchanged.details?.fileChange).toEqual({ operation: "update", added: 0, removed: 0 });
+
+		const removeNewline = await write(filePath, content.slice(0, -1));
+		expect(removeNewline.details?.fileChange).toEqual({ operation: "update", added: 1, removed: 1 });
+	});
+
+	it("omits counts when the previous contents could not be read", async () => {
+		const filePath = path.join(tmpDir, "unreadable.txt");
+		await Bun.write(filePath, "old\n");
+		const realFile = Bun.file;
+		const fileSpy = spyOn(Bun, "file").mockImplementation(((target: string, options?: BlobPropertyBag) => {
+			const file = realFile(target, options);
+			if (target !== filePath) return file;
+			return new Proxy(file, {
+				get(base, key) {
+					if (key === "bytes") {
+						return async () => {
+							throw Object.assign(new Error("read denied"), { code: "EACCES" });
+						};
+					}
+					const value = Reflect.get(base, key, base);
+					return typeof value === "function" ? value.bind(base) : value;
+				},
+			});
+		}) as typeof Bun.file);
+		try {
+			const result = await write(filePath, "new\n");
+			expect(result.details?.fileChange).toBeUndefined();
+			expect(await fs.readFile(filePath, "utf8")).toBe("new\n");
+		} finally {
+			fileSpy.mockRestore();
+		}
 	});
 
 	it("finds the first line break past the binary sniff window", async () => {
@@ -99,6 +153,7 @@ describe("write tool keeps the replaced file's line endings and BOM", () => {
 
 		expect(await fs.readFile(filePath, "latin1")).toBe("@echo on\r\n");
 		expect(textOutput(result)).not.toContain("Note: kept");
+		expect(result.details?.fileChange).toEqual({ operation: "update", added: 1, removed: 1 });
 	});
 
 	it("sends an ACP editor the content as given, since its save applies the buffer's own convention", async () => {
@@ -122,6 +177,7 @@ describe("write tool keeps the replaced file's line endings and BOM", () => {
 		expect(sent).toEqual(["class B {}\n"]);
 		expect(textOutput(result)).toContain("Successfully wrote 11 bytes to Editor.cs");
 		expect(textOutput(result)).not.toContain("Note: kept");
+		expect(result.details?.fileChange).toEqual({ operation: "update", added: 1, removed: 1 });
 	});
 
 	it("does not write once the call is cancelled during a long first-line scan", async () => {

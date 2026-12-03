@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- In Tern, tool steps fold under one summary row showing the step caption (or first tool intent), tools, edit line counts, and duration. The stylesheet keeps longer tool lists from crowding out the caption.
+
 ## [19.4.1] - 2026-12-01
 
 ### Changed

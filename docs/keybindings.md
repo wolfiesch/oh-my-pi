@@ -37,7 +37,7 @@ app.history.search: []
 | `app.plan.toggle`            | `Alt+Shift+P`                                                         | Toggle plan mode                                                                                                                                       |
 | `app.history.search`         | `Ctrl+R`                                                              | Search prompt history                                                                                                                                  |
 | `app.tools.expand`           | `Ctrl+O`                                                              | Toggle tool-output expansion                                                                                                                           |
-| `app.tools.toggleVisibility` | `Ctrl+Shift+O`                                                        | Cycle tool activity: detailed, concise, hidden (`display.toolActivity`)                                                                                |
+| `app.tools.toggleVisibility` | `Ctrl+Shift+O`                                                        | Cycle tool activity for this session: detailed, concise, hidden. `display.toolActivity` sets the default.                                               |
 | `app.links.hint`             | `Alt+O`                                                               | Tag each [extension link](./extensions.md#extension-link-schemes) on screen; type a tag to pick it, `Esc` cancels; again or `Page Up` browses all      |
 | `app.ask.hide`               | `Alt+H`                                                               | Hide a pending `ask` question to one line (the Hide button in Tern); the same key, `Enter`, or Show brings it back                                     |
 | `app.ask.note`               | `N`, `Alt+N`                                                          | Add or edit a note on the highlighted `ask` option; dropdowns use the first key that does not type text, since letters jump to options                 |
@@ -91,6 +91,10 @@ With `stt.enabled` on, the native composer shows a microphone beside Send. Click
 Dictation started with this button stays in the draft, regardless of `stt.submitTrigger`. Review or edit the text, then press Enter or click Send. While dictation is recording or transcribing into the draft, Enter and Send do nothing.
 
 For live English transcription, select **Nemotron 0.6B (live streaming, English)** in `omp setup speech`, or set `modelRoles.dictation` to `local/nemotron-streaming-en-0.6b`. Words appear in the draft while you speak. The first recording waits for the model to load before opening the microphone; start speaking when the button says **Recording · Stop**. Later recordings reuse the loaded model. See [local speech models](local-models.md#speech-to-text) for download and language details.
+
+## Composer predictions
+
+With `composer.predictions` enabled, press Tab or Right at the end of the draft to insert a displayed suggestion without sending it. With `composer.predictionAlternatives` enabled, press Tab or Right again to open the other suggestions. Use the arrows to highlight one and Tab or Right to put it in the draft. In Tern, **Accept** and **N more** offer the same actions without a keyboard.
 
 ## Recover a cleared prompt
 

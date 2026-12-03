@@ -12,6 +12,7 @@ import { settings } from "../../config/settings";
 import type { PlanApprovalDetails } from "../../plan-mode/approved-plan";
 import type { AgentSessionEvent } from "../../session/agent-session";
 import type { WakeSources } from "../../session/agent-session-events";
+import { type AgentViewSession, isLocalAgentSession } from "../../session/agent-session-handle";
 import {
 	isSilentAbort,
 	isUserInterruptAbort,
@@ -46,6 +47,11 @@ import {
 	splitAssistantMessageToolTimeline,
 } from "../../session/transcript/transcript-render-helpers";
 import type { NotificationRule } from "../../session/transcript/ttsr-notification";
+import {
+	STEP_SUMMARY_CUSTOM_TYPE,
+	type StepSummaryEntryData,
+	StepSummarizer,
+} from "../../step-summary/step-summarizer";
 import { PROPOSE_COMMAND_NAME } from "../../tools/details/resolve";
 import type { TodoPhase } from "../../tools/details/todo";
 import { proposeDispatchDetails } from "../../tools/resolve";
@@ -62,6 +68,7 @@ import {
 	cfgDisplayCacheMissMarker,
 	cfgDisplayShowTokenUsage,
 	cfgDisplayShowTurnTime,
+	cfgDisplayStepSummaries,
 	cfgDisplaySmoothStreaming,
 	cfgErrorNotify,
 	cfgTerminalShowImages,
@@ -72,7 +79,7 @@ import { displaceableBy } from "../utils/displaceable";
 import { TurnUsageTally, turnElapsedMs } from "../view-model/overlays/usage-row";
 import { isWarpCliAgentProtocolActive } from "../warp-events";
 import { ComposerPredictionController } from "./composer-prediction-controller";
-import { recapBlock, usageRowBlock } from "./event-blocks";
+import { recapBlock, usageRowBlock, usageStep } from "./event-blocks";
 import { StreamingRevealController } from "./streaming-reveal";
 import { streamingStringKeysForTool, ToolArgsRevealController } from "./tool-args-reveal";
 
@@ -269,7 +276,7 @@ export class EventController {
 	/** Timestamp of the current turn's user prompt; drives the usage row's prompt→yield delta. */
 	#turnStartedAt: number | undefined = undefined;
 	/** The running turn's token and cost totals, shown under its last answer on a TSP terminal. */
-	readonly #turnUsage = new TurnUsageTally();
+	#turnUsage = new TurnUsageTally();
 	/** When the last completed run ended; stale `#turnStartedAt` anchors are cleared against it. */
 	#lastAgentEndAt: number | undefined = undefined;
 	// Count of visible assistant content blocks (rendered non-empty text/thinking)
@@ -436,6 +443,19 @@ export class EventController {
 	// keeps working — the WeakSet makes the coalesced path speak each delta exactly
 	// once instead of twice.
 	#vocalizedMessageUpdates = new WeakSet<object>();
+	/**
+	 * Caption service for {@link #stepSummaryOwner}, built on its first captioned step
+	 * (`display.stepSummaries`) and rebuilt when the view moves to another session or the
+	 * session itself changes (`/new`, switching saved sessions), so credentials, secret
+	 * obfuscation, and earlier-caption context never cross sessions.
+	 */
+	#stepSummarizer: StepSummarizer | undefined = undefined;
+	#stepSummaryOwner: AgentViewSession | undefined = undefined;
+	#stepSummarySessionId: string | undefined = undefined;
+	/** Callbacks that caption a step's usage row (standalone or nested in a read group), by assistant-message timestamp; drained at `turn_end`. */
+	#uncaptionedUsageRows = new Map<number, (summary: string) => void>();
+	/** Latest user message text and the session it was sent in: the request step captions are written against. */
+	#stepRequest: { owner: AgentViewSession; text: string } | undefined = undefined;
 	static readonly #MESSAGE_UPDATE_COALESCE_MS = 33;
 
 	constructor(private ctx: InteractiveModeContext) {
@@ -583,6 +603,11 @@ export class EventController {
 		this.#streamingReveal.stop();
 		this.#toolArgsReveal.stop();
 		this.composerPrediction.cancel();
+		this.#stepSummarizer?.dispose();
+		this.#stepSummarizer = undefined;
+		this.#stepSummaryOwner = undefined;
+		this.#stepRequest = undefined;
+		this.#uncaptionedUsageRows.clear();
 		this.#setTerminalProgress(false);
 		for (const timer of this.#ircExpiryTimers.values()) {
 			clearTimeout(timer);
@@ -1305,6 +1330,13 @@ export class EventController {
 		this.#renderedCustomMessages.clear();
 		this.#resetToolIntents();
 		this.#clearTurnToolCalls();
+		// Captions still in flight belong to the previous transcript.
+		this.#stepSummarizer?.dispose();
+		this.#stepSummarizer = undefined;
+		this.#stepSummaryOwner = undefined;
+		this.#stepSummarySessionId = undefined;
+		this.#stepRequest = undefined;
+		this.#uncaptionedUsageRows.clear();
 		this.#backgroundCallIds.clear();
 		this.#settledBeforeReturn.clear();
 		this.#readToolCallArgs.clear();
@@ -1545,6 +1577,7 @@ export class EventController {
 				this.#turnStartedAt = event.message.timestamp;
 				this.#turnUsage.reset();
 			}
+			this.composerPrediction.settle(event.message);
 			const userText = textContent(event.message.content);
 			const imageBlocks =
 				typeof event.message.content === "string"
@@ -1754,7 +1787,8 @@ export class EventController {
 	 * elapsed figure. Mirrors {@link inheritDisplaceableTodo}. Drops the
 	 * candidate when the rebuild saw no user message.
 	 */
-	inheritTurnStart(turnStartedAt: number | undefined): void {
+	inheritTurnStart(turnStartedAt: number | undefined, tally: TurnUsageTally): void {
+		this.#turnUsage = tally;
 		if (turnStartedAt !== undefined) this.#turnStartedAt = turnStartedAt;
 	}
 
@@ -1805,6 +1839,7 @@ export class EventController {
 	 * sure the live buffer's trailing partial gets flushed.
 	 */
 	#handleTurnEnd(event: Extract<AgentSessionEvent, { type: "turn_end" }>): void {
+		this.#captionStep(event);
 		if (!cfgSpeechEnabled.get(settings)) return;
 		if (cfgSpeechMode.get(settings) !== "yield") {
 			vocalizer.flush();
@@ -1838,6 +1873,81 @@ export class EventController {
 			}
 		}
 		this.#resetReadGroup();
+	}
+
+	/**
+	 * Caption a finished tool-calling step on its usage row and persist the
+	 * caption for replay. Fire-and-forget: the caption lands whenever the
+	 * request returns, and is dropped if the view moved to another session or
+	 * `/tree` or a rewind left the step off the selected branch.
+	 */
+	#captionStep(event: Extract<AgentSessionEvent, { type: "turn_end" }>): void {
+		const message = event.message;
+		if (message.role !== "assistant") return;
+		const caption = this.#uncaptionedUsageRows.get(message.timestamp);
+		this.#uncaptionedUsageRows.clear();
+		if (!caption || message.stopReason === "aborted" || message.stopReason === "error") return;
+		if (!cfgDisplayStepSummaries.get(settings)) return;
+		const owner = this.ctx.viewSession;
+		// Remote-focused views do not expose their provider metadata or secret obfuscator.
+		if (!owner || !isLocalAgentSession(owner) || !owner.modelRegistry || !owner.agent) return;
+		if (this.#stepSummaryOwner !== owner || this.#stepSummarySessionId !== owner.sessionId) {
+			this.#stepSummarizer?.dispose();
+			this.#stepSummaryOwner = owner;
+			this.#stepSummarySessionId = owner.sessionId;
+			this.#stepSummarizer = new StepSummarizer({
+				settings: owner.settings,
+				registry: owner.modelRegistry,
+				sessionId: owner.sessionId,
+				metadataResolver: provider => owner.agent.metadataForProvider(provider),
+				obfuscator: () => owner.obfuscator,
+				costGate: () => owner.costGate,
+				telemetry: () => owner.agent.telemetry,
+				onUnavailable: message => {
+					if (this.ctx.viewSession === owner) this.ctx.showWarning(message);
+				},
+			});
+		}
+		const summarizer = this.#stepSummarizer;
+		if (!summarizer) return;
+		const sessionManager = owner.sessionManager;
+		const sessionFile = sessionManager.getSessionFile();
+		const stepSessionId = sessionManager.getSessionId();
+		// The entry the step ended on: its usage record hangs off it, and it tells a moved leaf from an advanced one.
+		const stepLeafId = sessionManager.getLeafId();
+		const request = this.#stepRequest?.owner === owner ? this.#stepRequest.text : undefined;
+		const recordUsage = (reply: AssistantMessage): void => {
+			try {
+				// Pinned to the step, so a leaf moved since then is neither used as the parent nor advanced.
+				sessionManager.appendModelUsage(
+					{
+						purpose: STEP_SUMMARY_CUSTOM_TYPE,
+						api: reply.api,
+						provider: reply.provider,
+						model: reply.model,
+						usage: reply.usage,
+						stopReason: reply.stopReason,
+						errorMessage: reply.errorMessage,
+					},
+					{ sessionId: stepSessionId, parentId: stepLeafId },
+				);
+			} catch (error) {
+				logger.debug("step-summary: usage accounting failed", { error: String(error) });
+			}
+		};
+		void summarizer.summarize({ message, toolResults: event.toolResults, request }, recordUsage).then(summary => {
+			if (!summary || this.#stepSummarizer !== summarizer) return;
+			if (this.ctx.viewSession !== owner || sessionManager.getSessionFile() !== sessionFile) return;
+			// Appending writes onto the current leaf: only while the step is still on its branch.
+			if (stepLeafId !== null) {
+				let id = sessionManager.getLeafId();
+				while (id !== null && id !== stepLeafId) id = sessionManager.getEntry(id)?.parentId ?? null;
+				if (id === null) return;
+			}
+			caption(summary);
+			const data: StepSummaryEntryData = { messageTimestamp: message.timestamp, summary };
+			sessionManager.appendCustomEntry(STEP_SUMMARY_CUSTOM_TYPE, data);
+		});
 	}
 
 	async #handleMessageUpdate(event: Extract<AgentSessionEvent, { type: "message_update" }>): Promise<void> {
@@ -2031,6 +2141,11 @@ export class EventController {
 	async #handleMessageEnd(event: Extract<AgentSessionEvent, { type: "message_end" }>): Promise<void> {
 		// The persistence slot exists before message_end notification, unlike
 		// tool_execution_end. Resolve HUD identity only after canonical append.
+		if (event.message.role === "toolResult") {
+			const { toolName, details, isError } = event.message;
+			const name = toolRenderName(toolName, this.ctx.viewSession.getToolByName(toolName));
+			this.#turnUsage.addToolResult(name, details, isError);
+		}
 		if (event.message.role === "toolResult" && event.message.toolName === "todo" && !event.message.isError) {
 			const details = event.message.details as { op?: string; phases?: TodoPhase[] } | undefined;
 			if (details?.op !== "view" && details?.phases) {
@@ -2048,6 +2163,12 @@ export class EventController {
 			}
 		}
 		if (event.message.role === "user") {
+			const content = event.message.content;
+			const request =
+				typeof content === "string"
+					? content
+					: content.flatMap(block => (block.type === "text" ? [block.text] : [])).join("\n");
+			if (request.trim() && this.ctx.viewSession) this.#stepRequest = { owner: this.ctx.viewSession, text: request };
 			// Live steering stays listed until the agent appends it, which follows
 			// message_start: drop its Steering chip now.
 			this.ctx.updatePendingMessagesDisplay();
@@ -2183,9 +2304,10 @@ export class EventController {
 				const turnElapsed = cfgDisplayShowTurnTime.get(settings)
 					? turnElapsedMs(this.#turnStartedAt, event.message)
 					: undefined;
+				const readGroup = readCallIds !== undefined ? this.#lastReadGroup : undefined;
 				const usageAttached =
 					readCallIds !== undefined &&
-					(this.#lastReadGroup?.group?.attachUsage(
+					(readGroup?.group?.attachUsage(
 						readCallIds,
 						event.message.usage,
 						event.message.duration,
@@ -2194,20 +2316,39 @@ export class EventController {
 						turnElapsed,
 					) ??
 						false);
-				if (!usageAttached) {
+				const captionable = cfgDisplayStepSummaries.get(settings);
+				const timestamp = event.message.timestamp;
+				const readGroupView = readGroup?.group;
+				const transcript = this.ctx.shell.transcript;
+				if (readGroup && readGroupView && usageAttached) {
+					if (captionable) {
+						this.#uncaptionedUsageRows.set(timestamp, summary => {
+							transcript.redraw([readGroup.block], () => readGroupView.setUsageSummary(timestamp, summary));
+						});
+					}
+				} else {
 					this.#resetReadGroup();
 					// A usage row below a waiting poll closes its displacement window: the poll stays as history.
 					this.#resolveDisplaceablePoll();
-					const { usage, duration, ttft, timestamp } = event.message;
-					this.ctx.present(() =>
-						usageRowBlock({
-							usage,
-							durationMs: duration,
-							ttftMs: ttft,
-							timestamp,
-							turnElapsedMs: turnElapsed,
-						}),
-					);
+					const { usage, duration, ttft } = event.message;
+					const caption = signal<string | undefined>(undefined);
+					const row = {
+						usage,
+						durationMs: duration,
+						ttftMs: ttft,
+						timestamp,
+						turnElapsedMs: turnElapsed,
+						summary: caption,
+					};
+					const block = this.ctx.present(() => usageRowBlock(row), { step: usageStep(row) });
+					if (captionable) {
+						this.#uncaptionedUsageRows.set(timestamp, summary => {
+							transcript.redraw([block], () => {
+								caption.set(summary);
+								return true;
+							});
+						});
+					}
 				}
 			}
 			if (displayMessage === event.message) this.ctx.transcriptBlocks.set(event.message, streaming.block);

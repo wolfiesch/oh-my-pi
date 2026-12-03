@@ -90,11 +90,13 @@ describe("task speculative launch", () => {
 		return events;
 	};
 
-	async function openSession(): Promise<{ tool: TaskTool; manager: AsyncJobManager; session: TaskLaunchSession }> {
+	async function openSession(
+		settings: Record<string, unknown> = {},
+	): Promise<{ tool: TaskTool; manager: AsyncJobManager; session: TaskLaunchSession }> {
 		const manager = createManager();
 		const tool = await TaskTool.create(
 			taskSession(
-				{ "async.enabled": true, "task.batch": true },
+				{ "async.enabled": true, "task.batch": true, ...settings },
 				{
 					asyncJobManager: manager,
 					getAgentId: () => null,
@@ -154,6 +156,31 @@ describe("task speculative launch", () => {
 		await manager.getJob("Beta")!.promise;
 		expect(manager.getJob("Alpha")!.status).toBe("completed");
 		expect(manager.getJob("Beta")!.status).toBe("completed");
+	});
+
+	it("halts speculation at an inheritContext item, so dispatch starts the call's items in order", async () => {
+		const { tool, manager, session } = await openSession({ "task.inheritContext": true });
+		const flagged = {
+			context: "ctx",
+			tasks: [
+				{ name: "Alpha", agent: "task", task: "Do A.", inheritContext: true },
+				{ name: "Beta", agent: "task", task: "Do B." },
+			],
+		};
+		const adopt = vi.spyOn(session, "adopt");
+		session.update(toolCall, JSON.stringify(flagged));
+		session.finalize({ toolCall, args: flagged });
+		const result = await tool.execute(toolCall.id, flagged);
+		// Beta did not launch ahead of Alpha: nothing ran speculatively, dispatch started both in order.
+		expect((await (adopt.mock.results[0]!.value as Promise<Map<number, unknown>>)).size).toBe(0);
+		expect(result.details?.progress?.map(progress => progress.id)).toEqual(["Alpha", "Beta"]);
+		await spawn("Alpha").started.promise;
+		await spawn("Beta").started.promise;
+		expect(executorModule.runSubprocess).toHaveBeenCalledTimes(2);
+		spawn("Alpha").release.resolve();
+		spawn("Beta").release.resolve();
+		await manager.getJob("Alpha")!.promise;
+		await manager.getJob("Beta")!.promise;
 	});
 
 	it("adopts an empty model placeholder without changing the submitted arguments", async () => {

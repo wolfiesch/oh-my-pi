@@ -4,6 +4,7 @@ import { procmgr } from "@oh-my-pi/pi-utils";
 import type { AgentToolContext } from "@oh-my-pi/pi-agent-core";
 import { Settings } from "../../src/config/settings";
 import { AsyncJobManager } from "../../src/async/job-manager";
+import { InternalUrlRouter } from "../../src/internal-urls";
 import { ProcProtocolHandler } from "../../src/internal-urls/proc-protocol";
 import { parseInternalUrl } from "../../src/internal-urls/parse";
 import { AgentRegistry } from "../../src/registry/agent-registry";
@@ -270,6 +271,26 @@ describe("proc:// background jobs", () => {
 			}
 		},
 	);
+
+	it("keeps service-only controls off the default help and advertises wakeup cancellation", () => {
+		const router = new InternalUrlRouter();
+		const help = router
+			.describe({
+				skillUriAccess: false,
+				ruleCount: 0,
+				securityEnabled: false,
+				settingsApproval: false,
+				outReplies: false,
+				subagent: false,
+			})
+			.find(line => line.startsWith("proc://"));
+		expect(help).toMatch(/\/kill[^;]*jobs, agents, wakeups, and services/);
+		expect(help).not.toContain("stdin");
+		const reference = router.reference().find(line => line.startsWith("proc://"));
+		expect(reference).toMatch(/stdin[^;]*services.only/);
+		expect(reference).toMatch(/\/mode[^;]*services.only/);
+		expect(reference).toContain("named service");
+	});
 
 	it("rejects writes to the proc board with service-only guidance", async () => {
 		const session = toolSession(undefined, undefined, { launch: false });

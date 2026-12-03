@@ -221,6 +221,8 @@ import { MAGIC_KEYWORDS, type MagicKeywordContext, type MagicKeywordId } from ".
 import { containsMagicKeyword } from "./magic-keywords";
 import { parseTurnBudget } from "../modes/turn-budget";
 import { computeNonMessageTokens, type SystemPromptSources } from "./context-usage";
+import type { StatusLineWakeups } from "../modes/view-model/status-line/host";
+import { captureContextLiveState } from "./context-live-state";
 import { type PlanApprovalDetails, resolveApprovedPlan } from "../plan-mode/approved-plan";
 import { listPlanFiles, readPlanFile, resolvePlanFilePath } from "../plan-mode/plan-files";
 import { loadOverallPlanReference } from "../plan-mode/plan-handoff";
@@ -334,6 +336,7 @@ import {
 	type AgentViewSession,
 	isLocalAgentSession,
 } from "./agent-session-handle";
+import { isAntigravityProvider } from "./antigravity-side-requests";
 import {
 	asyncJobSnapshot,
 	asyncJobTree,
@@ -446,6 +449,8 @@ import {
 	LAUNCH_COMPLETION_MESSAGE_TYPE,
 	type LaunchCompletionEntry,
 } from "./launch-completion";
+import type { WakeupDelivery } from "../async/wakeup-manager";
+import { buildWakeupMessage } from "./wakeup-delivery";
 import {
 	assistantTurnDelivered,
 	type BashExecutionMessage,
@@ -1473,6 +1478,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	 */
 	#deferredExtensionLoader: (() => Promise<void>) | undefined;
 	#deferredExtensionLoad: Promise<void> | undefined;
+	#extensionStartupComplete = false;
 	#activeAgentContinue: ActiveAgentContinue | undefined;
 	#agentContinueSchedulerToken = 0;
 	#pendingAgentContinueCount = 0;
@@ -2496,6 +2502,10 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		this.#evalToolSession = config.evalToolSession;
 		const evalKernelOwnerId = this.#eval.getKernelOwnerId();
 		this.#pythonMemory = new PythonMemoryGuard(() => livePythonKernelsOwnedBy(evalKernelOwnerId));
+		if (config.evalToolSession?.wakeupManager) {
+			const wakeups = config.evalToolSession.wakeupManager;
+			this.addDisposer(() => wakeups.suspend());
+		}
 		const initialEvalStateContext = this.#buildEvalStateContextMessage(this.agent.state.messages);
 		if (initialEvalStateContext) {
 			// Persist the startup snapshot at the slot this process sends it from, so
@@ -2937,6 +2947,13 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				this.#isDisposed || !isLaunchCompletionOwner(entry.owner, this.sessionManager.getSessionId()),
 			build: buildLaunchCompletionBatchMessage,
 		});
+		if (config.evalToolSession?.wakeupManager) {
+			const wakeups = config.evalToolSession.wakeupManager;
+			this.yieldQueue.register<WakeupDelivery>("wakeup", {
+				isStale: entry => this.#isDisposed || !wakeups.isCurrent(entry),
+				build: buildWakeupMessage,
+			});
+		}
 		// Background-job completions / late diagnostics are pulled into the run at
 		// each step boundary as non-interrupting asides. Peer IRCs share the aside
 		// injection boundary; all but progress notes and peer broadcasts (a broadcast
@@ -2952,7 +2969,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		this.agent.hasBackgroundCompletions = () =>
 			this.yieldQueue.hasDeliverable(LAUNCH_COMPLETION_MESSAGE_TYPE) ||
 			this.yieldQueue.hasDeliverable(ASYNC_NOTIFY_MESSAGE_TYPE) ||
-			this.yieldQueue.hasDeliverable(ASYNC_RESULT_MESSAGE_TYPE);
+			this.yieldQueue.hasDeliverable(ASYNC_RESULT_MESSAGE_TYPE) ||
+			this.yieldQueue.hasDeliverable("wakeup");
 		// Passive asides (`deliverAs: "aside"`) also end an interruptible `wait`
 		// instead of sitting behind it. Deferred wakes are not peeked: no
 		// boundary injection would drain them. Foreground tools are unaffected.
@@ -3360,6 +3378,17 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				if (this.#isDisposed) return;
 				this.#experimentalContextNotesReminder = { prompt, generation: this.#promptGeneration };
 			},
+			captureExperimentalContextLiveState: signal =>
+				captureContextLiveState(
+					{
+						agentId: this.#agentId,
+						agentRegistry: this.#agentRegistry,
+						artifactsDir: this.sessionManager.getArtifactsDir(),
+						branch: this.sessionManager.getBranch(),
+					},
+					signal,
+					"rollover",
+				),
 			memoryBackendSession: () => this,
 			emitSessionEvent: (event, options) => this.#emitSessionEvent(event, options),
 			emitNotice: (level, message, source) => this.emitNotice(level, message, source),
@@ -3997,6 +4026,19 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	getRunningJobWidgets(): JobWidgetEntry[] {
 		const manager = this.#asyncJobManager;
 		return manager ? runningJobWidgets(manager, this.#agentId) : [];
+	}
+
+	/**
+	 * Content-free view of this session's accepted wakeup timers (ids and due
+	 * times only), or null when the session owns no wakeup scheduler.
+	 */
+	getWakeups(): StatusLineWakeups | null {
+		return this.#evalToolSession?.wakeupManager?.statusSnapshot() ?? null;
+	}
+
+	/** Notify `listener` whenever {@link getWakeups} may have changed; returns the unsubscribe. */
+	subscribeWakeups(listener: () => void): () => void {
+		return this.#evalToolSession?.wakeupManager?.subscribe(listener) ?? (() => {});
 	}
 
 	/**
@@ -7143,6 +7185,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		// Before anything awaits: a reload keeps the session id, so only the transition itself can supersede
 		// a pending idle check or an in-flight recap that belong to the transcript being replaced.
 		this.#idleMaintenance?.invalidate();
+		this.#evalToolSession?.wakeupManager?.suspend();
+		this.yieldQueue.clear("wakeup");
 		if (this.#sessionTransitionDepth++ === 0) {
 			const settled = Promise.withResolvers<void>();
 			this.#sessionTransitionSettled = settled.promise;
@@ -7225,6 +7269,13 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		turn.released = true;
 		if (fromOutside) this.#queuedSessionTransitions--;
 		done.resolve();
+		// Wakeup enablement requires the serialized transition queue to be idle,
+		// not merely the current mutation scope to have closed.
+		if (fromOutside && !this.isSessionTransitioning && this.#extensionStartupComplete && !this.#isDisposed) {
+			void this.#evalToolSession?.wakeupManager?.activate().catch(() => {
+				logger.warn("Could not restore session wakeups after transition");
+			});
+		}
 	}
 
 	/** Register cleanup that runs when this AgentSession adopts a different session ID. */
@@ -8638,6 +8689,25 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	/** Whether startup-deferred extensions are still unbound (loading or not yet started). */
 	get hasPendingDeferredExtensions(): boolean {
 		return this.#deferredExtensionLoader !== undefined || this.#deferredExtensionLoad !== undefined;
+	}
+
+	/** UI availability alone does not mean restored startup authorization is ready. */
+	get hasCompletedExtensionStartup(): boolean {
+		return this.#extensionStartupComplete;
+	}
+
+	/** Called by the mode host only after every initial session_start handler settles. */
+	async completeExtensionStartup(): Promise<void> {
+		if (this.#extensionStartupComplete || this.#isDisposed) return;
+		await this.#tools.runToolRegistryMutation(async () => {
+			this.#extensionStartupComplete = true;
+		});
+		if (this.#isDisposed || this.isSessionTransitioning) return;
+		try {
+			await this.#evalToolSession?.wakeupManager?.activate();
+		} catch {
+			logger.warn("Could not restore session wakeups after extension startup");
+		}
 	}
 
 	/**
@@ -12810,7 +12880,10 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		if (this.#titleGenerationInFlightFor === sessionId) return false;
 		input.tried = true;
 		this.#deferredTitle = { sessionId, declined: false, replied: false, words: 0 };
-		if (this.#cardsAutoTitles() && this.model !== undefined) this.#forkTitle(input);
+		// Never fork a title from an Antigravity session: the fork reuses that conversation's request
+		// envelope while the main turn streams; the title model names it instead.
+		const forkable = this.model !== undefined && !isAntigravityProvider(this.model.provider);
+		if (this.#cardsAutoTitles() && forkable) this.#forkTitle(input);
 		else this.#titleWithTitleModel(input);
 		return true;
 	}
@@ -14928,12 +15001,19 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	 * the snapshot + stream pipeline. The snapshot includes any in-flight
 	 * streaming assistant text so the model sees the half-finished response
 	 * rather than missing context.
+	 *
+	 * `args.modelOverride` runs the turn on another model with that model's credentials and thinking level.
 	 */
 	async runEphemeralTurn(args: EphemeralTurnOptions): Promise<EphemeralTurnResult> {
-		const model = this.model;
-		if (!model) {
+		const sessionModel = this.model;
+		if (!sessionModel) {
 			throw new Error("No active model on session");
 		}
+		// An override routes the whole side turn (credentials, context shaping, reasoning) to another
+		// model, so it never touches the session model's provider conversation or cache lineage.
+		const override = args.modelOverride;
+		const model = override?.model ?? sessionModel;
+		const thinkingLevel = override ? override.thinkingLevel : this.thinkingLevel;
 		const modelDescription = `${model.provider}/${model.id} (${model.api})`;
 		const sessionGeneration = this.#sessionGeneration;
 		const assertEphemeralTurnReady = () => {
@@ -14942,7 +15022,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			// `modelsAreEqual` intentionally compares only provider/id, while a
 			// replacement with that same identity can still change routing and wire
 			// behavior (baseUrl, requestModelId, compatibility settings, etc.).
-			if (this.model !== model) throw new Error("Active model changed during ephemeral turn; retry.");
+			if (!override && this.model !== model) throw new Error("Active model changed during ephemeral turn; retry.");
 			if (this.#sessionGeneration !== sessionGeneration) {
 				throw new Error("Active session changed during ephemeral turn; retry.");
 			}
@@ -14979,7 +15059,12 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		const snapshot = this.#buildEphemeralSnapshot(args.promptText, history, promptImages, args.conversationKey);
 		const llmMessages = await this.convertMessagesToLlm(snapshot, args.signal, model);
 		assertEphemeralTurnReady();
-		const sideContext = await this.agent.buildSideRequestContext(llmMessages, undefined, args.signal);
+		const sideContext = await this.agent.buildSideRequestContext(
+			llmMessages,
+			undefined,
+			args.signal,
+			override?.model,
+		);
 		const toolHistory = sideContext.messages.some(
 			message =>
 				message.role === "toolResult" ||
@@ -15024,15 +15109,15 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				sessionId: sideSessionId,
 				// Request controls (OpenAI effort updates) still replay the main
 				// conversation's, so the side request keeps its cached prefix.
-				parentSessionId: cacheSessionId,
+				parentSessionId: override ? undefined : cacheSessionId,
 				promptCacheKey: this.getPromptCacheKeyForModel(model) ?? this.agent.sessionId,
 				preferWebsockets: resolveWebsocketPreference(this.settings, model),
 				providerSessionState: this.#providerSessionState,
-				reasoning: toReasoningEffort(this.thinkingLevel),
+				reasoning: toReasoningEffort(thinkingLevel),
 				minimizeEffort: args.minimizeEffort,
 				// Budget-thinking transports can raise explicit caps to make room for their
 				// default thinking budget. A side turn's cap is a hard resource boundary.
-				disableReasoning: shouldDisableReasoning(this.thinkingLevel) || cappedBudgetThinking,
+				disableReasoning: shouldDisableReasoning(thinkingLevel) || cappedBudgetThinking,
 				hideThinkingSummary: this.agent.hideThinkingSummary,
 				serviceTier: this.#models.effectiveServiceTier(model),
 				maxTokens: args.maxTokens,

@@ -316,6 +316,7 @@ export async function loadSkills(options: LoadSkillsOptions = {}): Promise<LoadS
 		customDirectories = [],
 		ignoredSkills = [],
 		manualSkills = [],
+		hideSkills = [],
 		includeSkills = [],
 		disabledExtensions = [],
 		extensionRoots,
@@ -363,6 +364,8 @@ export async function loadSkills(options: LoadSkillsOptions = {}): Promise<LoadS
 		if (ignoredSkills.length === 0) return false;
 		return ignoredSkills.some(pattern => new Bun.Glob(pattern).match(name));
 	}
+
+	const hideGlobs = hideSkills.map(pattern => new Bun.Glob(pattern));
 
 	const disabledSkillNames = new Set(
 		(disabledExtensions ?? []).filter(id => id.startsWith("skill:")).map(id => id.slice(6)),
@@ -602,16 +605,18 @@ export async function loadSkills(options: LoadSkillsOptions = {}): Promise<LoadS
 		realPathSet.add(resolvedPath);
 	}
 
-	const skills = Array.from(skillMap.values()).filter(skill => matchesIncludePatterns(skill.name));
-	if (manualSkills.length > 0) {
-		const manualGlobs = manualSkills.map(pattern => new Bun.Glob(pattern));
-		for (const skill of skills) {
+	// Apply visibility after collision resolution so patterns address final names. Hidden skills
+	// are copies, so a pattern removed later cannot leave a reused skill object hidden.
+	const manualGlobs = manualSkills.map(pattern => new Bun.Glob(pattern));
+	const skills = Array.from(skillMap.values())
+		.filter(skill => matchesIncludePatterns(skill.name))
+		.map(skill => {
 			const rawName = admitted.get(skill.name)?.rawName ?? skill.name;
-			if (manualGlobs.some(glob => glob.match(rawName) || glob.match(skill.name))) {
-				skill.hide = true;
-			}
-		}
-	}
+			const hidden =
+				hideGlobs.some(glob => glob.match(skill.name)) ||
+				manualGlobs.some(glob => glob.match(rawName) || glob.match(skill.name));
+			return hidden ? { ...skill, hide: true } : skill;
+		});
 	// Deterministic ordering for prompt stability (case-insensitive, then exact name, then path).
 	skills.sort((a, b) => compareSkillOrder(a.name, a.filePath, b.name, b.filePath));
 	return {

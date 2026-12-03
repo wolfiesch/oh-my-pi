@@ -1,4 +1,5 @@
 import type { AssistantMessage } from "@oh-my-pi/pi-ai";
+import { fileLineCounts } from "../../../tools/details/file-line-counts";
 
 /**
  * Prompt→yield wall time for a turn, from pure local timestamps: the user
@@ -30,6 +31,7 @@ export interface TurnUsageSummary {
 	readonly output: number;
 	/** Billed cost in dollars. */
 	readonly cost: number;
+	readonly lineChanges?: { readonly added: number; readonly removed: number };
 }
 
 /**
@@ -40,12 +42,24 @@ export class TurnUsageTally {
 	#input = 0;
 	#output = 0;
 	#cost = 0;
+	#added = 0;
+	#removed = 0;
 
 	/** Drop a partial turn (a new prompt, a fresh run). */
 	reset(): void {
 		this.#input = 0;
 		this.#output = 0;
 		this.#cost = 0;
+		this.#added = 0;
+		this.#removed = 0;
+	}
+
+	addToolResult(toolName: string, details: unknown, isError?: boolean): void {
+		const counts = fileLineCounts(toolName, details, isError);
+		if (counts) {
+			this.#added += counts.added;
+			this.#removed += counts.removed;
+		}
 	}
 
 	add(message: AssistantMessage, turnStartedAt: number | undefined): TurnUsageSummary | undefined {
@@ -54,13 +68,15 @@ export class TurnUsageTally {
 		this.#output += usage.output + (usage.orchestration?.output ?? 0);
 		this.#cost += usage.cost.total;
 		if (message.stopReason === "toolUse") return undefined;
+		const lineChanges = this.#added || this.#removed ? { added: this.#added, removed: this.#removed } : undefined;
 		const summary =
-			this.#input + this.#output > 0 || this.#cost > 0
+			this.#input + this.#output > 0 || this.#cost > 0 || lineChanges
 				? {
 						elapsedMs: turnElapsedMs(turnStartedAt, message),
 						input: this.#input,
 						output: this.#output,
 						cost: this.#cost,
+						lineChanges,
 					}
 				: undefined;
 		this.reset();

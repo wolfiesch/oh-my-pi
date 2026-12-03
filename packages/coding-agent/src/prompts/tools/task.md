@@ -39,11 +39,11 @@ Run one agent synchronously.
   - First step carries `# Target` files/non-goals{% if batchEnabled %} beyond `context`{% endif %}.
   - Each step: one `# Change` stage.
   - Last step adds `# Acceptance` observable result.
-  - Children start blank;{% if ircEnabled %} parent IRC steers immediately;{% endif %} large payloads via local://<path>, NEVER inline.
+  - Children start blank{% if inheritContextEnabled %} unless `inheritContext` is set{% endif %};{% if ircEnabled %} parent IRC steers immediately;{% endif %} large payloads via local://<path>, NEVER inline.
   - Independent work → separate tasks.
 {% else %}
 - `task`: self-contained (`# Target` files/non-goals, `# Change` steps/APIs, `# Acceptance` observable result).
-  - Children start blank;{% if ircEnabled %} parent IRC steers immediately;{% endif %} large payloads via local://<path>, NEVER inline.
+  - Children start blank{% if inheritContextEnabled %} unless `inheritContext` is set{% endif %};{% if ircEnabled %} parent IRC steers immediately;{% endif %} large payloads via local://<path>, NEVER inline.
 {% endif %}
 - `name`: CamelCase ≤32, auto-generated if omitted; address agent by name.{% if structured %} `outputSchema` overrides agent/session schemas.{% endif %}
 - `solutionSpace`: how open-ended the child's problem is: fix or design given, or which causes or designs remain open.
@@ -55,6 +55,9 @@ Run one agent synchronously.
 {% endif %}
 {% if effortEnabled %}
 - `effort`: `"lo"`|`"med"`|`"hi"` by how open-ended the problem is.
+{% endif %}
+{% if inheritContextEnabled %}
+- `inheritContext`: `true` starts the child with your recent conversation as background. Only when the brief cannot carry the state the child needs; still write a self-contained brief. Agents marked (ignores inheritContext) start with only their brief.
 {% endif %}
 {% if perCallModelEnabled %}
 - `model`: one exact `provider/model-id[@upstream][:level]` string for this spawn only{% if batchEnabled %}; per `tasks[]` item{% endif %}.
@@ -94,5 +97,5 @@ Tasks NEVER run full builds or whole test suites mid-flight; you run those once 
 # Available Agents
 {% if spawningDisabled %}Agent spawning is currently disabled.
 {% else %}{% if hasModelMentions %}`m<N>` = user-tagged model (`<model agent="m<N>" name="…"/>`), not specialist; spawn only when user names it.
-{% endif %}{% for agent in agents %}- `{{ agent.name }}`{% if agent.readOnly %} (read-only, no edits){% endif %}{% if agent.tools %} (tools: {{ agent.tools | join(", ") }}){% endif %}{% if agent.blocking %} (BLOCKING; inline result){% endif %}{% if agent.structured %} (STRUCTURED; schema result){% endif %}: {{ agent.description }}
+{% endif %}{% for agent in agents %}- `{{ agent.name }}`{% if agent.readOnly %} (read-only, no edits){% endif %}{% if agent.tools %} (tools: {{ agent.tools | join(", ") }}){% endif %}{% if agent.blocking %} (BLOCKING; inline result){% endif %}{% if agent.structured %} (STRUCTURED; schema result){% endif %}{% if agent.noInheritContext %} (ignores inheritContext){% endif %}: {{ agent.description }}
 {% endfor %}{% endif %}

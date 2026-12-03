@@ -180,7 +180,7 @@ import type { ModelOverride, ModelsConfig, ProviderAuthMode } from "./models-con
 import { setConfiguredProviderIcons } from "./provider-icons";
 import { type Settings, settings } from "./settings";
 
-import { cfgDisabledProviders } from "./model-settings";
+import { cfgDisabledModels, cfgDisabledProviders } from "./model-settings";
 import {
 	cfgCompactionModelThresholds,
 	cfgCompactionModelThresholdsEnabled,
@@ -474,6 +474,51 @@ function getDisabledProviderIdsFromSettings(settingsInstance?: Settings): Set<st
 	}
 }
 
+/** One compiled `disabledModels` entry: a `!` prefix re-admits what earlier entries removed. */
+interface DisabledModelRule {
+	glob: Bun.Glob;
+	admit: boolean;
+}
+
+let disabledModelRulesCache: { patterns: readonly string[]; rules: DisabledModelRule[] } | undefined;
+
+function getDisabledModelRulesFromSettings(settingsInstance?: Settings): DisabledModelRule[] {
+	let patterns: readonly string[];
+	try {
+		patterns = cfgDisabledModels.get(settingsInstance ?? settings);
+	} catch {
+		return [];
+	}
+	if (patterns.length === 0) return [];
+	if (disabledModelRulesCache?.patterns !== patterns) {
+		const rules: DisabledModelRule[] = [];
+		for (const raw of patterns) {
+			const trimmed = raw.trim();
+			const admit = trimmed.startsWith("!");
+			const pattern = (admit ? trimmed.slice(1) : trimmed).trim().toLowerCase();
+			if (pattern) rules.push({ glob: new Bun.Glob(pattern), admit });
+		}
+		disabledModelRulesCache = { patterns, rules };
+	}
+	return disabledModelRulesCache.rules;
+}
+
+/**
+ * Drop models whose lowercase `provider/id` is disabled by `disabledModels`. Rules match the
+ * provider-qualified id only, so a bare-id pattern cannot remove a model from every provider at
+ * once; the last matching rule decides.
+ */
+function removeDisabledModels(models: Model<Api>[], rules: readonly DisabledModelRule[]): Model<Api>[] {
+	if (rules.length === 0) return models;
+	return models.filter(model => {
+		const key = `${model.provider}/${model.id}`.toLowerCase();
+		for (let index = rules.length - 1; index >= 0; index--) {
+			if (rules[index].glob.match(key)) return rules[index].admit;
+		}
+		return true;
+	});
+}
+
 /**
  * Whether extended context windows are enabled: advertised maximum windows
  * plus premium long-context tiers. Matches the schema default (`false`) when
@@ -745,15 +790,16 @@ export class ModelRegistry {
 		if (fresh.length > 0) this.#catalogMetricRows = [...this.#catalogMetricRows, ...fresh];
 	}
 
-	/** Final pass: learned thinking capabilities, catalog metrics, then implicit local providers last. */
+	/** Final pass: disabled models, learned thinking capabilities, catalog metrics, implicit providers last. */
 	#finalizeModels(models: Model<Api>[]): Model<Api>[] {
-		let learned = models;
-		for (let index = 0; index < models.length; index++) {
-			const model = models[index];
+		const enabled = removeDisabledModels(models, getDisabledModelRulesFromSettings(this.#settings));
+		let learned = enabled;
+		for (let index = 0; index < enabled.length; index++) {
+			const model = enabled[index];
 			if (!model.thinking?.unverified) continue;
 			const projected = withThinkingCapability(model, this.#cacheDbPath);
 			if (projected === model) continue;
-			if (learned === models) learned = models.slice();
+			if (learned === enabled) learned = enabled.slice();
 			learned[index] = projected;
 		}
 		return this.#orderImplicitProvidersLast(applyCatalogMetrics(learned, this.#catalogMetrics));

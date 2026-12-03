@@ -77,6 +77,7 @@ export function fakePrintSession(overrides: Record<string, unknown> = {}, reply?
 		},
 		settings: Settings.isolated(),
 		extensionRunner: undefined,
+		completeExtensionStartup: async () => {},
 		isStreaming: false,
 		subscribe: () => () => {},
 		prompt: async () => {

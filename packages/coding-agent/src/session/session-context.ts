@@ -25,6 +25,7 @@ import {
 	REWIND_REPORT_MESSAGE_TYPE,
 	VIBE_MODE_CONTEXT_MESSAGE_TYPE,
 } from "./messages";
+import { getContextLiveState } from "./context-live-state";
 import { CONTEXT_NOTES_ENTRY_TYPE, getContextNotes, renderContextNotes } from "./context-notes";
 import {
 	type CompactionEntry,
@@ -274,6 +275,15 @@ export function getReadableCompactionEntry(
 	return null;
 }
 
+// Mark the synthesized message without changing its persisted or provider-facing shape.
+// Notes can contain heading look-alikes, so header presence must not be inferred from note text.
+const liveStateNotebooks = new WeakSet<AgentMessage>();
+
+/** Whether this rebuilt message includes OMP's machine-owned live state section. */
+export function hasContextLiveStateHeader(message: AgentMessage): boolean {
+	return liveStateNotebooks.has(message);
+}
+
 export function buildSessionContext(
 	entries: SessionEntry[],
 	leafId?: string | null,
@@ -479,8 +489,11 @@ export function buildSessionContext(
 
 	// The notebook is injected where its own journal entry sits among the emitted messages,
 	// not at index 0: a later notebook write then leaves every earlier message byte-identical,
-	// so the provider's cached prefix survives a resume.
+	// so the provider's cached prefix survives a resume. Live state joins the notebook's message
+	// but never moves it: OMP journals live state only on a notebook save or a rollover.
 	const notes = options?.transcript ? undefined : getContextNotes(path);
+	const liveState = options?.transcript ? undefined : getContextLiveState(path);
+	const notebookSource = notes ?? liveState;
 	let notesAt: number | undefined;
 
 	const appendMessage = (entry: SessionEntry) => {
@@ -749,10 +762,10 @@ export function buildSessionContext(
 		}
 	}
 
-	if (notes) {
+	if (notebookSource) {
 		const renderedNotes = renderContextNotes(path);
 		if (renderedNotes.length > 0) {
-			const sourceEntry = path.find(entry => entry.id === notes.entryId);
+			const sourceEntry = path.find(entry => entry.id === notebookSource.entryId);
 			if (sourceEntry) {
 				// A native Anthropic compaction block must open the request, and the
 				// provider folds it into a directly following retained assistant turn
@@ -772,11 +785,15 @@ export function buildSessionContext(
 				if (notesAt !== undefined && notesAt > insertAt) insertAt = notesAt;
 				// Never split an assistant turn from its tool results.
 				while (messages[insertAt]?.role === "toolResult") insertAt++;
-				messages.splice(
-					insertAt,
-					0,
-					createCustomMessage(CONTEXT_NOTES_ENTRY_TYPE, renderedNotes, false, undefined, sourceEntry.timestamp),
+				const notebook = createCustomMessage(
+					CONTEXT_NOTES_ENTRY_TYPE,
+					renderedNotes,
+					false,
+					undefined,
+					sourceEntry.timestamp,
 				);
+				if (liveState?.text) liveStateNotebooks.add(notebook);
+				messages.splice(insertAt, 0, notebook);
 			}
 		}
 	}

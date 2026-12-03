@@ -25,6 +25,7 @@ import {
 } from "../config/model-resolver";
 import type { Settings } from "../config/settings";
 import { trackStep } from "../downloads/activity";
+import { isAntigravityProvider } from "../session/antigravity-side-requests";
 import { CostCapError, type CostGateApi } from "../session/cost-gate";
 import { journalCompletion, type ModelUsageLedger } from "../session/model-usage-journal";
 import compressDescriptionPrompt from "../prompts/skills/compress-description.md" with { type: "text" };
@@ -102,11 +103,13 @@ export function createSkillDescriptionCompressor(
 				if (provider && id) {
 					const scoped = registry.getAvailableForProviders(new Set([provider]));
 					const exact = resolveProviderModelReference(provider, id, scoped);
-					if (exact) return exact;
+					// A burst of background compressions must never ride an Antigravity account.
+					if (exact && !isAntigravityProvider(exact.provider)) return exact;
 				}
 			}
 			available = registry.getAvailable();
 		}
+		available = available.filter(model => !isAntigravityProvider(model.provider));
 		return (
 			resolveRoleChain("smol", settings, available)[0]?.model ??
 			resolveRoleSelection(["tiny"], settings, available)?.model

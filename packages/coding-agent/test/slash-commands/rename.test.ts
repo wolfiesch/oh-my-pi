@@ -73,7 +73,7 @@ function createRuntime(
 		showError: () => {},
 	});
 	const controller = new CommandController(ctx);
-	ctx.handleRenameCommand = title => controller.handleRenameCommand(title);
+	ctx.handleRenameCommand = (title, options) => controller.handleRenameCommand(title, options);
 	return {
 		session,
 		sessionManager,
@@ -164,7 +164,7 @@ for (const mode of ["TUI", "headless"] as const) {
 		const outputSpy = ({ ctx, runtime }: { ctx: InteractiveModeContext; runtime: SlashCommandRuntime }) =>
 			mode === "TUI" ? vi.spyOn(ctx, "showStatus") : vi.spyOn(runtime, "output");
 
-		it("replaces a manual title from conversation context and protects the result from automatic titles", async () => {
+		it("replaces a manual title from conversation context and hands it back to automatic titles", async () => {
 			const { session, sessionManager, execute } = createRuntime(mode);
 			await sessionManager.setSessionName("Old manually chosen title", "user");
 			const generate = vi.spyOn(tinyTitleClient, "generate").mockResolvedValue("Cache invalidation repair");
@@ -172,10 +172,11 @@ for (const mode of ["TUI", "headless"] as const) {
 			await execute("/rename   ");
 
 			expect(session.sessionName).toBe("Cache invalidation repair");
+			expect(sessionManager.titleSource).toBe("auto");
 			expect(generate).toHaveBeenCalledTimes(1);
 			expect(generate.mock.calls[0]?.[1]).toContain("Repair cache invalidation after writes");
 			await sessionManager.setSessionName("Later automatic title", "auto");
-			expect(session.sessionName).toBe("Cache invalidation repair");
+			expect(session.sessionName).toBe("Later automatic title");
 		});
 
 		it("keeps the current title's card on a generated title without asking for a new one", async () => {
@@ -506,8 +507,6 @@ it.each(["TUI", "headless"] as const)(
 			await applied.promise;
 			manual.resolve("Requested manual title");
 			await pending;
-			expect(session.sessionName).toBe("Requested manual title");
-			await sessionManager.setSessionName("Later automatic title", "auto");
 			expect(session.sessionName).toBe("Requested manual title");
 		} finally {
 			automatic.resolve(null);

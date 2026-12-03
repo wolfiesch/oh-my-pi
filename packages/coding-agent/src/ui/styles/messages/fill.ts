@@ -67,6 +67,7 @@ export function withResolvedColor(theme: Theme, key: string): Theme {
 		fg: (color, text) => (color === key ? theme.fgResolved(color, text) : theme.fg(color, text)),
 		fgResolved: (color, text) => theme.fgResolved(color, text),
 		bg: (color, text) => theme.bg(color, text),
+		bgFill: (color, text) => theme.bgFill(color, text),
 		palette: (slot, text) => theme.palette(slot, text),
 		has: color => color === key || theme.has(color),
 		fgSgr: color => (color === key ? theme.fgResolved(color, "").slice(0, -"\x1b[39m".length) : theme.fgSgr(color)),

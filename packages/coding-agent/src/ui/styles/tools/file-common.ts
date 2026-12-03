@@ -38,6 +38,15 @@ export function fileLink(
 	return uri ? hyperlink(text, uri) : text;
 }
 
+/** The edit-style `⟦+a/-r⟧` badge, including its leading space. */
+export function lineChangeBadge(theme: Theme, added: number, removed: number): string {
+	if (!(added > 0 || removed > 0)) return "";
+	const ins = added > 0 ? theme.fg("toolDiffAdded", `+${added}`) : "";
+	const del = removed > 0 ? theme.fg("toolDiffRemoved", `-${removed}`) : "";
+	const sep = ins && del ? theme.fg("dim", "/") : "";
+	return ` ${theme.fg("dim", theme.symbols.symbol("format.bracketLeft"))}${ins}${sep}${del}${theme.fg("dim", theme.symbols.symbol("format.bracketRight"))}`;
+}
+
 /**
  * An image's placeholder `text` linked (OSC 8) to the file the image opens:
  * `source` when it was read from one, else a blob copy of the bytes

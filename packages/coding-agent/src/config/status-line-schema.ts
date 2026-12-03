@@ -29,6 +29,7 @@ export const STATUS_LINE_SEGMENT_IDS = [
 	"stream",
 	"vim",
 	"tree",
+	"wakeups",
 ] as const;
 
 /** One identifier from the supported status-line segment catalog. */
@@ -40,7 +41,7 @@ export const CUSTOM_STATUS_LINE_DEFAULTS: {
 	readonly right: StatusLineSegmentId[];
 } = {
 	left: ["vim", "model", "mode", "path", "git", "pr"],
-	right: ["session_name", "token_total", "cost", "context_pct"],
+	right: ["session_name", "wakeups", "token_total", "cost", "context_pct"],
 };
 
 export const CONTEXT_LINE_MODE_VALUES = ["off", "percentage", "annotated", "embedded"] as const;

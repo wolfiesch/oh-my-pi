@@ -390,6 +390,29 @@ describe("clock-only progress", () => {
 		expect(snapshots.find(progress => progress.recentTools.length > 0)?.recentTools).toHaveLength(1);
 	});
 
+	it("shows confirmed write line counts in recent tools, but not counts from a failed write", async () => {
+		const details = { fileChange: { added: 3, removed: 2 } };
+		const { toolSnapshots, finished } = await runScenario([], {
+			events: [
+				...toolCall("write-ok", "write", { path: "ok.ts" }, { result: { content: [], details } }),
+				...toolCall(
+					"write-failed",
+					"write",
+					{ path: "failed.ts" },
+					{
+						result: { content: [], details },
+						isError: true,
+					},
+				),
+			],
+		});
+		expect(finished("write")?.recentTools[0]).toMatchObject({ added: 3, removed: 2 });
+		const failed = toolSnapshots.find(snapshot => snapshot.recentTools[0]?.isError)?.recentTools[0];
+		expect(failed?.tool).toBe("write");
+		expect(failed?.added).toBeUndefined();
+		expect(failed?.removed).toBeUndefined();
+	});
+
 	it("re-reads a streamed call's arguments at most once per coalescing window while its snapshots are dropped", async () => {
 		let clock = 10_000;
 		vi.spyOn(Date, "now").mockImplementation(() => clock);

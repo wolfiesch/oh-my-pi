@@ -39,6 +39,7 @@ import {
 } from "../../session/transcript/transcript-render-helpers";
 import { executeBuiltinSlashCommand, lookupBuiltinSlashCommand } from "../../slash-commands/builtin-registry";
 import { parseSlashCommand } from "../../slash-commands/helpers/parse";
+import { stepSummariesFromEntries } from "../../step-summary/step-summarizer";
 import type { Shell, TranscriptBlock } from "../../ui/shell";
 import { NoticeLine, StatusBlock, StatusNotice, StrippedToolCalls } from "../../ui/transcript/messages/notices";
 import { ToolActivity } from "../../ui/transcript/messages/panel";
@@ -46,7 +47,7 @@ import { normalizeBlobExtension } from "../../utils/image-format";
 import { imageAttachmentSource } from "../../utils/image-source";
 import { previewLine, TRUNCATE_LENGTHS } from "../../utils/render-utils";
 import { decodeStreamedToolArgs, streamingStringKeysForTool } from "../controllers/tool-args-reveal";
-import { recapBlock, usageRowBlock } from "../controllers/event-blocks";
+import { recapBlock, usageRowBlock, usageStep } from "../controllers/event-blocks";
 import { extractVisibleAssistantText } from "../rpc/rpc-live";
 import {
 	cfgComposerRecallClearedDrafts,
@@ -54,6 +55,7 @@ import {
 	cfgDisplayCollapseCompacted,
 	cfgDisplayShowTokenUsage,
 	cfgDisplayShowTurnTime,
+	cfgDisplayStepSummaries,
 	cfgTerminalShowImages,
 } from "../settings";
 import { buildSkillCommandPrompt, invokeSkillCommandFromText, isKnownSkillCommand } from "../skill-command";
@@ -485,6 +487,9 @@ export class UiHelpers {
 		// A clipped replay can open partway through a run: until a run starts in view, the tally would
 		// cover only the replayed part, so that run gets no totals.
 		let runStartUnseen = sessionContext.clipped === true;
+		const stepSummaries = cfgDisplayStepSummaries.get(ctx.settings)
+			? stepSummariesFromEntries(ctx.viewSession.sessionManager.getEntries())
+			: undefined;
 		const flushPendingUsage = () => {
 			if (!pendingUsage) return;
 			const usage = pendingUsage;
@@ -499,15 +504,19 @@ export class UiHelpers {
 					pendingUsageTurnElapsed,
 				) ??
 					false);
-			if (!usageAttached) {
+			const timestamp = pendingUsageTimestamp;
+			const summary = timestamp !== undefined ? stepSummaries?.get(timestamp) : undefined;
+			if (usageAttached) {
+				if (summary && timestamp !== undefined) readGroup?.group?.setUsageSummary(timestamp, summary);
+			} else {
 				sealReadGroup();
 				// A usage row closes the displacement window: the poll above it stays, sealed (#12248).
 				resolveWaitingPoll();
 				const durationMs = pendingUsageDuration;
 				const ttftMs = pendingUsageTtft;
-				const timestamp = pendingUsageTimestamp;
 				const turnElapsed = pendingUsageTurnElapsed;
-				ctx.present(() => usageRowBlock({ usage, durationMs, ttftMs, timestamp, turnElapsedMs: turnElapsed }));
+				const row = { usage, durationMs, ttftMs, timestamp, turnElapsedMs: turnElapsed, summary };
+				ctx.present(() => usageRowBlock(row), { step: usageStep(row) });
 			}
 			pendingUsage = undefined;
 			pendingUsageDuration = undefined;
@@ -701,16 +710,17 @@ export class UiHelpers {
 					? turnElapsedMs(turnStartedAt, message)
 					: undefined;
 			} else if (message.role === "toolResult") {
+				// Mirror the call side: resolve the wire toolName through the registry
+				// so aliased results route under the canonical name their call used.
+				const tool = ctx.viewSession.getToolByName(message.toolName);
+				const renderToolName = toolRenderName(message.toolName, tool);
+				turnUsage.addToolResult(renderToolName, message.details, message.isError);
 				if (options.preservedLiveToolCallIds?.has(message.toolCallId)) continue;
 				const errored = erroredCalls.get(message.toolCallId);
 				// The placeholder for a call that never ran keeps the turn's error.
 				if (errored && isSyntheticToolResultMessage(message)) continue;
 				if (errored) ctx.pendingTools.set(message.toolCallId, errored);
 				const pendingRead = ctx.pendingTools.get(message.toolCallId);
-				// Mirror the call side: resolve the wire toolName through the registry
-				// so aliased results route under the canonical name their call used.
-				const tool = ctx.viewSession.getToolByName(message.toolName);
-				const renderToolName = toolRenderName(message.toolName, tool);
 				if (renderToolName === "read" && (!pendingRead || pendingRead.group)) {
 					const assistant = readToolCallAssistants.get(message.toolCallId);
 					if (ctx.viewSession.isStreaming)
@@ -848,7 +858,7 @@ export class UiHelpers {
 			resolveTodoSnapshot();
 		}
 		// Same mid-turn handoff for the prompt→yield delta (see inheritDisplaceableTodo).
-		if (ctx.viewSession.isStreaming) ctx.eventController?.inheritTurnStart(turnStartedAt);
+		if (ctx.viewSession.isStreaming) ctx.eventController?.inheritTurnStart(turnStartedAt, turnUsage);
 		// Re-register parked background cards with the controller: focus attach
 		// resets its background ids before replaying, and a background job keeps
 		// running while the main session sits idle (#10447).

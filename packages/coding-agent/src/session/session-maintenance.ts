@@ -95,6 +95,8 @@ import type { AgentSessionEvent } from "./agent-session-events";
 import type { ContextUsageBreakdown } from "./agent-session-types";
 import type { CacheBridgeEstimate, CacheBridgeOutcome } from "./cache-warmer";
 import { findCompactMode } from "./compact-modes";
+import { recordContextLiveState } from "./context-live-state";
+import { recordContextLiveStateRollover } from "./context-live-state-telemetry";
 import {
 	type CompactionMethod,
 	canUseRemoteCompaction,
@@ -125,6 +127,7 @@ import {
 	getLatestCompactionEntry,
 	getOpenAiRemoteCompactionPayload,
 	getReadableCompactionEntry,
+	hasContextLiveStateHeader,
 	isTranscriptEntry,
 } from "./session-context";
 import type { CompactionEntry, SessionEntry } from "./session-entries";
@@ -541,6 +544,8 @@ export interface SessionMaintenanceHost {
 	hasExperimentalContextRolloverTools(): boolean;
 	takeExperimentalContextRolloverRequest(context: AgentTurnEndContext | undefined): boolean;
 	queueExperimentalContextNotesReminder(prompt: string): void;
+	/** The notebook's machine-owned live state as of now; `undefined` when it cannot be read. */
+	captureExperimentalContextLiveState(signal: AbortSignal): Promise<string | undefined>;
 	memoryBackendSession(): MemoryBackendOperationContext["session"];
 	emitSessionEvent(event: AgentSessionEvent, options?: { detachExtensions?: boolean }): Promise<void>;
 	emitNotice(level: "info" | "warning" | "error", message: string, source?: string): void;
@@ -2044,6 +2049,8 @@ export class SessionMaintenance {
 		throwIfSuperseded();
 		const prepared = await this.#prepareCompactionFromHooks(preparation, hookCompaction, signal);
 		throwIfSuperseded();
+		const liveState = await this.#host.captureExperimentalContextLiveState(signal);
+		throwIfSuperseded();
 		const result =
 			prepared.kind === "fromHook"
 				? {
@@ -2067,6 +2074,8 @@ export class SessionMaintenance {
 						details: { kind: "experimental-context-rollover", version: 1 },
 						preserveData: prepared.preserveData,
 					};
+		// The new window rebuilds the notebook anyway, so its live state refreshes at no cache cost.
+		if (liveState !== undefined) recordContextLiveState(this.#host.sessionManager, liveState);
 		// Report before `#commitCompactionEntry`, as the direct path does: it appends
 		// the entry and then awaits post-append bookkeeping and the `session_compact`
 		// hook, and a rejection there must still count as committed for the
@@ -2183,6 +2192,7 @@ export class SessionMaintenance {
 			}
 
 			const prepared = await this.#prepareCompactionFromHooks(preparation, hookCompaction, controller.signal);
+			const liveState = await this.#host.captureExperimentalContextLiveState(controller.signal);
 			const branchRewritten = this.#branchRewrittenSince(sourceLeafId);
 			if (
 				controller.signal.aborted ||
@@ -2243,6 +2253,8 @@ export class SessionMaintenance {
 							details: { kind: "experimental-context-rollover", version: 1 },
 							preserveData: prepared.preserveData,
 						};
+			// The new window rebuilds the notebook anyway, so its live state refreshes at no cache cost.
+			if (liveState !== undefined) recordContextLiveState(this.#host.sessionManager, liveState);
 			await this.#commitCompactionEntry({
 				...result,
 				fromExtension,
@@ -3013,6 +3025,11 @@ export class SessionMaintenance {
 		const newEntries = this.#host.sessionManager.getEntries();
 		const sessionContext = this.#host.buildDisplaySessionContext();
 		this.#host.replaceMessagesFromSessionContext(sessionContext.messages);
+		if (args.advisorResetReason === "experimental-context-rollover") {
+			// Both experimental commit paths land here. Inspect the installed context,
+			// not the fresh capture: a capture failure may leave the saved header in use.
+			recordContextLiveStateRollover(this.#host.messages().some(hasContextLiveStateHeader));
+		}
 		this.#host.rebaseAfterCompaction();
 		// Compaction discarded the conversation history that carried the approved
 		// plan reference. Clear the sent-flag so #buildPlanReferenceMessage re-reads

@@ -76,7 +76,6 @@ import { createModelBrowserSource } from "../model-browser-source";
 import {
 	cfgBareExitOnEmptySession,
 	cfgBareSlashCommands,
-	cfgDisplayToolActivity,
 	cfgDoubleEscapeAction,
 	cfgEmojiAutocomplete,
 	cfgImagesAutoResize,
@@ -3332,12 +3331,11 @@ export class InputController {
 		this.ctx.showStatus(`Tool output expansion: ${this.ctx.toolOutputExpanded ? "enabled" : "disabled"}`);
 	}
 
-	/** `app.tools.toggleVisibility`: tool activity detailed → concise → hidden → detailed. */
+	/** Cycle the current session's tool activity; `display.toolActivity` remains the saved default. */
 	cycleToolActivity(): void {
 		const next =
 			TOOL_ACTIVITY_MODES[(TOOL_ACTIVITY_MODES.indexOf(this.ctx.toolActivity) + 1) % TOOL_ACTIVITY_MODES.length]!;
 		this.ctx.toolActivity = next;
-		cfgDisplayToolActivity.set(this.ctx.settings, next);
 		// A new mode starts folded: Ctrl+O left on would draw every concise row as its full card.
 		this.ctx.toolOutputExpanded = false;
 		// Live blocks follow the mode; tool rows already retired to terminal history change only

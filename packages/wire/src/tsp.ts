@@ -8,7 +8,7 @@
  *     ESC _ tsp ; <verb> [; <key>=<value>]* ; <body> ESC \
  *
  * `body` is UTF-8 JSON (base64 for blob chunks). Program → terminal verbs:
- * `q` query, `o` open, `f` frame, `b` blob, `t` palette, `x` close. Terminal →
+ * `q` query, `o` open, `f` frame, `b` blob, `s` stylesheet, `t` palette, `x` close. Terminal →
  * program: `r` reply, `e` event (on the pty's input side).
  *
  * The normative spec is the Tern SDK's Surface Protocol and Elements reference
@@ -30,7 +30,7 @@ export const TSP_DEFAULT_APC_LIMIT = 65_536;
 export const TSP_DEFAULT_CREDITS = 2;
 
 /** One-letter message verb. */
-export type TspVerb = "q" | "o" | "f" | "b" | "x" | "r" | "e";
+export type TspVerb = "q" | "o" | "f" | "b" | "s" | "x" | "r" | "e";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Vocabulary
@@ -975,6 +975,10 @@ export interface TspPickerProps {
 	icon?: string;
 	/** Plural noun for counts and empty copy ("models", "sessions"). */
 	noun?: string;
+	/**
+	 * `md`/`lg`: a sheet of that size. `screen`: fills its container, a screen surface or, when the picker is inside
+	 * an `overlay`, that overlay's card.
+	 */
 	size?: "md" | "lg" | "screen";
 	/**
 	 * False for a modeless inline palette (no backdrop dim, editor retains keyboard focus, hides when pane/window

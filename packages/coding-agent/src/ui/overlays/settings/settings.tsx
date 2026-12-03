@@ -518,6 +518,8 @@ export function SettingsWindow(props: {
 			preset: settings.get("statusLine.preset"),
 			leftSegments: settings.get("statusLine.leftSegments"),
 			rightSegments: settings.get("statusLine.rightSegments"),
+			secondaryLeftSegments: settings.get("statusLine.secondaryLeftSegments"),
+			secondaryRightSegments: settings.get("statusLine.secondaryRightSegments"),
 			separator: settings.get("statusLine.separator"),
 			sessionAccent: settings.get("statusLine.sessionAccent"),
 			transparent: settings.get("statusLine.transparent"),

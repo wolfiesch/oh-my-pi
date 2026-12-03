@@ -39,6 +39,8 @@ export interface EditToolPerFileResult {
 	/** The edited worktree differs from the session's checkout of the same Git repository. */
 	checkoutNotice?: string;
 	diff: string;
+	/** Lines in the source of a whole-file delete, independent of snapshot pruning. */
+	deletedLines?: number;
 	firstChangedLine?: number;
 	diagnostics?: FileDiagnosticsResult;
 	op?: Operation;
@@ -63,6 +65,8 @@ export interface EditToolPerFileResult {
 export interface EditToolDetails {
 	/** Unified diff of the changes made; empty when the edit failed */
 	diff: string;
+	/** Lines in the source of a whole-file delete, independent of snapshot pruning. */
+	deletedLines?: number;
 	/** Why the edit failed, as the engine classed it (`unseen_lines`, `stale_tag`, `parse`, …) */
 	errorKind?: string;
 	/** Line number of the first change in the new file (for editor navigation) */
@@ -100,6 +104,35 @@ export function diffStats(diff: string): { added: number; removed: number } {
 		else if (line.startsWith("-")) removed++;
 	}
 	return { added, removed };
+}
+
+/** Completed changes only, using each successful file rather than a mixed result's aggregate diff. */
+export function editResultStats(details: EditToolDetails | EditToolPerFileResult): { added: number; removed: number } {
+	if ("perFileResults" in details && details.perFileResults !== undefined) {
+		let added = 0;
+		let removed = 0;
+		for (const file of details.perFileResults) {
+			const stats = editResultStats(file);
+			added += stats.added;
+			removed += stats.removed;
+		}
+		return { added, removed };
+	}
+	if (("isError" in details && details.isError) || ("errorKind" in details && details.errorKind))
+		return { added: 0, removed: 0 };
+	if (details.op === "delete") {
+		const count = details.deletedLines;
+		if (count !== undefined && Number.isSafeInteger(count) && count >= 0) return { added: 0, removed: count };
+		if (!details.diff && details.oldText !== undefined) {
+			// Historical hashline REM results have no diff. A retained snapshot
+			// still gives the count, excluding any BOM and terminal newline.
+			const text = details.oldText;
+			let removed = text.length > (text.startsWith("\uFEFF") ? 1 : 0) && !text.endsWith("\n") ? 1 : 0;
+			for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", i + 1)) removed++;
+			return { added: 0, removed };
+		}
+	}
+	return diffStats(details.diff);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

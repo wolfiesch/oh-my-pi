@@ -569,6 +569,7 @@ export class AgentTranscriptViewerModel {
 					break;
 				}
 				case "toolResult": {
+					this.#tally.addToolResult(message.toolName, message.details, message.isError);
 					const call = this.#tools.get(message.toolCallId);
 					if (!call) break;
 					call.updateResult(

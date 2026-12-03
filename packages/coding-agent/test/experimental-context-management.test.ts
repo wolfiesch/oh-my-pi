@@ -7,8 +7,10 @@ import { AssistantMessageEventStream } from "@oh-my-pi/pi-ai/utils/event-stream"
 import { getBundledModel } from "@oh-my-pi/pi-catalog/models";
 import { ModelRegistry } from "@oh-my-pi/pi-coding-agent/config/model-registry";
 import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
+import { AgentRegistry } from "@oh-my-pi/pi-coding-agent/registry/agent-registry";
 import { AgentSession, type AgentSessionEvent } from "@oh-my-pi/pi-coding-agent/session/agent-session";
 import { CONTEXT_NOTES_ENTRY_TYPE, getContextNotes } from "@oh-my-pi/pi-coding-agent/session/context-notes";
+import { getContextLiveState } from "@oh-my-pi/pi-coding-agent/session/context-live-state";
 import {
 	createCustomMessage,
 	convertToLlm,
@@ -29,6 +31,7 @@ import { BUILTIN_TOOL_NAMES } from "@oh-my-pi/pi-coding-agent/tools/builtin-name
 import { GrepTool } from "@oh-my-pi/pi-coding-agent/tools/grep";
 import { ReadTool } from "@oh-my-pi/pi-coding-agent/tools/read";
 import { createInMemoryAuthStorage } from "./helpers/agent-session-setup";
+import { collectContextLiveStateMetrics, expectCounter } from "./helpers/context-live-state-metrics";
 
 const authStorage = createInMemoryAuthStorage();
 authStorage.keys.setRuntime("anthropic", "test-key");
@@ -129,6 +132,7 @@ describe("experimental context management", () => {
 			convertToLlm?: AgentOptions["convertToLlm"];
 			systemPrompt?: string[];
 			extensionRunner?: ExtensionRunner;
+			agentRegistry?: AgentRegistry;
 		} = {},
 	) {
 		const { manager = SessionManager.inMemory(), messages = history(), model = bundledModel() } = options;
@@ -164,6 +168,8 @@ describe("experimental context management", () => {
 			builtInToolNames: BUILTIN_TOOL_NAMES,
 			toolRegistry: new Map(tools.map(tool => [tool.name, tool])),
 			extensionRunner: options.extensionRunner,
+			agentId: options.agentRegistry ? "Main" : undefined,
+			agentRegistry: options.agentRegistry,
 		});
 		return { session, manager, agent, readTool, contextNotes, tools };
 	}
@@ -189,7 +195,13 @@ describe("experimental context management", () => {
 		return new ExtensionRunner([extension], runtime, cwd, manager, modelRegistry);
 	}
 
-	async function createRolloverSession(hookDir?: TempDir, hook?: (manager: SessionManager) => void) {
+	async function createRolloverSession(
+		options: {
+			hookDir?: TempDir;
+			hook?: (manager: SessionManager) => void;
+			agentRegistry?: AgentRegistry;
+		} = {},
+	) {
 		const mock = createMockModel({
 			responses: [
 				{
@@ -203,9 +215,15 @@ describe("experimental context management", () => {
 			manager,
 			model: mock.model,
 			streamFn: mock.stream,
+			// The core Agent's default converter omits coding-agent custom messages.
+			convertToLlm,
 			messages: [user("old task"), assistant("old result")],
 			overrides: { "compaction.keepRecentTokens": 128, "compaction.midTurnEnabled": false },
-			extensionRunner: hookDir && hook ? await compactionHook(manager, hookDir.path(), hook) : undefined,
+			extensionRunner:
+				options.hookDir && options.hook
+					? await compactionHook(manager, options.hookDir.path(), options.hook)
+					: undefined,
+			agentRegistry: options.agentRegistry,
 		});
 		await fixture.session.setActiveToolsByName(fixture.tools.map(tool => tool.name));
 		return { ...fixture, mock };
@@ -234,7 +252,13 @@ describe("experimental context management", () => {
 	}
 
 	it("rolls over on new_context below the threshold and retains the latest request across two boundaries", async () => {
-		const { session, manager, mock } = await createRolloverSession();
+		await using telemetry = collectContextLiveStateMetrics();
+		const { session, manager, mock, contextNotes } = await createRolloverSession();
+		const notebookText = "## Live state\nThis heading belongs to the notes, not OMP.";
+		manager.appendCustomEntry(CONTEXT_NOTES_ENTRY_TYPE, {
+			version: 1,
+			text: notebookText,
+		});
 		const events = observe(session);
 		const request = "Implement the task; preserve the public API and do not deploy.";
 		await session.prompt(request);
@@ -247,14 +271,80 @@ describe("experimental context management", () => {
 			{ aborted: false, willRetry: false },
 		]);
 		const resumed = mock.calls[1].context.messages;
-		expect(resumed.some(message => message.role === "user" && message.content === "old task")).toBe(false);
+		expect(JSON.stringify(resumed)).not.toContain("old task");
+		expect(JSON.stringify(resumed)).toContain("This heading belongs to the notes");
+		expect(mock.calls[1].context.tools?.some(tool => tool.name === "context_notes")).toBe(true);
+		const observed = await telemetry.collect();
+		expectCounter(observed.get("omp.context.live_state.rollovers"), "{rollover}", [{ header: "absent", value: 1 }]);
 		const progress = assistant("More progress on the same task. ".repeat(100));
 		manager.appendMessage(progress);
 		session.agent.replaceMessages([...session.agent.state.messages, progress]);
 		await session.compact();
 		expect(boundaries(manager)).toHaveLength(2);
 		expect(mock.calls).toHaveLength(2);
+		// Provider injection and on-demand recovery are separate: the latter reads the
+		// durable branch revision even after another context boundary has replaced the window.
+		const recovered = await contextNotes.execute("read-notebook-after-rollover", {});
+		expect(recovered.details?.text).toBe(notebookText);
 		for (const messages of [resumed, session.agent.state.messages, manager.buildSessionContext().messages]) {
+			expect(
+				messages.filter(message => message.role === "user" && JSON.stringify(message.content).includes(request)),
+			).toHaveLength(1);
+		}
+	});
+
+	it("counts the installed header on automatic and manual rollover, not on ordinary rebuilds", async () => {
+		await using telemetry = collectContextLiveStateMetrics();
+		const registry = new AgentRegistry();
+		registry.register({ id: "0-Scout", displayName: "Scout", kind: "sub", parentId: "Main", session: null });
+		const { session, manager } = await createRolloverSession({ agentRegistry: registry });
+		await session.prompt("Implement the task.");
+		await session.waitForIdle();
+		expect(getContextLiveState(manager.getBranch())?.text).toBe("Running subagents: 0-Scout (Scout)");
+		const notebook = session.agent.state.messages.find(
+			message => message.role === "custom" && message.customType === CONTEXT_NOTES_ENTRY_TYPE,
+		);
+		if (notebook?.role !== "custom") throw new Error("Expected the rolled-over notebook");
+		expect(notebook.content).toContain("## Live state\nRunning subagents: 0-Scout (Scout)");
+
+		// The next fresh capture fails, but the saved header still reaches the live context.
+		vi.spyOn(registry, "list").mockImplementationOnce(() => {
+			throw new Error("Private registry failure");
+		});
+		const moreWork = assistant("More progress on the same task. ".repeat(100));
+		manager.appendMessage(moreWork);
+		session.agent.replaceMessages([...session.agent.state.messages, moreWork]);
+		await session.compact();
+		expect(boundaries(manager)).toHaveLength(2);
+		expect(JSON.stringify(session.messages)).toContain("## Live state\\nRunning subagents: 0-Scout (Scout)");
+
+		session.replaceMessagesFromSessionContext(session.buildDisplaySessionContext().messages);
+		session.buildTranscriptSessionContext();
+		manager.buildSessionContext();
+
+		const observed = await telemetry.collect();
+		expectCounter(observed.get("omp.context.live_state.captures"), "{capture}", [
+			{ trigger: "rollover", outcome: "nonempty", value: 1 },
+			{ trigger: "rollover", outcome: "error", value: 1 },
+		]);
+		expectCounter(observed.get("omp.context.live_state.rollovers"), "{rollover}", [{ header: "present", value: 2 }]);
+	});
+
+	it("retains the latest request through two rollovers without notes", async () => {
+		const { session, manager, mock } = await createRolloverSession();
+		const request = "Keep the API compatible; implement this task without deploying.";
+		await session.prompt(request);
+		await session.waitForIdle();
+		const progress = assistant("More progress on the same task. ".repeat(100));
+		manager.appendMessage(progress);
+		session.agent.replaceMessages([...session.agent.state.messages, progress]);
+		await session.compact();
+		expect(boundaries(manager)).toHaveLength(2);
+		for (const messages of [
+			mock.calls[1].context.messages,
+			session.agent.state.messages,
+			manager.buildSessionContext().messages,
+		]) {
 			expect(
 				messages.filter(message => message.role === "user" && JSON.stringify(message.content).includes(request)),
 			).toHaveLength(1);
@@ -562,8 +652,9 @@ describe("experimental context management", () => {
 			append: (manager: SessionManager) => manager.appendMessage(user("a message that must survive the boundary")),
 		},
 	])("handles $kind writes during the compaction hook", async ({ rollsOver, append }) => {
+		await using telemetry = collectContextLiveStateMetrics();
 		using hookDir = TempDir.createSync("@pi-experimental-rollover-hook-");
-		const { session, manager } = await createRolloverSession(hookDir, append);
+		const { session, manager } = await createRolloverSession({ hookDir, hook: append });
 		const events = observe(session);
 		await session.prompt("Implement the task.");
 		await session.waitForIdle();
@@ -573,6 +664,11 @@ describe("experimental context management", () => {
 			expect(events.some(event => event.type === "notice")).toBe(false);
 		} else {
 			expect(events.some(event => event.type === "notice" && event.source === "compaction")).toBe(true);
+			const observed = await telemetry.collect();
+			expectCounter(observed.get("omp.context.live_state.captures"), "{capture}", [
+				{ trigger: "rollover", outcome: "empty", value: 1 },
+			]);
+			expect(observed.has("omp.context.live_state.rollovers")).toBe(false);
 		}
 	});
 });

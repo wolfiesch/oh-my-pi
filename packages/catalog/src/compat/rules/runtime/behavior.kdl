@@ -101,6 +101,16 @@ behavior {
 		fallback "auto" substring="composer"
 	}
 
+	// The Antigravity CLI meters Gemini separately from the shared Claude/GPT
+	// pool, with an independent weekly bucket for Gemini 4 Argon.
+	quota-tiers provider="antigravity-cli" {
+		tier "google-argon" "gemini-4-argon"
+		fallback "google-argon" substring="gemini-4-argon"
+		fallback "google" substring="gemini-"
+		fallback "anthropic" substring="claude-"
+		fallback "openai" substring="gpt-"
+	}
+
 	// Codex Spark consumes an independent meter. The broad chat fallback follows
 	// Spark so the specific suffix wins for discovered ids.
 	quota-tiers provider="openai-codex" {

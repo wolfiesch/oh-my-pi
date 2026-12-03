@@ -77,8 +77,7 @@ export function frameRow(theme: Theme, width: number, row: string, border = "dim
 function fillRow(theme: Theme, key: string | undefined, row: string, width: number): string {
 	const padded = padTo(row, width);
 	if (!key) return padded;
-	const fill = (theme as { bgFill?: (color: string, text: string) => string }).bgFill;
-	return fill ? fill.call(theme, key, padded) : theme.bg(key, padded);
+	return theme.bgFill(key, padded);
 }
 
 /** The rows of a rounded frame: lines wrap at the inner width. */

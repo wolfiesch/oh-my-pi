@@ -771,6 +771,20 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://localhost:8000/v1/traces"
 export OTEL_EXPORTER_OTLP_TRACES_HEADERS="authorization=Bearer%20$LAMINAR_PROJECT_API_KEY"
 ```
 
+### Experimental notebook Live state metrics
+
+With `compaction.experimentalContextManagement` and OTLP metrics export enabled, OMP records these metrics under `omp.context.live_state.`:
+
+| Instrument | Unit | Dimensions | Recorded when |
+| --- | --- | --- | --- |
+| `captures` | `{capture}` | `trigger`: `read`, `save`, `rollover`; `outcome`: `nonempty`, `empty`, `error`, `aborted` | A fresh capture attempt finishes. |
+| `capture.duration` | `ms` | `trigger` | Any fresh capture attempt finishes. |
+| `header.size` | `By` | `trigger` | A successful capture renders a nonempty Live state body, measured in UTF-8 bytes. |
+| `read_comparisons` | `{read}` | `comparison`: `match`, `changed`, `uninitialized` | A fresh read succeeds. `uninitialized` means there is no prior saved Live state snapshot. |
+| `rollovers` | `{rollover}` | `header`: `present`, `absent` | An experimental rollover commits, based on the header in the rebuilt live context, not on capture success. |
+
+These instruments do not include notebook text, paths, Git refs, session or agent identifiers, or exception messages.
+
 ---
 
 ## Security-sensitive variables

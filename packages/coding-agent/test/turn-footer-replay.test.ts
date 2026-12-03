@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import type { AgentMessage } from "@oh-my-pi/pi-agent-core";
+import type { AssistantMessage } from "@oh-my-pi/pi-ai";
 import { resetSettingsForTest, Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import { UiHelpers } from "@oh-my-pi/pi-coding-agent/modes/utils/ui-helpers";
 import type { SessionContext } from "@oh-my-pi/pi-coding-agent/session/session-context";
@@ -10,13 +11,17 @@ import { createInteractiveModeContext } from "./helpers/interactive-mode-context
 const AT = new Date(2026, 0, 2, 3, 4, 5).getTime();
 
 const user = (content: string, timestamp: number): AgentMessage => ({ role: "user", content, timestamp });
-const call = { type: "toolCall", id: "call-1", name: "bash", arguments: { command: "ls" } } as const;
 
-function assistant(content: string | typeof call, input: number, output: number, timestamp: number): AgentMessage {
+function assistant(
+	content: string | AssistantMessage["content"],
+	input: number,
+	output: number,
+	timestamp: number,
+): AssistantMessage {
 	const message = createAssistantMessage(typeof content === "string" ? content : "");
 	return {
 		...message,
-		...(typeof content === "string" ? {} : { content: [content], stopReason: "toolUse" }),
+		...(typeof content === "string" ? {} : { content, stopReason: "toolUse" }),
 		usage: { ...message.usage, input, output, totalTokens: input + output },
 		timestamp,
 		completedAt: timestamp + 1_000,
@@ -53,15 +58,43 @@ describe("rebuilt transcript turn footers", () => {
 		ctx.addMessageToChat = (message, options) => helpers.addMessageToChat(message, options);
 		helpers.renderSessionContext({
 			messages: [
-				user("list the files", AT),
-				assistant(call, 1_000, 10, AT + 1_000),
+				user("create a.txt and remove old.txt", AT),
+				assistant(
+					[
+						{
+							type: "toolCall",
+							id: "call-1",
+							name: "write",
+							arguments: { path: "a.txt", content: "first\nsecond\n" },
+						},
+						{
+							type: "toolCall",
+							id: "call-2",
+							name: "edit",
+							arguments: { path: "old.txt", op: "delete" },
+						},
+					],
+					1_000,
+					10,
+					AT + 1_000,
+				),
 				{
 					role: "toolResult",
 					toolCallId: "call-1",
-					toolName: "bash",
-					content: [{ type: "text", text: "a.txt" }],
+					toolName: "write",
+					content: [{ type: "text", text: "Wrote a.txt" }],
+					details: { fileChange: { operation: "create", added: 2, removed: 0 } },
 					isError: false,
 					timestamp: AT + 2_000,
+				} as unknown as AgentMessage,
+				{
+					role: "toolResult",
+					toolCallId: "call-2",
+					toolName: "edit",
+					content: [{ type: "text", text: "Deleted old.txt" }],
+					details: { path: "old.txt", op: "delete", diff: "", deletedLines: 3 },
+					isError: false,
+					timestamp: AT + 2_001,
 				} as unknown as AgentMessage,
 				assistant("One file: a.txt.", 2_000, 20, AT + 3_000),
 				user("thanks", AT + 10_000),
@@ -74,16 +107,24 @@ describe("rebuilt transcript turn footers", () => {
 			withRole(block.node, "omp.turn.usage").map(footer => ({
 				title: (footer.props() as { title?: unknown }).title,
 				answer: texts(block.node),
+				spans: withRole(footer, "omp.turn.diff").map(node => Reflect.get(node.props(), "spans")),
 			})),
 		);
 		expect(footers).toEqual([
 			{
 				title: expect.stringContaining("3,030 tokens"),
 				answer: expect.stringContaining("One file: a.txt."),
+				spans: [
+					[
+						{ s: "ins", t: "+2" },
+						{ s: "del", t: "\u00a0\u22123" },
+					],
+				],
 			},
 			{
 				title: expect.stringContaining("505 tokens"),
 				answer: expect.stringContaining("Anytime."),
+				spans: [],
 			},
 		]);
 	});

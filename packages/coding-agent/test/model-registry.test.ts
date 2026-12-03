@@ -282,6 +282,24 @@ describe("ModelRegistry", () => {
 				expect(registry.getAvailable(kind).some(isRunner)).toBe(false);
 			}
 		});
+
+		test("disabledModels removes matching provider-qualified models and a later ! rule re-admits them", () => {
+			const isClaude = (model: { id: string }) => model.id.toLowerCase().includes("claude");
+			const unfiltered = new ModelRegistry(authStorage, modelsJsonPath, { settings: Settings.isolated({}) });
+			const thirdParty = unfiltered.getAll().find(model => model.provider === "openrouter" && isClaude(model));
+			const firstParty = unfiltered.getAll().find(model => model.provider === "anthropic" && isClaude(model));
+			expect(thirdParty).toBeDefined();
+			expect(firstParty).toBeDefined();
+
+			const registry = new ModelRegistry(authStorage, modelsJsonPath, {
+				settings: Settings.isolated({ disabledModels: ["**/*CLAUDE*", "!anthropic/**"] }),
+			});
+
+			expect(registry.getAll().some(model => model.provider !== "anthropic" && isClaude(model))).toBe(false);
+			expect(registry.find(thirdParty!.provider, thirdParty!.id)).toBeUndefined();
+			expect(registry.find(firstParty!.provider, firstParty!.id)?.id).toBe(firstParty!.id);
+			expect(registry.getAll().some(model => model.provider === "openrouter" && !isClaude(model))).toBe(true);
+		});
 	});
 
 	describe("provider overrides without custom models", () => {

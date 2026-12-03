@@ -331,7 +331,10 @@ export class ExtensionUiController {
 
 		const extensionRunner = this.ctx.session.extensionRunner;
 		this.#syncExtensionComposerShapes();
-		if (!extensionRunner) return;
+		if (!extensionRunner) {
+			await this.ctx.session.completeExtensionStartup();
+			return;
+		}
 
 		const session = this.ctx.session;
 		const sessionManager = this.ctx.sessionManager;
@@ -450,6 +453,7 @@ export class ExtensionUiController {
 			this.showExtensionError(error.extensionPath, error.error);
 		});
 		await extensionRunner.emit({ type: "session_start" });
+		await session.completeExtensionStartup();
 	}
 
 	/** The tool calls' `context.ui` (`undefined` before init); `/tree` `ask` re-answer (issue #5642) reuses it. */

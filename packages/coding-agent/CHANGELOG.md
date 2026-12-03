@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Local changes
+
+- Schedule durable wakeups and conditional checks, pass selected parent context to subagents, and inspect live repository state in the context notebook.
+- Choose composer predictions, read captions and file line counts in the transcript, and display per-account quota meters on a second status row.
+- Use scoped native reads from read-approved extension tools, hide selected skills from the catalog, and run `/rename` without arguments to resume automatic titles.
+
 ## [19.4.1] - 2026-12-01
 
 ### Added

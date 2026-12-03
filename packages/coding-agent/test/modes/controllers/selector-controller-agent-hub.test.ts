@@ -56,7 +56,12 @@ function registerSub(agents: AgentRegistry, id: string, status: "running" | "par
 
 function setup(
 	agents: AgentRegistry,
-	options: { sessionFile?: string | null; focusAgent?: (id: string) => Promise<void> } = {},
+	options: {
+		sessionFile?: string | null;
+		focusAgent?: (id: string) => Promise<void>;
+		native?: boolean;
+		size?: { columns: number; rows: number };
+	} = {},
 ) {
 	const focused = signal<UiNode | null>(null);
 	/** The editor area: where the shell's home focus rests. */
@@ -68,7 +73,8 @@ function setup(
 			overlays,
 			focused,
 			focus: (node: UiNode | null) => focused.set(node ?? home),
-			size: () => ({ columns: 120, rows: 40 }),
+			native: () => options.native ?? false,
+			size: () => options.size ?? { columns: 120, rows: 40 },
 		},
 		collabGuest: { agentRegistry: agents, hubRemote: undefined },
 		focusAgentSession: options.focusAgent ?? (async () => {}),
@@ -104,6 +110,50 @@ describe("SelectorController.showAgentHub", () => {
 		expect(layer?.kind).toBe("overlay");
 		expect(layer?.props()).toMatchObject({ size: "full" });
 		expect(focused()?.kind).toBe("picker");
+		overlays.closeAll();
+	});
+
+	it("floats the hub as a modal card around a screen picker in Tern on a tall pane", () => {
+		const agents = new AgentRegistry();
+		registerSub(agents, AGENT_ID, "running");
+		const { controller, overlays } = setup(agents, { native: true, size: { columns: 120, rows: 60 } });
+
+		controller.showAgentHub(new SessionObserverRegistry());
+
+		const layer = overlays.top()?.node;
+		expect(layer?.props()).toMatchObject({
+			role: "omp.overlay.agentHub",
+			anchor: "center",
+			size: "lg",
+			modal: true,
+		});
+		expect(layer?.children()[0]?.props()).toMatchObject({ size: "screen" });
+		overlays.closeAll();
+	});
+
+	it("keeps the hub a sheet on a short Tern pane", () => {
+		const agents = new AgentRegistry();
+		registerSub(agents, AGENT_ID, "running");
+		const { controller, overlays } = setup(agents, { native: true, size: { columns: 120, rows: 59 } });
+
+		controller.showAgentHub(new SessionObserverRegistry());
+
+		const layer = overlays.top()?.node;
+		expect(layer?.props()).toMatchObject({ size: "full" });
+		expect(layer?.children()[0]?.props()).toMatchObject({ size: "lg" });
+		overlays.closeAll();
+	});
+
+	it("fills a narrow tall Tern pane with the hub card", () => {
+		const agents = new AgentRegistry();
+		registerSub(agents, AGENT_ID, "running");
+		const { controller, overlays } = setup(agents, { native: true, size: { columns: 90, rows: 100 } });
+
+		controller.showAgentHub(new SessionObserverRegistry());
+
+		const layer = overlays.top()?.node;
+		expect(layer?.props()).toMatchObject({ role: "omp.overlay.agentHub", size: "full", modal: true });
+		expect(layer?.children()[0]?.props()).toMatchObject({ size: "screen" });
 		overlays.closeAll();
 	});
 

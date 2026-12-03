@@ -1359,6 +1359,8 @@ export interface UserMessage {
 	steering?: boolean;
 	/** The user wrote this input during a live voice call; it does not return the answer to the screen. */
 	duringLiveCall?: true;
+	/** True for a task subagent's inherited parent tail; the provider transform may render its excerpt as image frames. Provider mappers copy message fields explicitly, so it never reaches the wire. */
+	inheritedContext?: boolean;
 	/** True when the provider delivered this steer into the response it was streaming (`response.steer`). Display-only; never sent. */
 	liveSteered?: boolean;
 	/** Timestamp of a client-side history rewrite represented by this message. */

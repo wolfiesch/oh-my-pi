@@ -16,7 +16,7 @@
  *   at 8 rows with a `… +N more lines` expansion hint while collapsed
  *   (hidden while the same error is pinned and collapsed); the abort label;
  *   or the recovered-retry note, each after a blank row.
- * - Markers draw as dividers; the rewound tag and usage line are native-only.
+ * - Markers draw as dividers; terminal turn footers show only changed lines.
  * - While a block streams, the rows before it and its finished head are
  *   reported stable.
  */
@@ -302,6 +302,9 @@ function paintAssistant(node: UiNode, cx: PaintContext): Block {
 			const message = child.children().find(c => propsOf<{ role: string }>(c).role === "omp.error.message");
 			const lines = message ? propsOf<{ lines: number }>(message).lines : undefined;
 			rows.push("", ...errorRows(theme, term.preview ?? "", cx.width, lines ?? Number.POSITIVE_INFINITY));
+		} else if (role === "omp.turn.usage") {
+			const diff = child.children().find(piece => piece.props().role === "omp.turn.diff");
+			if (diff) rows.push(...cx.paint(diff, cx.width).rows);
 		} else if (role.startsWith("omp.marker.")) {
 			pulse();
 			rows.push(...cx.paint(child, cx.width).rows);

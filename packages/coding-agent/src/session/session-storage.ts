@@ -150,6 +150,11 @@ export interface WriteTextAtomicOptions extends SessionStorageWriteOptions {
 	commitGuard?: () => boolean;
 }
 
+interface SessionClaimOptions {
+	draftCwd?: string;
+	draftDirectories?: readonly string[];
+}
+
 export interface SessionStorage {
 	/**
 	 * `true` when synchronous writes ({@link writeTextSync} and a writer's
@@ -241,11 +246,9 @@ export interface SessionStorage {
 	 * Optional because only backends with a process-owned lock can tell that
 	 * another process writes a session.
 	 */
-	claimSession?(
-		sessionId: string,
-		sessionPath: string,
-		options?: { draftCwd?: string; draftDirectories?: readonly string[] },
-	): (() => void) | null;
+	claimSession?(sessionId: string, sessionPath: string, options?: SessionClaimOptions): (() => void) | null;
+	/** Same ownership lease, but throws instead of failing open if the OS lock is unavailable. */
+	claimSessionStrict?(sessionId: string, sessionPath: string): (() => void) | null;
 	/**
 	 * Whether another live process holds the claim (see `claimSession`) on the
 	 * session journaled at `sessionPath`, observed without taking it, so the
@@ -1419,13 +1422,23 @@ export class FileSessionStorage implements SessionStorage {
 	 * The lease is an OS lock (named mutex on Windows, otherwise an OFD or
 	 * `flock` lock on a sidecar under ~/.omp/run/session-owners), so the kernel
 	 * drops a dead owner's claim.
-	 * Never throws: a lock that cannot be taken for another reason counts as
-	 * owned, so it never moves a session off its file.
+	 * Preserves the best-effort fallback when the OS lease is unavailable.
+	 * A draft claim instead fails if its lease or move marker cannot be recorded.
 	 */
-	claimSession(
+	claimSession(sessionId: string, sessionPath: string, options?: SessionClaimOptions): (() => void) | null {
+		return this.#claimSession(sessionId, sessionPath, false, options);
+	}
+
+	/** Security-sensitive callers require a real OS lease, never the best-effort fallback. */
+	claimSessionStrict(sessionId: string, sessionPath: string): (() => void) | null {
+		return this.#claimSession(sessionId, sessionPath, true);
+	}
+
+	#claimSession(
 		sessionId: string,
 		sessionPath: string,
-		options?: { draftCwd?: string; draftDirectories?: readonly string[] },
+		strict: boolean,
+		options?: SessionClaimOptions,
 	): (() => void) | null {
 		const onDisk = readSessionHeaderIdSync(sessionPath);
 		if (onDisk !== undefined && onDisk !== sessionId) return null;
@@ -1439,8 +1452,8 @@ export class FileSessionStorage implements SessionStorage {
 				lease = tryAcquireSessionLease(sessionId);
 				if (lease && draftCwd !== undefined) {
 					const marker = `${sessionLeasePath(sessionId, true)}.draft.json`;
-					fs.mkdirSync(path.dirname(marker), { recursive: true, mode: 0o700 });
 					try {
+						fs.mkdirSync(path.dirname(marker), { recursive: true, mode: 0o700 });
 						fs.writeFileSync(
 							marker,
 							JSON.stringify({ id: sessionId, cwd: draftCwd, directories: options?.draftDirectories }),
@@ -1453,6 +1466,7 @@ export class FileSessionStorage implements SessionStorage {
 					draftMarker = marker;
 				}
 			} catch (err) {
+				if (strict) throw err;
 				logger.debug("Session ownership lease unavailable", { sessionId, error: toError(err).message });
 				if (draftCwd !== undefined) throw err;
 				return () => {};

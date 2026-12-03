@@ -31,6 +31,7 @@ import taskDescriptionTemplate from "../prompts/tools/task.md" with { type: "tex
 import taskAsyncContractTemplate from "../prompts/tools/task-async-contract.md" with { type: "text" };
 import taskCoordinationAdvisoryTemplate from "../prompts/tools/task-coordination-advisory.md" with { type: "text" };
 import taskFollowUpTemplate from "../prompts/tools/task-follow-up.md" with { type: "text" };
+import taskInheritContextDroppedTemplate from "../prompts/tools/task-inherit-context-dropped.md" with { type: "text" };
 import taskSpawnFeedbackTemplate from "../prompts/tools/task-spawn-feedback.md" with { type: "text" };
 import taskSpecializationAdvisoryTemplate from "../prompts/tools/task-specialization-advisory.md" with { type: "text" };
 import { AgentRegistry, isResumable } from "../registry/agent-registry";
@@ -47,6 +48,7 @@ import { AsyncJobError, type AsyncJobManagerApi } from "../async";
 import { hasResolvableTranscript } from "../internal-urls/registry-helpers";
 import { type DiscoveryResult, discoverAgents, getAgentDiscoverySources } from "./discovery";
 import { createEvalCustomTools, describeEvalTools, evalToolsEnabled } from "./eval-tools";
+import { buildInheritedContext, type InheritedContext } from "./inherited-context";
 import { getPerCallModelAdvertisement, type PerCallModelAdvertisement } from "./model-approval";
 import { generateTaskName } from "./name-generator";
 import { AgentOutputManager } from "./output-manager";
@@ -72,6 +74,7 @@ import {
 	cfgTaskBatch,
 	cfgTaskDisabledAgents,
 	cfgTaskEnableEffort,
+	cfgTaskInheritContext,
 	cfgTaskIsolationApply,
 	cfgTaskIsolationEnabled,
 	cfgTaskMaxConcurrency,
@@ -148,6 +151,7 @@ interface TaskDescriptionOptions {
 	disabledAgents: string[];
 	batchEnabled: boolean;
 	effortEnabled: boolean;
+	inheritContextEnabled: boolean;
 	perCallModelEnabled: boolean;
 	perCallModelAdvertisement?: PerCallModelAdvertisement;
 	evalToolsEnabled: boolean;
@@ -182,6 +186,8 @@ function renderDescription(options: TaskDescriptionOptions): string {
 		blocking: agent.blocking === true,
 		// Marked only while `task.structured` is off; with it on, every agent's result is structured.
 		structured: !options.structured && agent.structured === true,
+		// Marked only while the item flag exists, so the description is unchanged with the setting off.
+		noInheritContext: options.inheritContextEnabled && agent.inheritContext === false,
 	}));
 	const scoutAvailable = isScoutSpawnable(options.disabledAgents, options.parentSpawns);
 	return prompt.render(taskDescriptionTemplate, {
@@ -193,6 +199,7 @@ function renderDescription(options: TaskDescriptionOptions): string {
 		applyIsolatedChanges: options.applyIsolatedChanges,
 		batchEnabled: options.batchEnabled,
 		effortEnabled: options.effortEnabled,
+		inheritContextEnabled: options.inheritContextEnabled,
 		perCallModelEnabled: options.perCallModelEnabled,
 		perCallModelAdvertisement: options.perCallModelAdvertisement,
 		evalToolsEnabled: options.evalToolsEnabled,
@@ -207,23 +214,20 @@ function renderDescription(options: TaskDescriptionOptions): string {
 	});
 }
 /**
- * Append the spawn advisory to a result's first text part (or as a new part). Returns a fresh result
+ * Append spawn notes to a result's first text part (or as a new part). Returns a fresh result
  * rather than mutating the caller's: an in-place edit on a shared/cached AgentToolResult would be a hidden trap.
  */
-function appendAdvisory(
+function appendSpawnNotes(
 	result: AgentToolResult<TaskToolDetails>,
-	advisory: string | undefined,
+	...notes: (string | undefined)[]
 ): AgentToolResult<TaskToolDetails> {
-	if (!advisory) return result;
-	let appended = false;
-	const content = result.content.map(part => {
-		if (!appended && part.type === "text" && typeof part.text === "string") {
-			appended = true;
-			return { ...part, text: `${part.text}\n\n${advisory}` };
-		}
-		return part;
-	});
-	if (!appended) content.push({ type: "text", text: advisory });
+	const text = notes.filter(Boolean).join("\n\n");
+	if (!text) return result;
+	const content = [...result.content];
+	const index = content.findIndex(part => part.type === "text" && typeof part.text === "string");
+	const part = content[index];
+	if (part?.type === "text") content[index] = { ...part, text: `${part.text}\n\n${text}` };
+	else content.push({ type: "text", text });
 	return { ...result, content };
 }
 
@@ -385,6 +389,7 @@ function resolveSpawnItems(params: TaskParams): TaskItem[] {
 	if ("schemaMode" in params) item.schemaMode = params.schemaMode;
 	if ("tools" in params) item.tools = params.tools;
 	if ("effort" in params) item.effort = params.effort;
+	if ("inheritContext" in params) item.inheritContext = params.inheritContext;
 	if ("isolated" in params) item.isolated = params.isolated;
 	if ("model" in params) item.model = params.model;
 	return [item];
@@ -410,6 +415,7 @@ function spawnParamsFor(params: TaskParams, item: TaskItem, defaultAgent: string
 	if ("schemaMode" in item) spawn.schemaMode = item.schemaMode;
 	if ("tools" in item) spawn.tools = item.tools;
 	if ("effort" in item) spawn.effort = item.effort;
+	if ("inheritContext" in item) spawn.inheritContext = item.inheritContext;
 	if ("model" in item) spawn.model = item.model;
 	if (item.isolated !== undefined) {
 		spawn.isolated = item.isolated;
@@ -486,6 +492,7 @@ interface SyncSpawnRef {
 	index: number;
 	run?: SpawnRun;
 	preAllocatedId?: string;
+	inheritedContext?: InheritedContext;
 }
 
 /** Merged view of a sync spawn set's payloads: joined text plus flattened results/usage/paths. */
@@ -838,6 +845,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 			isolationEnabled,
 			batchEnabled: this.#isBatchEnabled(),
 			effortEnabled: cfgTaskEnableEffort.get(this.session.settings),
+			inheritContextEnabled: this.#isInheritContextEnabled(),
 			evalToolsEnabled: evalToolsEnabled(this.session),
 			structured: this.#isStructured(),
 			steps: cfgTaskSteps.get(this.session.settings),
@@ -881,6 +889,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 			disabledAgents,
 			batchEnabled: this.#isBatchEnabled(),
 			effortEnabled: cfgTaskEnableEffort.get(this.session.settings),
+			inheritContextEnabled: this.#isInheritContextEnabled(),
 			perCallModelEnabled: perCallModel,
 			perCallModelAdvertisement,
 			evalToolsEnabled: evalToolsEnabled(this.session),
@@ -946,6 +955,38 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 		return { effort: params.effort };
 	}
 
+	/**
+	 * Flagged item while `task.inheritContext` is on, for an agent that does not opt out
+	 * (`inheritContext: false`); the setting also drops a stale `true` at spawn time.
+	 */
+	#inheritsContext(params: TaskParams, agent: { inheritContext?: boolean }): boolean {
+		return params.inheritContext === true && agent.inheritContext !== false && this.#isInheritContextEnabled();
+	}
+
+	/** `task.inheritContext`, unless this session's context reader is another agent's transcript. */
+	#isInheritContextEnabled(): boolean {
+		return !this.session.withholdInheritedContext && cfgTaskInheritContext.get(this.session.settings);
+	}
+
+	/**
+	 * The parent's conversation tail per item, captured once when the call dispatches (before any
+	 * concurrency wait or job start, so a queued child sees the context its brief was written in).
+	 * Only flagged items whose agent does not opt out (`inheritContext: false`) get it; `dropped` lists
+	 * the indices of those that wanted it but got none (no conversation text, or the capture failed closed).
+	 */
+	#captureInheritedContexts(
+		spawns: readonly TaskParams[],
+		policies: readonly { agent: { inheritContext?: boolean } }[],
+	): { contexts: (InheritedContext | undefined)[]; dropped: number[] } {
+		const wants = spawns.map((spawn, index) => this.#inheritsContext(spawn, policies[index]!.agent));
+		if (!wants.includes(true)) return { contexts: spawns.map(() => undefined), dropped: [] };
+		const context = buildInheritedContext(this.session.getContextMessages?.() ?? [], this.session.providerSecrets);
+		return {
+			contexts: wants.map(want => (want ? context : undefined)),
+			dropped: context ? [] : wants.flatMap((want, index) => (want ? [index] : [])),
+		};
+	}
+
 	#defaultAgent(): string {
 		return resolveSpawnPolicy(this.session.getSessionSpawns()).defaultAgent;
 	}
@@ -969,6 +1010,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 		index: number;
 		agentId?: string;
 		detached: boolean;
+		inheritedContext?: InheritedContext;
 	}): SpawnRun {
 		return new SpawnRun(
 			this.#permit,
@@ -984,6 +1026,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 					run.timing,
 					spawn.detached ? run.onArtifactsRetained : undefined,
 					run.tools,
+					spawn.inheritedContext,
 				),
 			{ agentId: spawn.agentId, detached: spawn.detached },
 		);
@@ -1003,7 +1046,11 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 		if (spawn.tools?.length && this.session.getPlanModeState?.()?.enabled === true) return undefined;
 		let blocking: boolean;
 		try {
-			blocking = (await this.#resolveSpawnPreflight(spawn)).effectiveAgent.blocking === true;
+			const policy = await this.#resolveSpawnPreflight(spawn);
+			// The parent's still-streaming turn (usually the reason for the spawn) is not in its context
+			// yet. Refusing halts speculation for the later items too, so ids and permits stay in order.
+			if (this.#inheritsContext(spawn, policy.agent)) return undefined;
+			blocking = policy.effectiveAgent.blocking === true;
 		} catch {
 			return undefined;
 		}
@@ -1150,6 +1197,13 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 			);
 		}
 		const policies = preflights.map(preflight => preflight.policy!);
+		const { contexts: inheritedContexts, dropped: droppedContexts } = this.#captureInheritedContexts(
+			normalizedSpawnParams,
+			policies,
+		);
+		// The parent was told a flagged child starts with its conversation; say so, by the id it sees, when one did not.
+		const droppedContextNote = (ids: readonly string[]) =>
+			ids.length > 0 ? prompt.render(taskInheritContextDroppedTemplate, { ids }).trim() : undefined;
 		const itemBlocking = policies.map(policy => policy.effectiveAgent.blocking === true);
 
 		// Execution mode is per item: an item whose agent type declares
@@ -1174,6 +1228,21 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 		);
 		const ircEnabled = isIrcEnabled(this.session.settings, this.session.taskDepth ?? 0);
 
+		const spawnAdvisory = (willRunAsync: boolean) =>
+			this.session.suppressSpawnAdvisory
+				? undefined
+				: composeSpawnAdvisory({
+						agents: resolvedAgents,
+						items: asyncItems,
+						depthCapacity,
+						ircEnabled,
+						willRunAsync,
+						scoutAvailable: isScoutSpawnable(
+							cfgTaskDisabledAgents.get(this.session.settings),
+							this.session.getSessionSpawns?.() ?? "*",
+						),
+					});
+
 		if (!manager || asyncItems.length === 0) {
 			// Sync fallback: async execution disabled, orphaned host that never
 			// wired a job manager, or every item's agent type declares
@@ -1181,46 +1250,29 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 			if (asyncEnabled && !this.session.asyncJobManager) {
 				logger.warn("task: no AsyncJobManager registered; falling back to sync execution");
 			}
-			const advisory = this.session.suppressSpawnAdvisory
-				? undefined
-				: composeSpawnAdvisory({
-						agents: resolvedAgents,
-						items: asyncItems,
-						depthCapacity,
-						ircEnabled,
-						willRunAsync: false,
-						scoutAvailable: isScoutSpawnable(
-							cfgTaskDisabledAgents.get(this.session.settings),
-							this.session.getSessionSpawns?.() ?? "*",
-						),
-					});
 			const result = await this.#executeSyncFanout(
 				toolCallId,
 				params,
-				spawnItems.map((item, index) => ({ item, index, run: adopted.get(index) })),
+				spawnItems.map((item, index) => ({
+					item,
+					index,
+					run: adopted.get(index),
+					inheritedContext: inheritedContexts[index],
+				})),
 				defaultAgent,
 				signal,
 				onUpdate,
 			);
-			return appendAdvisory(result, advisory);
+			const droppedIds = (result.details?.results ?? [])
+				.filter(single => droppedContexts.includes(single.index))
+				.map(single => single.id);
+			return appendSpawnNotes(result, droppedContextNote(droppedIds), spawnAdvisory(false));
 		}
 
 		// Coordination only makes sense for spawns that keep running after this
 		// call returns (the async subset). Blocking items have already completed
 		// by then, so a "coordinate while they run" hint would misfire.
-		const advisory = this.session.suppressSpawnAdvisory
-			? undefined
-			: composeSpawnAdvisory({
-					agents: resolvedAgents,
-					items: asyncItems,
-					depthCapacity,
-					ircEnabled,
-					willRunAsync: asyncItems.length > 0,
-					scoutAvailable: isScoutSpawnable(
-						cfgTaskDisabledAgents.get(this.session.settings),
-						this.session.getSessionSpawns?.() ?? "*",
-					),
-				});
+		const advisory = spawnAdvisory(true);
 		const outputManager = this.#outputManager();
 		const callStartedAt = Date.now();
 		const spawns: Array<{
@@ -1229,6 +1281,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 			index: number;
 			blocking: boolean;
 			run: SpawnRun | undefined;
+			inheritedContext: InheritedContext | undefined;
 			progress: AgentProgress;
 		}> = [];
 		for (const [index, item] of spawnItems.entries()) {
@@ -1245,6 +1298,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 				index,
 				blocking: itemBlocking[index],
 				run,
+				inheritedContext: inheritedContexts[index],
 				progress: {
 					index,
 					id: agentId,
@@ -1306,6 +1360,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 					spawnParams: spawnParamsFor(params, spawn.item, defaultAgent),
 					agentId: spawn.agentId,
 					run: spawn.run,
+					inheritedContext: spawn.inheritedContext,
 					progress: spawn.progress,
 					ircEnabled,
 					buildDetails: buildAsyncDetails,
@@ -1344,6 +1399,16 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 			failedSchedules.length > 0
 				? ` Failed to schedule ${failedSchedules.length} spawn${failedSchedules.length === 1 ? "" : "s"}: ${failedSchedules.join("; ")}.`
 				: "";
+		const withSpawnNotes = (result: AgentToolResult<TaskToolDetails>): AgentToolResult<TaskToolDetails> => {
+			const droppedIds = droppedContexts.flatMap(index => {
+				const spawn = spawns[index];
+				const startedChild = spawn.blocking
+					? syncResults.some(result => result.id === spawn.agentId)
+					: started.some(child => child.agentId === spawn.agentId);
+				return startedChild ? [spawn.agentId] : [];
+			});
+			return appendSpawnNotes(result, droppedContextNote(droppedIds), advisory);
+		};
 		// Job lifecycle (proc://, expiry, agent://) rides the first spawn result only: later
 		// calls reuse it, and sessions that never spawn never pay for it.
 		const renderSpawnFeedback = (mixed: boolean): string => {
@@ -1374,35 +1439,19 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 					content: [{ type: "text", text: `Spawned agent \`${agentId}\`...` }],
 					details: buildAsyncDetails(),
 				});
-				return appendAdvisory(
-					{
-						content: [
-							{
-								type: "text",
-								text: renderSpawnFeedback(false),
-							},
-						],
-						details: buildAsyncDetails(),
-					},
-					advisory,
-				);
+				return withSpawnNotes({
+					content: [{ type: "text", text: renderSpawnFeedback(false) }],
+					details: buildAsyncDetails(),
+				});
 			}
 			onUpdate?.({
 				content: [{ type: "text", text: `Spawned ${started.length} agents...` }],
 				details: buildAsyncDetails(),
 			});
-			return appendAdvisory(
-				{
-					content: [
-						{
-							type: "text",
-							text: renderSpawnFeedback(false),
-						},
-					],
-					details: buildAsyncDetails(),
-				},
-				advisory,
-			);
+			return withSpawnNotes({
+				content: [{ type: "text", text: renderSpawnFeedback(false) }],
+				details: buildAsyncDetails(),
+			});
 		}
 
 		// Mixed call: the async jobs above already run detached; the blocking
@@ -1428,6 +1477,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 				index: spawn.index,
 				preAllocatedId: spawn.agentId,
 				run: spawn.run,
+				inheritedContext: spawn.inheritedContext,
 			})),
 			onItemProgress: onUpdate
 				? (index, progress) => {
@@ -1469,14 +1519,11 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 		const text = [merged.contentParts.join("\n\n"), spawnedSummary]
 			.filter(section => section.trim().length > 0)
 			.join("\n\n");
-		return appendAdvisory(
-			{
-				content: [{ type: "text", text: text.length > 0 ? text : "No results." }],
-				...(merged.isError ? { isError: true } : {}),
-				details: buildAsyncDetails(),
-			},
-			advisory,
-		);
+		return withSpawnNotes({
+			content: [{ type: "text", text: text.length > 0 ? text : "No results." }],
+			...(merged.isError ? { isError: true } : {}),
+			details: buildAsyncDetails(),
+		});
 	}
 
 	/**
@@ -1492,6 +1539,8 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 		agentId: string;
 		/** Run already started while the call streamed; the job adopts it instead of launching. */
 		run?: SpawnRun;
+		/** Parent tail captured at dispatch; the job hands it to the run it launches. */
+		inheritedContext?: InheritedContext;
 		progress: AgentProgress;
 		ircEnabled: boolean;
 		buildDetails: () => TaskToolDetails;
@@ -1504,6 +1553,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 			spawnParams,
 			agentId,
 			run,
+			inheritedContext,
 			progress,
 			ircEnabled,
 			buildDetails,
@@ -1585,6 +1635,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 					index: progress.index,
 					agentId,
 					detached: true,
+					inheritedContext,
 				}));
 				activeRun.attach({
 					signal: runSignal,
@@ -1743,6 +1794,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 					index: spawn.index,
 					agentId: spawn.preAllocatedId,
 					detached: false,
+					inheritedContext: spawn.inheritedContext,
 				});
 			run.attach({ signal, onUpdate });
 			return await run.result;
@@ -1821,6 +1873,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 						index: spawn.index,
 						agentId: spawn.preAllocatedId,
 						detached: false,
+						inheritedContext: spawn.inheritedContext,
 					});
 				run.attach({
 					signal: workerSignal,
@@ -1874,6 +1927,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 		launchTiming?: { invokedAt: number; acquiredAt: number },
 		onArtifactsRetained?: (cleanup: () => Promise<void>) => void,
 		tools?: TextTap,
+		inheritedContext?: InheritedContext,
 	): Promise<AgentToolResult<TaskToolDetails>> {
 		const startTime = Date.now();
 		const assignment = spawnAssignment(params);
@@ -1890,6 +1944,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 				...spawnModelFields(params),
 				...this.#resultParams(params),
 				...this.#effortParams(params),
+				...(inheritedContext ? { inheritedContext } : {}),
 				solutionSpace: params.solutionSpace,
 				...(params.tools?.length
 					? {

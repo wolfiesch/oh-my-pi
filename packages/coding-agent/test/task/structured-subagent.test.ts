@@ -14,6 +14,8 @@ import {
 import { getBundledModel } from "@oh-my-pi/pi-catalog/models";
 import { parseModelPattern } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
+import { AsyncJobManager } from "@oh-my-pi/pi-coding-agent/async/job-manager";
+import { getBundledAgent } from "@oh-my-pi/pi-coding-agent/task/agents";
 import { AuthStorage } from "@oh-my-pi/pi-coding-agent/session/auth-storage";
 import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import type { BeforeSubagentSpawnEvent } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/types";
@@ -26,6 +28,7 @@ import { AgentRegistry } from "@oh-my-pi/pi-coding-agent/registry/agent-registry
 import { AgentStorage } from "@oh-my-pi/pi-coding-agent/session/agent-storage";
 import * as sdkModule from "@oh-my-pi/pi-coding-agent/sdk";
 
+import { TaskTool } from "@oh-my-pi/pi-coding-agent/task";
 import * as discoveryModule from "@oh-my-pi/pi-coding-agent/task/discovery";
 import { createEvalCustomTools } from "@oh-my-pi/pi-coding-agent/task/eval-tools";
 import * as executorModule from "@oh-my-pi/pi-coding-agent/task/executor";
@@ -424,6 +427,171 @@ describe("structured subagent dispatch", () => {
 		expect(dispatched[1]?.steps).toHaveLength(2);
 		expect(dispatched[2]?.description).toBe("Refactor the auth flow");
 	});
+
+	describe("inherited parent context", () => {
+		const inheritedContext = { text: "parent decided to ship build 40cf59cf8a\n" };
+
+		async function dispatchedContext(
+			agent: AgentDefinition,
+			overrides: Partial<StructuredSubagentRequest> = {},
+		): Promise<executorModule.ExecutorOptions["inheritedContext"]> {
+			mockDiscovery(agent);
+			const dispatched: executorModule.ExecutorOptions[] = [];
+			vi.spyOn(executorModule, "runSubprocess").mockImplementation(async options => {
+				dispatched.push(options);
+				return result();
+			});
+			const settled = await runStructuredSubagent(
+				request({ agent: agent.name, inheritedContext, retainArtifacts: true, ...overrides }),
+			);
+			await fs.rm(settled.artifactsDir, { recursive: true, force: true });
+			return dispatched[0]?.inheritedContext;
+		}
+
+		it("reaches a task child", async () => {
+			expect(await dispatchedContext(AGENT)).toEqual(inheritedContext);
+		});
+
+		it("is withheld from an agent that declares inheritContext: false, as the bundled reviewers do", async () => {
+			expect(getBundledAgent("reviewer")?.inheritContext).toBe(false);
+			expect(getBundledAgent("security-reviewer")?.inheritContext).toBe(false);
+			expect(await dispatchedContext({ ...AGENT, inheritContext: false })).toBeUndefined();
+		});
+
+		it("is withheld from eval agent() spawns", async () => {
+			expect(await dispatchedContext(AGENT, { invocationKind: "eval" })).toBeUndefined();
+		});
+
+		it("reaches an isolated child under the parent's placeholders", async () => {
+			mockDiscovery(AGENT);
+			const parent = session({ config: { "task.isolation.enabled": true } });
+			parent.providerSecrets = {
+				obfuscate: (text: string) => text.replaceAll("40cf59cf8a", () => "$$BUILD_AB12:L$$"),
+				deobfuscate: (text: string) => text.replaceAll("$$BUILD_AB12:L$$", "40cf59cf8a"),
+			} as never;
+			let dispatched: executorModule.ExecutorOptions["inheritedContext"];
+			vi.spyOn(isolationRunner, "prepareIsolationContext").mockResolvedValue({ repoRoot: "/tmp" } as never);
+			vi.spyOn(isolationRunner, "runIsolatedSubprocess").mockImplementation(async ({ baseOptions }) => {
+				dispatched = baseOptions.inheritedContext;
+				// A failed run skips the merge, which needs a real repository.
+				return { ...result(), exitCode: 1, error: "agent failed" };
+			});
+			const settled = await runStructuredSubagent(
+				request({ session: parent, inheritedContext, isolation: { requested: true }, retainArtifacts: true }),
+			);
+			await fs.rm(settled.artifactsDir, { recursive: true, force: true });
+			expect(dispatched).toEqual({
+				text: "parent decided to ship build $$BUILD_AB12:L$$\n",
+			});
+		});
+	});
+
+	it.each([
+		{ setting: true, flagged: true, withheld: false, inherits: true },
+		{ setting: false, flagged: true, withheld: false, inherits: false },
+		{ setting: true, flagged: false, withheld: false, inherits: false },
+		// The advisor's session: its context reader is the primary's transcript.
+		{ setting: true, flagged: true, withheld: true, inherits: false },
+	])(
+		"task tool: setting=$setting flagged=$flagged withheld=$withheld → child inherits=$inherits",
+		async ({ setting, flagged, withheld, inherits }) => {
+			mockDiscovery();
+			const dispatched: executorModule.ExecutorOptions[] = [];
+			vi.spyOn(executorModule, "runSubprocess").mockImplementation(async options => {
+				dispatched.push(options);
+				return result();
+			});
+			const parent = {
+				...session({ settings: Settings.isolated({ "task.inheritContext": setting, "async.enabled": false }) }),
+				getContextMessages: () => [{ role: "user", content: "The codeword is PLUM-7731.", timestamp: 0 }],
+				withholdInheritedContext: withheld,
+			} as unknown as ToolSession;
+			const tool = await TaskTool.create(parent);
+			expect(JSON.stringify(tool.parameters.toJsonSchema()).includes('"inheritContext"')).toBe(setting && !withheld);
+			await tool.execute("tc-inherit", {
+				context: "Shared background.",
+				tasks: [
+					{
+						agent: "worker",
+						name: "Worker",
+						task: "Report.",
+						solutionSpace: "one fix: report given",
+						...(flagged ? { inheritContext: true } : {}),
+					},
+				],
+			});
+			expect(dispatched).toHaveLength(1);
+			expect(dispatched[0]?.inheritedContext?.text.includes("PLUM-7731") ?? false).toBe(inherits);
+		},
+	);
+	it.each([true, false])(
+		"marks agents that ignore inheritContext only while the item flag exists (setting=%p)",
+		async setting => {
+			mockDiscovery({ ...AGENT, inheritContext: false });
+			const tool = await TaskTool.create(
+				session({ settings: Settings.isolated({ "task.inheritContext": setting }) }) as unknown as ToolSession,
+			);
+			expect(tool.description.includes("(ignores inheritContext): Test worker")).toBe(setting);
+		},
+	);
+	it.each(["sync", "async", "mixed"] as const)(
+		"tells the parent which flagged children started without its conversation (mode=%s)",
+		async mode => {
+			const asyncEnabled = mode !== "sync";
+			mockDiscovery();
+			// A real run reports the id and index it was dispatched under.
+			vi.spyOn(executorModule, "runSubprocess").mockImplementation(async options => ({
+				...result(),
+				index: options.index,
+				id: options.id,
+			}));
+			const manager = asyncEnabled ? new AsyncJobManager({ onJobComplete: () => {} }) : undefined;
+			const run = async (messages: unknown[]) => {
+				const parent = {
+					...session({
+						settings: Settings.isolated({ "task.inheritContext": true, "async.enabled": asyncEnabled }),
+						sessionAgents: mode === "mixed" ? [{ ...AGENT, name: "blocking-worker", blocking: true }] : [],
+					}),
+					asyncJobManager: manager,
+					// A fact, not a nudge: it must survive the advisory opt-out.
+					suppressSpawnAdvisory: true,
+					getContextMessages: () => messages,
+				} as unknown as ToolSession;
+				const tool = await TaskTool.create(parent);
+				const executed = await tool.execute("tc-inherit", {
+					context: "Shared background.",
+					tasks: [
+						// Unnamed: the note must name the id the parent sees, not the item's position.
+						{
+							agent: mode === "mixed" ? "blocking-worker" : "worker",
+							task: "Report.",
+							solutionSpace: "one fix",
+							inheritContext: true,
+						},
+						{ agent: "worker", name: "Plain", task: "Report.", solutionSpace: "one fix" },
+					],
+				});
+				const details = executed.details!;
+				const ids = [0, 1].map(
+					index =>
+						(details.progress ?? details.results).find(entry => entry.index === index)?.id ?? `missing-${index}`,
+				);
+				await Promise.all(ids.map(id => manager?.getJob(id)?.promise));
+				return { ids, text: executed.content.map(part => (part.type === "text" ? part.text : "")).join("\n") };
+			};
+			try {
+				const dropped = await run([]);
+				const note = dropped.text.split("\n").find(line => line.includes("started without your conversation"));
+				expect(note).toContain(`\`${dropped.ids[0]}\``);
+				expect(note).not.toContain(dropped.ids[1]);
+				expect(note).toContain("so it had only its brief.");
+				const inherited = await run([{ role: "user", content: "The codeword is PLUM-7731.", timestamp: 0 }]);
+				expect(inherited.text).not.toContain("started without your conversation");
+			} finally {
+				await manager?.dispose({ timeoutMs: 1000 });
+			}
+		},
+	);
 
 	it("reuses a cached output manager across concurrent allocations and sanitizes artifact ids", async () => {
 		mockDiscovery();

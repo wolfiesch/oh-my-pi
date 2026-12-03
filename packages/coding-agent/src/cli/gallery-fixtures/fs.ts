@@ -193,10 +193,10 @@ export const fsFixtures: Record<string, GalleryFixture> = {
 			content: [
 				{
 					type: "text",
-					text: "Created packages/coding-agent/test/parse-sel.test.ts (17 lines, 412 bytes).",
+					text: `Successfully wrote ${Buffer.byteLength(writtenContent)} bytes to packages/coding-agent/test/parse-sel.test.ts`,
 				},
 			],
-			details: {},
+			details: { fileChange: { operation: "create", added: 15, removed: 0 } },
 		},
 		errorResult: {
 			isError: true,

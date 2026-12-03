@@ -150,9 +150,10 @@ function listRows(
 		const selected = i === body.selected;
 		const cursor = selected && body.focused ? cursorGlyph : " ";
 		if (row.name === undefined) {
-			let line = ` ${cursor} ${theme.style(selected ? "accent" : "dim", "+ New agent…")}`;
-			if (row.id === hover) line = theme.bg("selectedBg", line);
-			lines.push(truncate(line, width));
+			let line = truncate(` ${cursor} ${theme.style(selected ? "accent" : "dim", "+ New agent…")}`, width);
+			if (selected || row.id === hover)
+				line = theme.bgFill("selectedBg", line + " ".repeat(Math.max(0, width - visibleWidth(line))));
+			lines.push(line);
 			continue;
 		}
 		const dot = row.disabled
@@ -171,7 +172,8 @@ function listRows(
 		if (rightWidth > 0 && lineWidth + rightWidth + 2 <= width)
 			line = `${line}${" ".repeat(width - lineWidth - rightWidth - 1)}${right}`;
 		line = truncate(line, width);
-		if (row.id === hover) line = theme.bg("selectedBg", line + " ".repeat(Math.max(0, width - visibleWidth(line))));
+		if (selected || row.id === hover)
+			line = theme.bgFill("selectedBg", line + " ".repeat(Math.max(0, width - visibleWidth(line))));
 		lines.push(line);
 	}
 	while (lines.length < rows - DETAIL_ROWS) lines.push("");

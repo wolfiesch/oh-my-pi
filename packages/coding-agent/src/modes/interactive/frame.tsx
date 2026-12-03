@@ -300,10 +300,16 @@ export class AppFrame {
 			return;
 		}
 		const placement = computed(() => shapePlacement(composerShape(this.#shape()), this.composer.completing()));
-		const line = createStatusLine({ settings: statusLine.settings, facts: statusLine.facts, placement });
+		const line = createStatusLine({
+			settings: statusLine.settings,
+			facts: statusLine.facts,
+			placement,
+			native: this.shell.native,
+		});
 		this.composer.setStatus(line.chrome.composerStatus);
 		this.#statusPreview = line.preview;
 		this.#statusPanel.set(line.panel);
+		this.#statusSecondary.set(line.secondary);
 		const click = (action: ComposerBarAction) => (live ? { click: action } : undefined);
 		const facts = composerFacts({ settings: statusLine.settings, facts: statusLine.facts, click });
 		// Facts change every token; the chip rebuilds only when the mark itself does.
@@ -451,6 +457,7 @@ export class AppFrame {
 	}
 
 	readonly #statusPanel = signal<JSXNode>(undefined);
+	readonly #statusSecondary = signal<JSXNode>(undefined);
 	/**
 	 * The composer's dictation control while speech-to-text is on; undefined when it is off (no
 	 * control). The interactive mode follows its speech-to-text state here.
@@ -572,6 +579,8 @@ export class AppFrame {
 			<col key="composer">
 				{/* A waiting tool approval shares the composer's column, over the editor that takes its typing. */}
 				{dock.slot("approval").view}
+				{/* The optional second status row, directly above the editor. */}
+				{() => this.#statusSecondary()}
 				{() => this.editorArea() ?? this.composer.node}
 				{/* Tern draws omp's composer with its own bar: the terminal status bar is the terminal's. */}
 				{() => (this.shell.native() ? undefined : this.#statusPanel())}

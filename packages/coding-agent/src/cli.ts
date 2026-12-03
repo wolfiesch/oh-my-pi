@@ -583,7 +583,7 @@ export async function runCli(argv: string[]): Promise<void> {
 		]);
 		// --help and --version are handled by run() directly; --license returned above.
 		// Everything else that isn't a known subcommand routes to "launch".
-		const resolved = resolveCliArgv(resolvedArgv);
+		const resolved = resolveCliArgv(resolvedArgv, process.env.TERM_PROGRAM === "tern" && !!process.env.TERN_PANE);
 		if ("error" in resolved) {
 			process.stderr.write(`error: ${resolved.error}\n`);
 			process.exitCode = 1;

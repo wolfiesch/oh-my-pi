@@ -5,6 +5,13 @@ import contextNotesDescription from "../prompts/tools/context-notes.md" with { t
 import contextNotesTextDescription from "../prompts/tools/context-notes-text.md" with { type: "text" };
 import newContextDescription from "../prompts/tools/new-context.md" with { type: "text" };
 import {
+	type ContextLiveStateSources,
+	captureContextLiveState,
+	getContextLiveState,
+	recordContextLiveState,
+} from "../session/context-live-state";
+import { recordContextLiveStateReadComparison } from "../session/context-live-state-telemetry";
+import {
 	CONTEXT_NOTES_ENTRY_TYPE,
 	type ContextNotesEntry,
 	getContextNotes,
@@ -24,9 +31,20 @@ interface ContextNotesToolDetails {
 	entryId?: string;
 	text: string;
 	bytes?: number;
+	/** Live state OMP read for this call; omitted when there is none. */
+	liveState?: string;
 }
 
 type ExperimentalContextSessionManager = NonNullable<ToolSession["sessionManager"]>;
+
+function liveStateSources(session: ToolSession, manager: ExperimentalContextSessionManager): ContextLiveStateSources {
+	return {
+		agentId: session.getAgentId?.(),
+		agentRegistry: session.agentRegistry,
+		artifactsDir: manager.getArtifactsDir?.(),
+		branch: manager.getBranch(),
+	};
+}
 
 /** The session journal when experimental context management may use it, else why not. */
 function resolveExperimentalContextSession(session: ToolSession): ExperimentalContextSessionManager | string {
@@ -81,10 +99,25 @@ export class ContextNotesTool implements AgentTool<typeof contextNotesSchema, Co
 		const manager = getExperimentalContextSession(this.session);
 		throwIfAborted(signal);
 		if (params.text === undefined) {
-			const notes = getContextNotes(manager.getBranch());
+			const sources = liveStateSources(this.session, manager);
+			const notes = getContextNotes(sources.branch);
+			const notesText = notes?.text ?? "No context notes are stored for this session branch.";
+			// Read fresh and shown only: journaling it here would move the injected notebook.
+			const liveState = await captureContextLiveState(sources, signal, "read");
+			throwIfAborted(signal);
+			if (liveState !== undefined) {
+				const saved = getContextLiveState(sources.branch);
+				recordContextLiveStateReadComparison(
+					saved === undefined ? "uninitialized" : liveState === saved.text ? "match" : "changed",
+				);
+			}
+			const details: ContextNotesToolDetails = notes
+				? { entryId: notes.entryId, text: notes.text }
+				: { entryId: undefined, text: "" };
+			if (!liveState) return { content: [{ type: "text", text: notesText }], details };
 			return {
-				content: [{ type: "text", text: notes?.text ?? "No context notes are stored for this session branch." }],
-				details: notes ? { entryId: notes.entryId, text: notes.text } : { entryId: undefined, text: "" },
+				content: [{ type: "text", text: `## Live state\n${liveState}\n\n## Agent notes\n${notesText}` }],
+				details: { ...details, liveState },
 			};
 		}
 
@@ -102,7 +135,10 @@ export class ContextNotesTool implements AgentTool<typeof contextNotesSchema, Co
 			throw new ToolError("Saving experimental context notes requires a journal that tracks branch navigation.");
 		}
 		const branchLeafId = manager.getBranch().at(-1)?.id;
-		await manager.ensureOnDisk();
+		const [liveState] = await Promise.all([
+			captureContextLiveState(liveStateSources(this.session, manager), signal, "save"),
+			manager.ensureOnDisk(),
+		]);
 		throwIfAborted(signal);
 		// Re-resolving also rejects a disposed session or a journal that changed owner while saving.
 		if (
@@ -116,10 +152,12 @@ export class ContextNotesTool implements AgentTool<typeof contextNotesSchema, Co
 
 		const data: ContextNotesEntry = { version: 1, text: params.text };
 		const entryId = manager.appendCustomEntry(CONTEXT_NOTES_ENTRY_TYPE, data);
+		// The notebook moves to this save, so its live state refreshes at no extra cache cost.
+		if (liveState !== undefined) recordContextLiveState(manager, liveState);
 		await manager.flush();
 		return {
 			content: [{ type: "text", text: "Context notes saved." }],
-			details: { entryId, text: params.text, bytes },
+			details: liveState ? { entryId, text: params.text, bytes, liveState } : { entryId, text: params.text, bytes },
 		};
 	}
 }

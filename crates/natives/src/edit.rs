@@ -223,6 +223,8 @@ pub struct EditFileOutcome {
 	pub op:                 String,
 	pub move_to:            Option<String>,
 	pub diff:               String,
+	/// Lines in a readable file before a whole-file delete.
+	pub deleted_lines:      Option<u32>,
 	pub first_changed_line: Option<u32>,
 	pub old_text:           Option<String>,
 	pub new_text:           Option<String>,
@@ -749,6 +751,7 @@ impl EditSession {
 						op:                 file.op.as_str().to_owned(),
 						move_to:            file.move_to.map(|p| p.to_string_lossy().into_owned()),
 						diff:               file.diff,
+						deleted_lines:      file.deleted_lines,
 						first_changed_line: file.first_changed_line,
 						old_text:           file.old_text,
 						new_text:           file.new_text,

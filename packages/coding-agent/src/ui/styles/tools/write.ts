@@ -1,7 +1,7 @@
 /**
  * `write`: the file in a muted rounded frame tinted by state, headed
- * `✎ Write: icon path · N lines · made executable!` (the spinner while
- * working; no glyph while the call's spinner is stopped). The call follows
+ * `✎ Create: icon path ⟦+N⟧` or `✎ Write: icon path ⟦+N/-M⟧` after
+ * success (with an executable chip when relevant; a spinner while
  * the streaming content (the last {@link STREAM_ROWS} lines while
  * collapsed, `streaming` in the bottom edge until the args are final); the
  * result shows the first {@link PREVIEW_ROWS} lines then `… N more lines`,
@@ -15,12 +15,13 @@ import type { UiNode } from "@oh-my-pi/pi-tui";
 import { type Block, EMPTY_BLOCK, type PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { highlightCode } from "@oh-my-pi/pi-tui/text/highlight";
 import { languageFromPath } from "@oh-my-pi/pi-tui/text/lang";
-import { replaceTabs, truncate, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
+import { replaceTabs, truncate, truncateMiddle, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
 import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
 import type { TspSpan } from "@oh-my-pi/pi-wire";
 import { formatDuration } from "@oh-my-pi/pi-utils";
+import type { WriteToolDetails } from "../../../tools/details/write";
 import { nodePlain, nodeStyle } from "./agent-common";
-import { diagnosticsRows, fileLink, sectionDiagnostics, wrapGutterRow } from "./file-common";
+import { diagnosticsRows, fileLink, lineChangeBadge, sectionDiagnostics, wrapGutterRow } from "./file-common";
 import { bracketed, expandHint, frameInner, frameRows, isActive, spinnerGlyph, statusIcon } from "./frame";
 import { defineToolLook, type ToolProps, toolProps } from "./look";
 
@@ -47,6 +48,7 @@ interface WriteTerm {
 	/** The head spins (the call's args are still streaming in). */
 	readonly spinning?: boolean;
 	readonly executable?: boolean;
+	readonly fileChange?: WriteToolDetails["fileChange"];
 }
 
 /** An error message as a detail line: `Error:` dropped, cut, two cells in. */
@@ -103,14 +105,23 @@ function fileHead(cx: PaintContext, props: ToolProps, term: WriteTerm): string {
 	const rawPath = term.path ?? "";
 	const lang = languageFromPath(rawPath);
 	const icon = theme.fg("muted", theme.symbols.langIcon(term.call ? (lang ?? "text") : lang));
-	let description = `${icon} ${rawPath ? fileLink(cx, theme.fg("accent", rawPath), term.link) : theme.fg("toolOutput", "…")}`;
-	if (!term.call && !failed) {
+	const finished = !term.call && !failed;
+	const change = finished && !isActive(props) && props.status !== "cancelled" ? term.fileChange : undefined;
+	const verb = change?.operation === "create" ? "Create" : "Write";
+	const title = `${glyph ? `${glyph} ` : ""}${theme.fg("accent", verb)}: `;
+	const badge = change ? lineChangeBadge(theme, change.added, change.removed) : "";
+	const executable =
+		finished && term.executable ? `${theme.fg("dim", " · ")}${theme.fg("success", "made executable!")}` : "";
+	// The top edge leaves `╭─── ` and ` ╮`; keep the change badge beside a long path.
+	const shownPath = badge
+		? truncateMiddle(rawPath, Math.max(1, cx.width - 7 - visibleWidth(`${title}${icon} ${badge}${executable}`)))
+		: rawPath;
+	let description = `${icon} ${rawPath ? fileLink(cx, theme.fg("accent", shownPath), term.link) : theme.fg("toolOutput", "…")}`;
+	if (finished && !change) {
 		const lines = props.meta?.[0];
-		if (lines !== undefined) description += theme.fg("dim", ` · ${typeof lines === "string" ? lines : ""}`);
-		if (term.executable) description += `${theme.fg("dim", " · ")}${theme.fg("success", "made executable!")}`;
+		if (typeof lines === "string") description += theme.fg("dim", ` · ${lines}`);
 	}
-	const title = `${theme.fg("accent", "Write")}: ${theme.fg("muted", description)}`;
-	return glyph ? `${glyph} ${title}` : title;
+	return `${title}${theme.fg("muted", `${description}${badge ? "" : executable}`)}${badge}${badge ? executable : ""}`;
 }
 
 function paintWrite(node: UiNode, cx: PaintContext): Block {

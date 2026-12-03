@@ -5,8 +5,11 @@ import { fullscreenMenuView } from "../../../../src/modes/controllers/selector-v
 import { nativeShell } from "../../../helpers/native-shell";
 import { Effort } from "@oh-my-pi/pi-ai";
 import { buildModel } from "@oh-my-pi/pi-catalog/build";
-import type { UiEvent } from "@oh-my-pi/pi-tui";
+import { createRoot, resolveChildren, type UiEvent, type UiNode, untrack } from "@oh-my-pi/pi-tui";
 import { bubbleEvent } from "@oh-my-pi/pi-tui/dispatch";
+import { paintNode } from "@oh-my-pi/pi-tui/term/paint";
+import { stripEscapes } from "@oh-my-pi/pi-tui/text/ansi";
+import { corpusEnvironment } from "@oh-my-pi/pi-tui/testing/corpus";
 import type { ModelBrowserSource } from "../../../../src/modes/view-model/overlays/model-browser";
 import {
 	AgentsHub,
@@ -177,6 +180,70 @@ test("model preview reuses only the current selection and settings revision, inc
 	ui.node("picker");
 	expect(resolved).toEqual(["dev", "scout", "scout", "dev", "scout", "scout"]);
 });
+
+/** The hub's painted rows at `width` after selecting `item` (when given) and the selectedBg SGR. */
+async function paintHub(width: number, item?: string): Promise<{ rows: readonly string[]; background: string }> {
+	const env = corpusEnvironment("dark");
+	let loaded: Promise<void> = Promise.resolve();
+	let nodes!: () => readonly UiNode[];
+	const dispose = createRoot(release => {
+		nodes = resolveChildren(
+			untrack(() => (
+				<AgentsHub
+					deps={deps("normal")}
+					rows={() => 30}
+					onCancel={() => {}}
+					ref={hub => {
+						loaded = hub.reload();
+					}}
+				/>
+			)),
+		);
+		return release;
+	});
+	try {
+		await loaded;
+		const root = nodes()[0]!;
+		if (item) bubbleEvent([root], { key: "", mods: [], type: "select", item } as unknown as UiEvent);
+		return {
+			rows: paintNode(env, root, width).rows,
+			background: env.theme().bg("selectedBg", "").replace("\x1b[49m", ""),
+		};
+	} finally {
+		dispose();
+	}
+}
+
+/** The painted background span of one body row must reach the body's right edge, through resets. */
+function expectFullRowBackground(line: string, background: string): void {
+	const start = line.indexOf(background);
+	expect(start).toBeGreaterThanOrEqual(0);
+	const painted = line.slice(start + background.length).split("\x1b[49m")[0]!;
+	const body = stripEscapes(line).split("│")[2]!;
+	expect(Bun.stringWidth(painted)).toBe(Bun.stringWidth(body) - 2);
+	for (const afterReset of painted.split(/\x1b\[(?:0)?m/).slice(1))
+		expect(afterReset.startsWith(background)).toBe(true);
+}
+
+const bodyRow = (rows: readonly string[], text: string): string =>
+	rows.find(row => stripEscapes(row).split("│")[2]?.includes(text))!;
+
+for (const width of [200, 40]) {
+	test(`the selected agent row is painted across the body at width ${width}`, async () => {
+		let { rows, background } = await paintHub(width);
+		expectFullRowBackground(bodyRow(rows, " dev"), background);
+		expect(bodyRow(rows, " ü-user")).not.toContain(background);
+		if (width === 40) expect(stripEscapes(bodyRow(rows, " dev"))).toContain("…");
+
+		({ rows, background } = await paintHub(width, "agent:bundled:scout"));
+		expect(bodyRow(rows, " dev")).not.toContain(background);
+		expectFullRowBackground(bodyRow(rows, " scout"), background);
+
+		({ rows, background } = await paintHub(width, "new"));
+		expect(bodyRow(rows, " scout")).not.toContain(background);
+		expectFullRowBackground(bodyRow(rows, "+ New"), background);
+	});
+}
 
 pickerSuite({
 	dir: "overlays/agents-hub",

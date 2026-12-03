@@ -127,6 +127,35 @@ if (!Bun.env.PI_UI_SCREEN_RUNNER) {
 		expect(ui.node("card", "ma").p.collapsed).toBe(true);
 	});
 
+	test("a step caption describes as muted emphasis above its request's usage row", () => {
+		const group = new ReadGroup();
+		for (const id of ["a", "b"]) {
+			group.updateArgs({ path: `/tmp/${id}.ts` }, id);
+			group.updateResult(result(id), false, id);
+		}
+		const firstAt = new Date(2026, 0, 2, 3, 4, 5).getTime();
+		const secondAt = firstAt + 1000;
+		group.attachUsage(["a"], USAGE, 1000, 500, firstAt);
+		group.attachUsage(["b"], USAGE, 1000, 500, secondAt);
+		const env = corpusEnvironment("dark");
+		const holder = createRoot(
+			() => (<col>{ReadGroupBlock({ group }) as unknown as JSXNode}</col>) as unknown,
+		) as UiNode;
+		const block = (): UiNode => {
+			const child = holder.children()[0];
+			if (!isUiNode(child)) throw new Error("read group: block must be one node");
+			return child;
+		};
+		expect(JSON.stringify(describeTree(block(), env))).not.toContain("omp.usage.step");
+
+		expect(group.setUsageSummary(secondAt + 1, "Nobody owns this")).toBe(false);
+		expect(group.setUsageSummary(secondAt, "  Read the second module  ")).toBe(true);
+		const native = JSON.stringify(describeTree(block(), env));
+		expect(native).toContain('"role":"omp.usage.step"');
+		expect(native).toMatch(/"s":"muted em","t":"Read the second module"|"t":"Read the second module","s":"muted em"/);
+		expect(native).not.toContain("Nobody owns this");
+	});
+
 	const files = fs.existsSync(CASE_DIR)
 		? fs
 				.readdirSync(CASE_DIR)

@@ -16,6 +16,8 @@ import {
 	cfgStatusLineLeftSegments,
 	cfgStatusLinePreset,
 	cfgStatusLineRightSegments,
+	cfgStatusLineSecondaryLeftSegments,
+	cfgStatusLineSecondaryRightSegments,
 	cfgStatusLineSegmentOptions,
 	cfgStatusLineSeparator,
 	cfgStatusLineSessionAccent,
@@ -31,7 +33,12 @@ import { cfgGoalStatusInFooter } from "../goals/settings";
  * fixtures) still render; a live `AgentSession` satisfies it structurally.
  */
 export type StatusLineHostSession = StatusLineSession &
-	Partial<Pick<AgentSession, "settings" | "modelRegistry" | "sessionId" | "fetchUsageReports">>;
+	Partial<
+		Pick<
+			AgentSession,
+			"settings" | "modelRegistry" | "sessionId" | "fetchUsageReports" | "getWakeups" | "subscribeWakeups"
+		>
+	>;
 
 /** Application policy and runtime services consumed by the portable status renderer. */
 export const statusLineHost: StatusLineHost<StatusLineHostSession> = {
@@ -39,6 +46,8 @@ export const statusLineHost: StatusLineHost<StatusLineHostSession> = {
 		preset: cfgStatusLinePreset.get(settings),
 		leftSegments: cfgStatusLineLeftSegments.get(settings),
 		rightSegments: cfgStatusLineRightSegments.get(settings),
+		secondaryLeftSegments: cfgStatusLineSecondaryLeftSegments.get(settings),
+		secondaryRightSegments: cfgStatusLineSecondaryRightSegments.get(settings),
 		separator: cfgStatusLineSeparator.get(settings),
 		showHookStatus: cfgStatusLineShowHookStatus.get(settings),
 		segmentOptions: cfgStatusLineSegmentOptions.get(settings),
@@ -74,4 +83,6 @@ export const statusLineHost: StatusLineHost<StatusLineHostSession> = {
 	},
 	computeCompactionBoundaries: (session, contextWindow, model) =>
 		getSessionCompactionBoundaries(session.settings ?? settings, contextWindow, model),
+	getWakeups: session => session.getWakeups?.() ?? null,
+	subscribeWakeups: (session, listener) => session.subscribeWakeups?.(listener) ?? (() => {}),
 };

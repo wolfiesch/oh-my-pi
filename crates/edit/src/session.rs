@@ -99,6 +99,8 @@ pub struct FileOutcome {
 	pub op:                 FileOp,
 	pub move_to:            Option<PathBuf>,
 	pub diff:               String,
+	/// Lines in a readable file before a whole-file delete.
+	pub deleted_lines:      Option<u32>,
 	pub first_changed_line: Option<u32>,
 	pub old_text:           Option<String>,
 	pub new_text:           Option<String>,
@@ -458,6 +460,13 @@ impl Session {
 				&& source_parses(&file.before, &file.display)
 				&& !source_parses(&file.after, &file.display);
 
+			let deleted_lines = if file.op == FileOp::Delete {
+				file.before_raw
+					.as_deref()
+					.and_then(|text| u32::try_from(strip_bom(text).1.lines().count()).ok())
+			} else {
+				None
+			};
 			let old_text = if file.op == FileOp::Create {
 				None
 			} else {
@@ -476,6 +485,7 @@ impl Session {
 				op: file.op,
 				move_to: file.move_to.as_ref().map(|m| m.location.writer_path()),
 				diff: file.diff.clone(),
+				deleted_lines,
 				first_changed_line: file.first_changed_line,
 				old_text,
 				new_text,

@@ -49,6 +49,28 @@ describe("EventController finalizes assistant block when tool-call args stream",
 		expect(streaming.finalized.peek()).toBe(finalized);
 	});
 
+	it("counts only committed file changes in the final answer", async () => {
+		const message = assistantMessage([{ type: "text", text: "done" }]);
+		const { controller, streaming } = createFixture(message);
+		for (const isError of [false, true]) {
+			await controller.handleEvent({
+				type: "message_end",
+				message: {
+					role: "toolResult",
+					toolName: "write",
+					toolCallId: `write-${isError}`,
+					content: [],
+					details: { fileChange: { operation: "update", added: 2, removed: 1 } },
+					isError,
+					timestamp: message.timestamp,
+				},
+			});
+		}
+		await controller.handleEvent({ type: "message_end", message });
+		expect(streaming.turnUsage.peek()?.lineChanges).toEqual({ added: 2, removed: 1 });
+		controller.dispose();
+	});
+
 	it("emits the per-turn usage row with the turn's local timestamp at message_end", async () => {
 		cfgDisplayShowTokenUsage.set(settings, true);
 		const message = assistantMessage([{ type: "text", text: "done" }], {

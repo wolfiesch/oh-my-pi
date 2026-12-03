@@ -16,6 +16,7 @@ import {
 	type SessionNotification,
 } from "@oh-my-pi/pi-utils/acp";
 import { ProviderHttpError } from "../../error/classes";
+import { ProviderResponseError } from "../../error/provider";
 import type {
 	AntigravityCliCheckpoint,
 	Context,
@@ -822,6 +823,15 @@ export class AgyHost implements ProviderSessionState {
 		const exhausted = this.#held && quotaNotice(FINAL_NOTICE, this.#held.text);
 		if (exhausted) {
 			this.#fail(rateLimitError(exhausted));
+			return;
+		}
+		if (response.stopReason === "refusal") {
+			this.#fail(
+				new ProviderResponseError("Antigravity CLI refused the request", {
+					provider: "antigravity-cli",
+					kind: "content-blocked",
+				}),
+			);
 			return;
 		}
 		this.#releaseHeld(writer);

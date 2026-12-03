@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added `executeShellStdout`, a one-shot shell run that delivers stdout as raw, undecoded bytes, discards stderr, and resolves a cancelled or timed-out run only after its processes have terminated
+
 ## [19.4.1] - 2026-12-01
 
 ### Breaking Changes

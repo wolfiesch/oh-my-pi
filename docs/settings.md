@@ -555,6 +555,7 @@ Existing configs are migrated automatically when loaded. Retired backend selecto
 | `cycleOrder`           | array   | `["smol","default","slow"]` | Chat roles cycled by the model switcher.                                                                                                                                                                                                                                                                                                                |
 | `enabledModels`        | array   | `[]`                        | Allow-list of models; supports [path-scoped entries](#path-scoped-arrays). Empty means all available models.                                                                                                                                                                                                                                            |
 | `disabledProviders`    | array   | `[]`                        | Disabled model/discovery providers; supports [path-scoped entries](#path-scoped-arrays). See [above](#provider-and-source-disabling).                                                                                                                                                                                                                   |
+| `disabledModels`       | array   | `[]`                        | Deny-list of lowercase `provider/modelId` globs removed from the catalog everywhere: picker, `omp models`, role resolution, and fallback chains. Patterns never match a bare id; use `**/` to cross the `/` in nested ids (`openrouter/anthropic/…`). A `!` prefix re-admits matches and the last matching entry wins: `["**/*claude*", "!anthropic/**"]`. Applied when the catalog is composed, so a change takes effect in new sessions. |
 | `includeModelInPrompt` | boolean | `true`                      | Include the active model name in the system prompt.                                                                                                                                                                                                                                                                                                     |
 
 See [Models](./models.md) for the `models.yml` schema and custom-provider definitions.
@@ -1058,6 +1059,8 @@ tui:
 
 For a custom status line, set `statusLine.preset: custom` and configure `statusLine.leftSegments`, `statusLine.rightSegments`, and `statusLine.segmentOptions`. Include `status` in either segment list to render extension statuses registered through `ctx.ui.setStatus()`, ordered by key and joined inline; in the ANSI-rendered status bar, statuses that set their own foreground colour keep it and plain ones use the accent colour (the native Rex/Tern status line still draws them in the accent colour). Set `statusLine.showHookStatus: false` to suppress the same statuses in the footer.
 
+Set `statusLine.secondaryLeftSegments` or `statusLine.secondaryRightSegments` for an optional row immediately above the editor, with any preset. For example, `secondaryLeftSegments: [usage]` puts the quota meters there. The row is hidden when none of its configured segments have anything to show.
+
 The `path` segment abbreviates the home directory to `~`. On Windows, shared path formatting recognizes both the long home name and its existing 8.3 aliases (such as `ADMINI~1`), including in tool labels and error text. Only the home prefix is abbreviated; remaining path components keep their spelling, and formatting does not change the working directory or environment. Set `statusLine.segmentOptions.path.abbreviate: false` to keep the full path in the status line.
 
 The `usage` segment (in the `full` and `nerd` presets) shows the active account's subscription quota windows (`5h 2% (4h 47m)`) and, when the account has saved resets, a `✦ 2 exp 12d 5h` badge. Set `statusLine.segmentOptions.usage.showResetCredits: false` to hide the badge and keep the windows. It shows nothing for accounts without a quota report.
@@ -1066,11 +1069,29 @@ The `pi` segment tags the brand with the active named profile (`π-work`; see [P
 
 The `model` segment shows the model's display name. Set `statusLine.segmentOptions.model.showProvider: true` to prefix the provider id (`anthropic/Opus 4.8`), which tells apart identically named models served through different providers or gateways. Set `statusLine.segmentOptions.model.display` to `id` for the exact model id, or `full` for the id followed by the display name in parentheses when they differ (default `name`). Like the default label, `full` drops a leading `Claude ` from the display name (`claude-opus-4-8 (Opus 4.8)`). Set `statusLine.segmentOptions.model.maxLength` to cut longer labels at that many columns, ending in `…`.
 
+With several accounts logged in, set `statusLine.segmentOptions.usage.layout: accounts` to show a meter for every account instead:
+
+```yaml
+statusLine:
+  segmentOptions:
+    usage:
+      layout: accounts
+      providers: [anthropic, openai-codex] # default: the active model's provider
+      bar: blocks # blocks (default), spark, or none for plain percents
+      countdown: all # all (default), spent, or none
+      resets: expiring # always, expiring (default), or never
+      labels: { anthropic: Claude, "me@example.com": W }
+```
+
+Each meter fills to the account's most-used 5-hour, daily, weekly, or supported subscription-monthly window. Model-specific counters count only for a model that uses them. A full meter means the account is spent, and the current account is bracketed. Reset countdowns are dim while the account has room and use the meter's color once it is spent (`45m`, `28h`, `6d`; hours up to a day and a half). `countdown: spent` shows countdowns only for spent accounts. In Tern, hovering the segment lists each account's percent and local reset time. Accounts without a supported window, such as a free Codex plan's 30-day allowance, are left out. `labels` overrides names by provider id, account email, or account id. By default, saved resets appear in this layout only when some expire within 7 days. `resets: always` shows them regardless of expiration, and `showResetCredits: false` hides them in either layout.
+
 The `cost` segment shows recorded session costs. For an active provider/model with scheduled pricing, it appends `↑` during peak hours or `↓` off-peak, refreshing at boundaries even while idle. The arrow reflects the current tariff, not past spending; flat-price models and explicit cost overrides have no arrow. See [usage costs and time-based pricing](models.md#usage-costs-and-time-based-pricing) for the UTC schedule and estimation semantics.
 
 The `cache` segment (in the `full` and `nerd` presets) shows before you send whether the next message reads the prompt cache: a dim database glyph while it does, struck through in the warning colour once the entry expired, omp's warm refresh missed it, the context was compacted, or the model, thinking level, tools, system prompt or cache retention changed. The Unicode symbol preset draws `●`/`⊘`, ASCII `cache`/`!cache`. It is hidden when nothing has used the cache yet, the model declares no cache lifetime, or the session is a subagent's; entries a provider keeps indefinitely (logged-in Codex) never expire. A reopened session is read off its newest cached reply and shown as likely cached. In Tern, hovering the marker says until when the entry holds (or why not) and how much the next message sends; clicking it opens `/session`, whose Prompt Cache section adds the tier and the warming schedule.
 
 The `tree` segment (in no preset; add it yourself) shows where the session sits in its tree once it is off the tip of a single line: `2/3` is the branch at the deepest fork the conversation passes through, and `3 ahead` counts the user turns past a rewound point on the newest continuation. Only branches holding a user turn count, so a failed reply omp dropped and answered again is not a fork. The ANSI composer border names `/tree` beside it; in Tern a click opens `/tree`. It is hidden while a subagent is focused. To enable it, set `statusLine.preset: custom` and add `tree` to `statusLine.leftSegments` or `statusLine.rightSegments`, e.g. `leftSegments: ["vim", "model", "mode", "tree", "path", "git", "pr"]`.
+
+The `wakeups` segment, in every preset's right group, counts the session's pending [`wakeup`](tools/wait.md#delayed-checkbacks-with-wakeup) timers and the time to the next one (`2 wakeups · 1h05m`, whole minutes rounded up, `due` once reached); it is hidden when none are pending. Its Tern tooltip lists each timer's local due time and id, marking conditional ones.
 
 ### Interaction
 

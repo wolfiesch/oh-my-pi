@@ -248,5 +248,6 @@ function paintHook(node: UiNode, cx: PaintContext): Block {
 
 defineRolePainter("seg", "omp.status", paintSegLook, { prefix: true });
 defineRolePainter("status", "omp.status", paintBar);
+defineRolePainter("status", "omp.status.secondary", paintBar);
 defineRolePainter("col", "omp.status.panel", paintPanel);
 defineRolePainter("text", "omp.status.hook", paintHook);

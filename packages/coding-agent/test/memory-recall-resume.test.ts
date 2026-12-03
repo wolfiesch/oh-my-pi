@@ -74,7 +74,7 @@ function startProcess(
 	storeDir: TempDir,
 	sessionManager: SessionManager,
 	overrides: Record<string, unknown> = {},
-	{ automaticRecallJudge, modelRegistry, model }: ProcessOptions = {},
+	{ automaticRecallJudge = memoryRelevanceJudge(), modelRegistry, model }: ProcessOptions = {},
 ): MnemopiSessionState {
 	const settings = Settings.isolated({
 		"memory.backend": "mnemopi",
@@ -246,7 +246,7 @@ describe("Mnemopi recall across a resume", () => {
 		};
 		const preparation = await live.beforeAgentStartPrompt("What background knowledge do we have?", undefined, budget);
 		expect(recalled).toContain("- background knowledge");
-		expect(preparation?.context).not.toContain("- background knowledge");
+		expect(preparation?.context).toBeUndefined();
 		expect(preparation?.commit()).toBe(true);
 		expect(live.editScopedMemory("forget", id).status).toBe("deleted");
 		const sessionFile = await writeTranscript(live.session.sessionManager);
@@ -319,7 +319,10 @@ describe("Mnemopi recall across a resume", () => {
 			const live = startProcess(dir, newSession(dir));
 			const ids = [live.rememberScoped("The deploy host is alpha-7."), live.rememberScoped(runbook)];
 			// Cut like the injection token limit: a prefix of the block ending in "…".
-			const budget = (block: string) => `${block.slice(0, block.indexOf(runbook) + at)}…`;
+			const budget = (block: string) => {
+				const offset = block.indexOf(runbook);
+				return offset < 0 ? block : `${block.slice(0, offset + at)}…`;
+			};
 			const preparation = await live.beforeAgentStartPrompt(PROMPT, undefined, budget);
 			expect(preparation?.commit()).toBe(true);
 			const delivered = preparation?.context;
