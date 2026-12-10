@@ -142,12 +142,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-10T12:21:51.656391Z",
+  "at": "2026-12-10T12:48:33.168097Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 1,
-   "left": 7,
+   "used": 0,
+   "left": 8,
    "tier": "contributor",
    "cap": 10
   },
@@ -170,23 +170,6 @@
     "created": "2026-12-10T08:17:51Z"
    },
    {
-    "id": "agy-store-closed-wal",
-    "label": "#22434",
-    "number": 22434,
-    "state": "open",
-    "area": "other",
-    "priority": "P1",
-    "title": "fix(ai): open closed antigravity-cli stores without read-only mode",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-10T09:13:18Z"
-   },
-   {
     "id": "history-query-options",
     "label": "#22441",
     "number": 22441,
@@ -202,6 +185,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-10T11:38:31Z"
+   },
+   {
+    "id": "step-caption-followups",
+    "label": "step-caption-followups",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "refactor(coding-agent): break the step caption usage-row import cycle",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-10T12:48:12Z"
    },
    {
     "id": "history-strict-query-options",
