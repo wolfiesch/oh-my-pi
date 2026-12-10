@@ -56,5 +56,58 @@
    "updated": "2026-12-10T10:28:08Z",
    "note": ""
   }
- ]
+ ],
+ "plan": {
+  "at": "2026-12-10T10:29:06.819972Z",
+  "host": "host-000a96",
+  "budget": {
+   "limit": 8,
+   "used": 0,
+   "left": 8,
+   "tier": "contributor",
+   "cap": 10
+  },
+  "rows": [
+   {
+    "id": "catalog-score-aliases",
+    "label": "#22431",
+    "number": 22431,
+    "state": "open",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(catalog): score provider aliases of already-scored models",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-10T08:17:51Z"
+   },
+   {
+    "id": "agy-store-closed-wal",
+    "label": "#22434",
+    "number": 22434,
+    "state": "open",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(ai): open closed antigravity-cli stores without read-only mode",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-10T09:13:18Z"
+   }
+  ],
+  "drafts": [
+   {
+    "label": "#19133",
+    "created": "2026-11-13T06:38:26Z"
+   }
+  ]
+ }
 }
