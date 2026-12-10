@@ -27,7 +27,7 @@
    "area": "other",
    "priority": "P1",
    "needs": [],
-   "base": null,
+   "base": "e5f489db4aebeda47db06a4807fc0ca411c81898",
    "body": null,
    "state": "open",
    "pr": 22431,
@@ -35,8 +35,9 @@
    "worktree": "~/Projects/oh-my-pi-worktrees/catalog-score-aliases",
    "host": "host-000a96",
    "added": "2026-12-10T10:28:08Z",
-   "updated": "2026-12-10T10:28:08Z",
-   "note": ""
+   "updated": "2026-12-10T14:17:26Z",
+   "note": "",
+   "advanced": "2026-12-10T14:17:26Z"
   },
   {
    "id": "agy-store-closed-wal",
