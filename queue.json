@@ -55,6 +55,24 @@
    "added": "2026-12-10T10:28:08Z",
    "updated": "2026-12-10T10:28:08Z",
    "note": ""
+  },
+  {
+   "id": "history-query-options",
+   "branch": "wolfiesch/history-query-options",
+   "title": "fix(coding-agent): honor history:// query options on the current branch",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "0a7b644cc724bbedf7273f5e36fa2a56642b037b",
+   "body": "bodies/history-query-options.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/history-query-options",
+   "host": "host-000a96",
+   "added": "2026-12-10T10:30:03Z",
+   "updated": "2026-12-10T10:30:03Z",
+   "note": ""
   }
  ],
  "plan": {
