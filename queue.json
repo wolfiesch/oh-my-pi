@@ -121,6 +121,24 @@
    "note": "",
    "p2_decision": "history:// rejects unknown/repeated query options instead of ignoring them",
    "p2_approved": "2026-12-10T12:21:30Z"
+  },
+  {
+   "id": "step-caption-followups",
+   "branch": "fix/step-caption-followups",
+   "title": "refactor(coding-agent): break the step caption usage-row import cycle",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "e5f489db4aebeda47db06a4807fc0ca411c81898",
+   "body": "bodies/step-caption-followups.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-worktrees/step-caption-followups",
+   "host": "host-000a96",
+   "added": "2026-12-10T12:48:12Z",
+   "updated": "2026-12-10T12:48:12Z",
+   "note": ""
   }
  ],
  "plan": {
