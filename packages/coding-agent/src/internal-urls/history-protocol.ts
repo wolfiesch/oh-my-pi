@@ -139,6 +139,27 @@ function historyViewOptions(
 	};
 }
 
+/**
+ * Reject a query option `history://` does not take, or one given twice, before
+ * any route answers. The agent index takes none. The message names the key,
+ * never its value.
+ * @throws {Error} on an unknown or repeated option.
+ */
+function checkHistoryQuery(url: InternalUrl, index: boolean): void {
+	const options = [...url.searchParams.keys()];
+	if (index) {
+		if (options.length > 0) {
+			throw new Error("history:// lists agents and takes no query options; use them on history://<id>");
+		}
+		return;
+	}
+	const bad = options.find((option, i) => !HISTORY_QUERY_OPTIONS.includes(option) || options.indexOf(option) !== i);
+	if (bad !== undefined) {
+		const problem = HISTORY_QUERY_OPTIONS.includes(bad) ? "is repeated" : "is not an option";
+		throw new Error(`history:// takes ?detail=, ?budget= and ?turns=, each at most once; ?${bad}= ${problem}`);
+	}
+}
+
 /** A global level controls visible records; thinking requires a per-kind request. */
 function parseDetail(text: string, defaults: HistoryDetail): HistoryDetail {
 	const all = TRANSCRIPT_LEVELS.find(level => level === text);
@@ -571,8 +592,9 @@ export class HistoryProtocolHandler implements ProtocolHandler {
 	}
 	async resolve(url: InternalUrl, context?: ResolveContext): Promise<InternalResource> {
 		const current = currentRoute(url);
-		if (current === "full") return this.#resolveCurrentFull(url, context);
 		const agentId = url.rawHost || url.hostname;
+		checkHistoryQuery(url, !agentId);
+		if (current === "full") return this.#resolveCurrentFull(url, context);
 		if (!agentId) {
 			const { visible, root, storage } = await this.#roster(context);
 			const content = await this.#renderIndex(visible, root, storage);

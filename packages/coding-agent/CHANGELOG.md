@@ -5,6 +5,7 @@
 ### Changed
 
 - The install scripts and the automatic WebKit install accept a release only when its signed build manifest verifies against Stencil's release key, taking the download's checksum from it; the install scripts now need `openssl` on macOS and Linux ([#22419](https://github.com/can1357/oh-my-pi/pull/22419) by [@H4vC](https://github.com/H4vC))
+- `history://` rejects an unknown or repeated query option, such as `?detial=brief` or `?turns=1&turns=-1`, instead of ignoring it, even for an agent whose transcript is not written yet; the error names the option. The bare `history://` agent list rejects every query option
 
 ### Fixed
 

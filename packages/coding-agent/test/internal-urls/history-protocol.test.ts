@@ -140,6 +140,9 @@ describe("history:// protocol", () => {
 		expect(resource.contentType).toBe("text/markdown");
 		expect(resource.content).toContain("# Agents");
 		expect(resource.content).toContain("| HubAgent | idle | sub |");
+		await expect(InternalUrlRouter.instance().resolve("history://?detail=brief")).rejects.toThrow(
+			"takes no query options",
+		);
 	});
 
 	it("history://<id> resolves a live transcript case-insensitively", async () => {
@@ -263,6 +266,12 @@ describe("history:// protocol", () => {
 		await expect(InternalUrlRouter.instance().resolve("history://HubAgent?detail=tool:none")).rejects.toThrow(
 			"kinds user, assistant, thinking, call, result",
 		);
+		for (const [query, problem] of [
+			["detial=brief", "?detial= is not an option"],
+			["turns=1&turns=-1", "?turns= is repeated"],
+		]) {
+			await expect(InternalUrlRouter.instance().resolve(`history://HubAgent?${query}`)).rejects.toThrow(problem);
+		}
 	});
 
 	it("history query options don't opt into thinking implicitly", async () => {
@@ -447,20 +456,17 @@ describe("history:// protocol", () => {
 
 	it("renders the caller-bound branch's full pre-compaction transcript without a disk source", async () => {
 		const branch = currentBranchFixture();
-		// A query option `history://<id>` does not take is ignored, not read as a transcript view.
-		for (const route of ["history://current/full", "history://current/full?unexpected=true"]) {
-			const resource = await InternalUrlRouter.instance().resolve(route, {
-				experimentalContextManagement: true,
-				getSessionBranch: () => branch,
-			});
+		const resource = await InternalUrlRouter.instance().resolve("history://current/full", {
+			experimentalContextManagement: true,
+			getSessionBranch: () => branch,
+		});
 
-			expect(resource.content).toContain("oldest raw request survives");
-			expect(resource.content).toContain("middle raw request survives");
-			expect(resource.content).toContain("latest raw request survives");
-			expect(resource.content).toContain("Entry first-compaction · compaction");
-			expect(resource.content).toContain("Entry window-reset · reset_boundary");
-			expect(resource.sourcePath).toBeUndefined();
-		}
+		expect(resource.content).toContain("oldest raw request survives");
+		expect(resource.content).toContain("middle raw request survives");
+		expect(resource.content).toContain("latest raw request survives");
+		expect(resource.content).toContain("Entry first-compaction · compaction");
+		expect(resource.content).toContain("Entry window-reset · reset_boundary");
+		expect(resource.sourcePath).toBeUndefined();
 	});
 
 	it("reads bare history://current as the caller's own branch when no agent is named current", async () => {
@@ -587,6 +593,14 @@ describe("history:// protocol", () => {
 				}),
 			).rejects.toThrow("Invalid history://current route");
 		}
+		for (const route of ["history://current/full?unexpected=true", "history://current?turns=-1&detial=brief"]) {
+			await expect(
+				InternalUrlRouter.instance().resolve(route, {
+					experimentalContextManagement: true,
+					getSessionBranch: currentBranchFixture,
+				}),
+			).rejects.toThrow("each at most once");
+		}
 	});
 
 	it("read applies selectors to caller-bound full history", async () => {
@@ -696,6 +710,10 @@ describe("history:// protocol", () => {
 		expect(resource.content).toContain("No transcript has been written yet.");
 		expect(resource.content).toMatch(/Started \d+s ago\./);
 		expect(resource.notes).toContain("Source: agent registry (no transcript yet)");
+		// A worker with no transcript yet still rejects an option it would ignore.
+		await expect(InternalUrlRouter.instance().resolve("history://FreshWorker?turns=1&turns=-1")).rejects.toThrow(
+			"each at most once",
+		);
 	});
 
 	it("hides advisor transcripts from the index and direct lookup", async () => {

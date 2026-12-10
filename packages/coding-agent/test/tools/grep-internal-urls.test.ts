@@ -27,6 +27,7 @@ import { removeWithRetries } from "@oh-my-pi/pi-utils";
 import { AstGrepTool } from "../../src/tools/ast-grep";
 import { GlobTool } from "../../src/tools/glob";
 import { GrepTool } from "../../src/tools/grep";
+import { rejectionOf } from "../helpers/rejection";
 
 function getResultText(result: { content: Array<{ type: string; text?: string }> }): string {
 	return result.content
@@ -216,6 +217,17 @@ describe("GrepTool internal URL resolution", () => {
 		expect((await grep("pre-compaction needle", "history://current/full", session)).text).toContain(
 			"searchable pre-compaction needle",
 		);
+	});
+
+	it("rejects an unknown history:// query option in search and read instead of ignoring it", async () => {
+		const target = "history://test-main?detial=brief";
+		const read = new ReadTool(createSession());
+		for (const error of [
+			await rejectionOf(grep("needle", target)),
+			await rejectionOf(read.execute("read", { path: target })),
+		]) {
+			expect(String(error)).toContain("?detial= is not an option");
+		}
 	});
 
 	it("searches every spill named in a semicolon-delimited local:// list (issue #14091)", async () => {
