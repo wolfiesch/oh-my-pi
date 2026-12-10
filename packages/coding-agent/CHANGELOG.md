@@ -8,8 +8,8 @@
 
 ### Fixed
 
-- `history://current/full` and bare `history://current` honor `?detail=`, `?budget=` and `?turns=` as `history://<id>` does, instead of rejecting them or returning the whole branch ([#22438](https://github.com/can1357/oh-my-pi/pull/22438) by [@wolfiesch](https://github.com/wolfiesch))
-- A malformed `?detail=` on `history://` names its kinds as well as its levels ([#22438](https://github.com/can1357/oh-my-pi/pull/22438) by [@wolfiesch](https://github.com/wolfiesch))
+- `history://current/full` and bare `history://current` honor `?detail=`, `?budget=` and `?turns=` as `history://<id>` does, instead of rejecting them or returning the whole branch ([#22441](https://github.com/can1357/oh-my-pi/pull/22441) by [@wolfiesch](https://github.com/wolfiesch))
+- A malformed `?detail=` on `history://` names its kinds as well as its levels ([#22441](https://github.com/can1357/oh-my-pi/pull/22441) by [@wolfiesch](https://github.com/wolfiesch))
 
 ## [19.4.11] - 2026-12-10
 
