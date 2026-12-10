@@ -71,8 +71,30 @@
    "worktree": "~/Projects/oh-my-pi-wt/history-query-options",
    "host": "host-000a96",
    "added": "2026-12-10T10:30:03Z",
-   "updated": "2026-12-10T10:30:03Z",
-   "note": ""
+   "updated": "2026-12-10T10:34:44Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#22431",
+     "code": "25e01a2281d57b3f3c37ccdb74ec70386b5e7311",
+     "with_code": "b033791566fb996a8cb5eb0dd386c6140190d6e3",
+     "tip": "cfe899152c48c84e48f6b3f28cb1365774d2e164",
+     "with_tip": "589e65abc44bcaf4d063c04c198bb704c55afded",
+     "at": "2026-12-10T10:34:41Z",
+     "host": "host-000a96",
+     "tree": "adb9453cc85d36cc455e425403c20380a376cf48"
+    },
+    {
+     "with": "#22434",
+     "code": "25e01a2281d57b3f3c37ccdb74ec70386b5e7311",
+     "with_code": "4ac712c819c50bdc45c8fe4bc764d1ddff12fa73",
+     "tip": "cfe899152c48c84e48f6b3f28cb1365774d2e164",
+     "with_tip": "a5645d7dc6e4f16e3eca2cef7627a443cb0dd07e",
+     "at": "2026-12-10T10:34:41Z",
+     "host": "host-000a96",
+     "tree": "adb9453cc85d36cc455e425403c20380a376cf48"
+    }
+   ]
   }
  ],
  "plan": {
