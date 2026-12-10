@@ -1,5 +1,60 @@
 {
  "version": 1,
  "config": {},
- "entries": []
+ "entries": [
+  {
+   "id": "durable-wakeups",
+   "branch": "feat/durable-wakeups",
+   "title": "feat(coding-agent): add durable one-shot wakeups with conditional checks",
+   "area": "other",
+   "priority": "P2",
+   "needs": [],
+   "base": null,
+   "body": null,
+   "state": "open",
+   "pr": 19133,
+   "closed_prs": [],
+   "worktree": null,
+   "host": "host-000a96",
+   "added": "2026-12-10T10:28:08Z",
+   "updated": "2026-12-10T10:28:08Z",
+   "note": ""
+  },
+  {
+   "id": "catalog-score-aliases",
+   "branch": "fix/catalog-score-aliases",
+   "title": "fix(catalog): score provider aliases of already-scored models",
+   "area": "other",
+   "priority": "P1",
+   "needs": [],
+   "base": null,
+   "body": null,
+   "state": "open",
+   "pr": 22431,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-worktrees/catalog-score-aliases",
+   "host": "host-000a96",
+   "added": "2026-12-10T10:28:08Z",
+   "updated": "2026-12-10T10:28:08Z",
+   "note": ""
+  },
+  {
+   "id": "agy-store-closed-wal",
+   "branch": "fix/agy-store-closed-wal",
+   "title": "fix(ai): open closed antigravity-cli stores without read-only mode",
+   "area": "other",
+   "priority": "P1",
+   "needs": [],
+   "base": null,
+   "body": null,
+   "state": "open",
+   "pr": 22434,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-worktrees/agy-store-closed-wal",
+   "host": "host-000a96",
+   "added": "2026-12-10T10:28:08Z",
+   "updated": "2026-12-10T10:28:08Z",
+   "note": ""
+  }
+ ]
 }
