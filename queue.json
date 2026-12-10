@@ -137,7 +137,7 @@
    "worktree": "~/Projects/oh-my-pi-worktrees/step-caption-followups",
    "host": "host-000a96",
    "added": "2026-12-10T12:48:12Z",
-   "updated": "2026-12-10T12:56:09Z",
+   "updated": "2026-12-10T12:57:09Z",
    "note": "",
    "built": [
     {
@@ -161,7 +161,8 @@
      "tree": "ca3e391d3a4add0596d53c2079d1bad65565fde5"
     }
    ],
-   "opened": "2026-12-10T12:56:09Z"
+   "opened": "2026-12-10T12:56:09Z",
+   "readied": "2026-12-10T12:57:07Z"
   }
  ],
  "plan": {
