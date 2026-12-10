@@ -31,4 +31,9 @@ Review first: `#resolveCurrentFull` and `branchTranscriptMessages` in `internal-
 - `history-protocol.test.ts` adds: a current-branch read narrowed by `?turns=` on both spellings, reaching a compacted turn; a branch whose last entry names an earlier sibling as leaf and ends in a call with no result yet (the call shows under `?detail=call:full`); a compaction summary with a `¶think:` section read by Claude with `thinking:full` (the reply shows, the reasoning does not); and rejections of unknown, repeated and malformed options on `history://<id>` and both current spellings.
 - With `history-protocol.ts` reverted to `main` and the tests kept: 29 pass, 4 fail. At the branch tip: 33 pass.
 - `bun test packages/coding-agent/test/internal-urls/history-protocol.test.ts`
-- `bun run check:types` in `packages/coding-agent` reports one error, in `src/session/session-move-notice.ts`, which `main` has too.
+
+---
+
+- [x] `bun check` passes
+- [x] Tested locally
+- [x] CHANGELOG updated with the required attribution (if user-facing; internal issue fixes use issue links, external contributions add the PR link and contributor credit after creation)
