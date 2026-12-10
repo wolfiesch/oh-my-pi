@@ -253,5 +253,11 @@
     "created": "2026-11-13T06:38:26Z"
    }
   ]
+ },
+ "opening": {
+  "id": "step-caption-followups",
+  "token": "6c0f6310a45f4f869e53bf0308dbbb66",
+  "host": "host-000a96",
+  "at": "2026-12-10T12:55:29Z"
  }
 }
