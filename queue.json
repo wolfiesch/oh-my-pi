@@ -76,7 +76,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-10T10:29:06.819972Z",
+  "at": "2026-12-10T10:30:42.745237Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -119,6 +119,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-10T09:13:18Z"
+   },
+   {
+    "id": "history-query-options",
+    "label": "history-query-options",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent): honor history:// query options on the current branch",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-10T10:30:03Z"
    }
   ],
   "drafts": [
