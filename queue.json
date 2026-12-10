@@ -102,12 +102,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-10T10:30:42.745237Z",
+  "at": "2026-12-10T11:30:03.475618Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 0,
-   "left": 8,
+   "used": 1,
+   "left": 7,
    "tier": "contributor",
    "cap": 10
   },

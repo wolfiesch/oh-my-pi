@@ -1,16 +1,16 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-10 11:29Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-10 11:30Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-10 10:30Z on host-000a96; groups below are from it, states from the manifest)
+**Ready budget:** 1 of 8 ready events used in the hour before the last plan, 7 left (plan of 2026-12-10 11:30Z on host-000a96; groups below are from it, states from the manifest)
 **Counts:** openable now 1, conflict-held 0, stacked 0, held 0, open PRs 3; merged 0, closed 0
 
 ## Openable now (1)
 
 | id | title | area | priority | age | plan | branch |
 |---|---|---|---|---|---|---|
-| history-query-options | fix(coding-agent): honor history:// query options on the current branch | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-query-options) |
+| history-query-options | fix(coding-agent): honor history:// query options on the current branch | other |  | 1h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-query-options) |
 
 ## Conflict-held (0)
 
