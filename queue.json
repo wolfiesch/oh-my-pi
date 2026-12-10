@@ -131,13 +131,13 @@
    "needs": [],
    "base": "e5f489db4aebeda47db06a4807fc0ca411c81898",
    "body": "bodies/step-caption-followups.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 22444,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-worktrees/step-caption-followups",
    "host": "host-000a96",
    "added": "2026-12-10T12:48:12Z",
-   "updated": "2026-12-10T12:54:15Z",
+   "updated": "2026-12-10T12:56:09Z",
    "note": "",
    "built": [
     {
@@ -160,7 +160,8 @@
      "host": "host-000a96",
      "tree": "ca3e391d3a4add0596d53c2079d1bad65565fde5"
     }
-   ]
+   ],
+   "opened": "2026-12-10T12:56:09Z"
   }
  ],
  "plan": {

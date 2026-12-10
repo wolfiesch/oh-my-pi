@@ -1,16 +1,14 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-10 12:55Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-10 12:56Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-10 12:48Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 1, conflict-held 0, stacked 1, held 0, open PRs 4; merged 0, closed 0
+**Counts:** openable now 0, conflict-held 0, stacked 1, held 0, open PRs 5; merged 0, closed 0
 
-## Openable now (1)
+## Openable now (0)
 
-| id | title | area | priority | age | plan | branch |
-|---|---|---|---|---|---|---|
-| step-caption-followups | refactor(coding-agent): break the step caption usage-row import cycle | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:fix/step-caption-followups) |
+none
 
 ## Conflict-held (0)
 
@@ -26,7 +24,7 @@ none
 
 none
 
-## Open PRs (4)
+## Open PRs (5)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -34,3 +32,4 @@ none
 | [#22431](https://github.com/can1357/oh-my-pi/pull/22431) | catalog-score-aliases | fix(catalog): score provider aliases of already-scored models | other | P1 | 4h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:fix/catalog-score-aliases) |
 | [#22434](https://github.com/can1357/oh-my-pi/pull/22434) | agy-store-closed-wal | fix(ai): open closed antigravity-cli stores without read-only mode | other | P1 | 2h |  | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:fix/agy-store-closed-wal) |
 | [#22441](https://github.com/can1357/oh-my-pi/pull/22441) | history-query-options | fix(coding-agent): honor history:// query options on the current branch | other | P1 | 1h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-query-options) |
+| [#22444](https://github.com/can1357/oh-my-pi/pull/22444) | step-caption-followups | refactor(coding-agent): break the step caption usage-row import cycle | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:fix/step-caption-followups) |
