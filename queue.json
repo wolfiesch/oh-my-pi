@@ -64,7 +64,7 @@
    "area": "other",
    "priority": null,
    "needs": [],
-   "base": "0a7b644cc724bbedf7273f5e36fa2a56642b037b",
+   "base": "6db4edd21a3df136a0609e4f59028674f1f761f3",
    "body": "bodies/history-query-options.md",
    "state": "open",
    "pr": 22441,
@@ -74,7 +74,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/history-query-options",
    "host": "host-000a96",
    "added": "2026-12-10T10:30:03Z",
-   "updated": "2026-12-10T11:39:48Z",
+   "updated": "2026-12-10T18:28:32Z",
    "note": "",
    "built": [
     {
@@ -99,7 +99,8 @@
     }
    ],
    "opened": "2026-12-10T11:38:34Z",
-   "readied": "2026-12-10T11:39:47Z"
+   "readied": "2026-12-10T11:39:47Z",
+   "advanced": "2026-12-10T18:28:32Z"
   },
   {
    "id": "history-strict-query-options",
