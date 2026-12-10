@@ -99,6 +99,27 @@
    ],
    "opened": "2026-12-10T11:38:34Z",
    "readied": "2026-12-10T11:39:47Z"
+  },
+  {
+   "id": "history-strict-query-options",
+   "branch": "wolfiesch/history-strict-query-options",
+   "title": "feat(coding-agent): reject unknown and repeated history:// query options",
+   "area": "other",
+   "priority": null,
+   "needs": [
+    "#22441"
+   ],
+   "base": "76b4bc2e2ac283283d20df1415aebaec6239bd02",
+   "body": "bodies/history-strict-query-options.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/history-strict-query-options",
+   "host": "host-000a96",
+   "added": "2026-12-10T12:13:07Z",
+   "updated": "2026-12-10T12:13:07Z",
+   "note": "",
+   "p2_decision": "history:// rejects unknown/repeated query options instead of ignoring them"
   }
  ],
  "plan": {

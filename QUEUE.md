@@ -1,10 +1,10 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-10 11:40Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-10 12:13Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 1 of 8 ready events used in the hour before the last plan, 7 left (plan of 2026-12-10 11:30Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 0, stacked 0, held 0, open PRs 4; merged 0, closed 0
+**Counts:** openable now 0, conflict-held 0, stacked 0, held 1, open PRs 4; merged 0, closed 0
 
 ## Openable now (0)
 
@@ -18,9 +18,11 @@ none
 
 none
 
-## Held (0)
+## Held (1)
 
-none
+| id | title | area | priority | age | hold | branch |
+|---|---|---|---|---|---|---|
+| history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 0h | user decision pending: history:// rejects unknown/repeated query options instead of ignoring them | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
 
 ## Open PRs (4)
 
