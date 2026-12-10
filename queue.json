@@ -124,7 +124,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-10T11:30:03.475618Z",
+  "at": "2026-12-10T12:21:51.656391Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -170,20 +170,41 @@
    },
    {
     "id": "history-query-options",
-    "label": "history-query-options",
-    "number": null,
-    "state": "queued",
+    "label": "#22441",
+    "number": 22441,
+    "state": "open",
     "area": "other",
-    "priority": null,
+    "priority": "P1",
     "title": "fix(coding-agent): honor history:// query options on the current branch",
-    "action": "open",
+    "action": "keep",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-10T10:30:03Z"
+    "created": "2026-12-10T11:38:31Z"
+   },
+   {
+    "id": "history-strict-query-options",
+    "label": "history-strict-query-options",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "feat(coding-agent): reject unknown and repeated history:// query options",
+    "action": "wait",
+    "reasons": [
+     "needs #22441 (open)"
+    ],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [
+     "#22441"
+    ],
+    "created": "2026-12-10T12:13:07Z"
    }
   ],
   "drafts": [
