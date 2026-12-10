@@ -137,8 +137,30 @@
    "worktree": "~/Projects/oh-my-pi-worktrees/step-caption-followups",
    "host": "host-000a96",
    "added": "2026-12-10T12:48:12Z",
-   "updated": "2026-12-10T12:48:12Z",
-   "note": ""
+   "updated": "2026-12-10T12:54:15Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#22431",
+     "code": "844c1b695d78fce5520c61325db2e36de259f2cd",
+     "with_code": "b033791566fb996a8cb5eb0dd386c6140190d6e3",
+     "tip": "96bd2d0db5aa563d3fa119fe7fa60311819aba14",
+     "with_tip": "589e65abc44bcaf4d063c04c198bb704c55afded",
+     "at": "2026-12-10T12:54:10Z",
+     "host": "host-000a96",
+     "tree": "ca3e391d3a4add0596d53c2079d1bad65565fde5"
+    },
+    {
+     "with": "#22441",
+     "code": "844c1b695d78fce5520c61325db2e36de259f2cd",
+     "with_code": "12fb117b7d327f4ef3e1c49dad041aaf7a722935",
+     "tip": "96bd2d0db5aa563d3fa119fe7fa60311819aba14",
+     "with_tip": "76b4bc2e2ac283283d20df1415aebaec6239bd02",
+     "at": "2026-12-10T12:54:11Z",
+     "host": "host-000a96",
+     "tree": "ca3e391d3a4add0596d53c2079d1bad65565fde5"
+    }
+   ]
   }
  ],
  "plan": {
