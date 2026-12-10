@@ -65,13 +65,15 @@
    "needs": [],
    "base": "0a7b644cc724bbedf7273f5e36fa2a56642b037b",
    "body": "bodies/history-query-options.md",
-   "state": "open",
-   "pr": 22438,
-   "closed_prs": [],
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [
+    22438
+   ],
    "worktree": "~/Projects/oh-my-pi-wt/history-query-options",
    "host": "host-000a96",
    "added": "2026-12-10T10:30:03Z",
-   "updated": "2026-12-10T11:29:08Z",
+   "updated": "2026-12-10T11:29:24Z",
    "note": "",
    "built": [
     {
@@ -96,8 +98,7 @@
     }
    ],
    "opened": "2026-12-10T10:35:59Z",
-   "readied": "2026-12-10T10:37:14Z",
-   "requeue": 22438
+   "readied": "2026-12-10T10:37:14Z"
   }
  ],
  "plan": {
