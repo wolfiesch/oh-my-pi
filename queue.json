@@ -117,9 +117,10 @@
    "worktree": "~/Projects/oh-my-pi-wt/history-strict-query-options",
    "host": "host-000a96",
    "added": "2026-12-10T12:13:07Z",
-   "updated": "2026-12-10T12:13:07Z",
+   "updated": "2026-12-10T12:21:30Z",
    "note": "",
-   "p2_decision": "history:// rejects unknown/repeated query options instead of ignoring them"
+   "p2_decision": "history:// rejects unknown/repeated query options instead of ignoring them",
+   "p2_approved": "2026-12-10T12:21:30Z"
   }
  ],
  "plan": {
