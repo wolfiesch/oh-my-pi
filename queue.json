@@ -29,15 +29,16 @@
    "needs": [],
    "base": "e5f489db4aebeda47db06a4807fc0ca411c81898",
    "body": null,
-   "state": "open",
+   "state": "merged",
    "pr": 22431,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-worktrees/catalog-score-aliases",
    "host": "host-000a96",
    "added": "2026-12-10T10:28:08Z",
-   "updated": "2026-12-10T14:17:26Z",
+   "updated": "2026-12-12T22:26:34Z",
    "note": "",
-   "advanced": "2026-12-10T14:17:26Z"
+   "advanced": "2026-12-10T14:17:26Z",
+   "merged_by": "pr"
   },
   {
    "id": "agy-store-closed-wal",
@@ -48,14 +49,15 @@
    "needs": [],
    "base": null,
    "body": null,
-   "state": "open",
+   "state": "merged",
    "pr": 22434,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-worktrees/agy-store-closed-wal",
    "host": "host-000a96",
    "added": "2026-12-10T10:28:08Z",
-   "updated": "2026-12-10T10:28:08Z",
-   "note": ""
+   "updated": "2026-12-12T22:26:34Z",
+   "note": "",
+   "merged_by": "pr"
   },
   {
    "id": "history-query-options",
@@ -66,7 +68,7 @@
    "needs": [],
    "base": "6db4edd21a3df136a0609e4f59028674f1f761f3",
    "body": "bodies/history-query-options.md",
-   "state": "open",
+   "state": "merged",
    "pr": 22441,
    "closed_prs": [
     22438
@@ -74,7 +76,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/history-query-options",
    "host": "host-000a96",
    "added": "2026-12-10T10:30:03Z",
-   "updated": "2026-12-10T18:28:32Z",
+   "updated": "2026-12-12T22:26:34Z",
    "note": "",
    "built": [
     {
@@ -100,7 +102,8 @@
    ],
    "opened": "2026-12-10T11:38:34Z",
    "readied": "2026-12-10T11:39:47Z",
-   "advanced": "2026-12-10T18:28:32Z"
+   "advanced": "2026-12-10T18:28:32Z",
+   "merged_by": "pr"
   },
   {
    "id": "history-strict-query-options",
@@ -133,13 +136,13 @@
    "needs": [],
    "base": "e5f489db4aebeda47db06a4807fc0ca411c81898",
    "body": "bodies/step-caption-followups.md",
-   "state": "open",
+   "state": "merged",
    "pr": 22444,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-worktrees/step-caption-followups",
    "host": "host-000a96",
    "added": "2026-12-10T12:48:12Z",
-   "updated": "2026-12-10T12:57:09Z",
+   "updated": "2026-12-12T22:26:34Z",
    "note": "",
    "built": [
     {
@@ -164,7 +167,8 @@
     }
    ],
    "opened": "2026-12-10T12:56:09Z",
-   "readied": "2026-12-10T12:57:07Z"
+   "readied": "2026-12-10T12:57:07Z",
+   "merged_by": "pr"
   }
  ],
  "plan": {
