@@ -4,6 +4,10 @@ When I paste an image into slash by the way, like in the little inline by the wa
 
 In `/btw` questions and follow-ups, you now see the picture with a numbered label in place of the raw `<IMG>` tag and local path. With inline images off or no terminal graphics support, you see just the label.
 
+| Before | After |
+| --- | --- |
+| ![Tern showing the raw image tag and path](https://github.com/user-attachments/assets/7c1496cd-a388-4545-a206-4567b5d99556) | ![Tern showing the numbered image and its preview above the answer](https://github.com/user-attachments/assets/c97f266a-331d-4eb1-9e1b-fd0db1d017fc) |
+
 ## Why
 
 The picture is already attached to the question. For display, reuse the transcript's attachment labels and image renderer without changing what goes to the model or what gets saved. Related: #16805 covered sending the attachment.
