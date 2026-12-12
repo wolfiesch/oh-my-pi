@@ -190,7 +190,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-12T22:26:51.289676Z",
+  "at": "2026-12-12T22:28:17.096698Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -200,6 +200,23 @@
    "cap": 10
   },
   "rows": [
+   {
+    "id": "btw-pasted-images",
+    "label": "btw-pasted-images",
+    "number": null,
+    "state": "queued",
+    "area": "tui",
+    "priority": "P1",
+    "title": "fix(coding-agent): show pasted images in /btw questions",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-12T22:28:09Z"
+   },
    {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
