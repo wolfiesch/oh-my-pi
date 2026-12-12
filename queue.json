@@ -179,14 +179,15 @@
    "needs": [],
    "base": "6f4d4d5d6aa2db73f4e988b7c8bcb29534c36c2a",
    "body": "bodies/btw-pasted-images.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 22724,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/btw-pasted-images",
    "host": "host-000a96",
    "added": "2026-12-12T22:28:09Z",
-   "updated": "2026-12-12T22:29:43Z",
-   "note": ""
+   "updated": "2026-12-12T22:30:35Z",
+   "note": "",
+   "opened": "2026-12-12T22:30:35Z"
   }
  ],
  "plan": {
