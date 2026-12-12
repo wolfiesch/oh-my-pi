@@ -3,22 +3,22 @@
 Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-12 22:26Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-10 12:48Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 0, stacked 1, held 0, open PRs 1; merged 4, closed 0
+**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-12 22:26Z on host-000a96; groups below are from it, states from the manifest)
+**Counts:** openable now 1, conflict-held 0, stacked 0, held 0, open PRs 1; merged 4, closed 0
 
-## Openable now (0)
+## Openable now (1)
 
-none
+| id | title | area | priority | age | plan | branch |
+|---|---|---|---|---|---|---|
+| history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 2d | open; advance first | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
 
 ## Conflict-held (0)
 
 none
 
-## Stacked (1)
+## Stacked (0)
 
-| id | title | area | priority | age | needs | branch |
-|---|---|---|---|---|---|---|
-| history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 2d | [#22441](https://github.com/can1357/oh-my-pi/pull/22441) | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
+none
 
 ## Held (0)
 

@@ -172,7 +172,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-10T12:48:33.168097Z",
+  "at": "2026-12-12T22:26:51.289676Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -183,57 +183,6 @@
   },
   "rows": [
    {
-    "id": "catalog-score-aliases",
-    "label": "#22431",
-    "number": 22431,
-    "state": "open",
-    "area": "other",
-    "priority": "P1",
-    "title": "fix(catalog): score provider aliases of already-scored models",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-10T08:17:51Z"
-   },
-   {
-    "id": "history-query-options",
-    "label": "#22441",
-    "number": 22441,
-    "state": "open",
-    "area": "other",
-    "priority": "P1",
-    "title": "fix(coding-agent): honor history:// query options on the current branch",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-10T11:38:31Z"
-   },
-   {
-    "id": "step-caption-followups",
-    "label": "step-caption-followups",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "refactor(coding-agent): break the step caption usage-row import cycle",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-10T12:48:12Z"
-   },
-   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -241,17 +190,13 @@
     "area": "other",
     "priority": null,
     "title": "feat(coding-agent): reject unknown and repeated history:// query options",
-    "action": "wait",
-    "reasons": [
-     "needs #22441 (open)"
-    ],
-    "note": "",
+    "action": "open",
+    "reasons": [],
+    "note": "advance first",
     "over": [],
     "paired": [],
     "blocked_by": [],
-    "needs": [
-     "#22441"
-    ],
+    "needs": [],
     "created": "2026-12-10T12:13:07Z"
    }
   ],
