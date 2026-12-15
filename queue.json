@@ -210,6 +210,25 @@
    "note": "",
    "opened": "2026-12-15T08:26:04Z",
    "readied": "2026-12-15T08:28:44Z"
+  },
+  {
+   "id": "native-step-groups",
+   "branch": "wolfiesch/native-step-groups",
+   "title": "feat(coding-agent): group tool calls into collapsible steps in Tern",
+   "area": "other",
+   "priority": "P2",
+   "needs": [],
+   "base": "160616067943eaf84aaca63b78afa337790fc350",
+   "body": "bodies/native-step-groups.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/native-step-groups",
+   "host": "host-000a96",
+   "added": "2026-12-15T09:49:24Z",
+   "updated": "2026-12-15T09:49:24Z",
+   "note": "",
+   "p2_decision": "Should Tern users be able to fold by model step independently of display.toolActivity, with display.groupSteps off by default?"
   }
  ],
  "plan": {
