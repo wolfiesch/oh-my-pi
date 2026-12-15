@@ -226,9 +226,10 @@
    "worktree": "~/Projects/oh-my-pi-wt/native-step-groups",
    "host": "host-000a96",
    "added": "2026-12-15T09:49:24Z",
-   "updated": "2026-12-15T09:49:24Z",
+   "updated": "2026-12-15T09:49:33Z",
    "note": "",
-   "p2_decision": "Should Tern users be able to fold by model step independently of display.toolActivity, with display.groupSteps off by default?"
+   "p2_decision": "Should Tern users be able to fold by model step independently of display.toolActivity, with display.groupSteps off by default?",
+   "p2_approved": "2026-12-15T09:49:33Z"
   }
  ],
  "plan": {
