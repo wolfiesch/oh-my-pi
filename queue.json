@@ -200,14 +200,15 @@
    "needs": [],
    "base": "160616067943eaf84aaca63b78afa337790fc350",
    "body": "bodies/lazy-native-folds.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 22973,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/lazy-native-folds",
    "host": "host-000a96",
    "added": "2026-12-15T08:24:10Z",
-   "updated": "2026-12-15T08:24:10Z",
-   "note": ""
+   "updated": "2026-12-15T08:26:04Z",
+   "note": "",
+   "opened": "2026-12-15T08:26:04Z"
   }
  ],
  "plan": {
