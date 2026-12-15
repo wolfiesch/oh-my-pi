@@ -243,6 +243,24 @@
    ],
    "opened": "2026-12-15T09:50:33Z",
    "readied": "2026-12-15T09:50:57Z"
+  },
+  {
+   "id": "rewind-block-lifetime",
+   "branch": "wolfiesch/rewind-block-lifetime",
+   "title": "fix(coding-agent): release discarded transcript rows after rewind",
+   "area": "other",
+   "priority": "P1",
+   "needs": [],
+   "base": "0ba1ad185a1dc7a8950b5afb99832c53c71d184b",
+   "body": "bodies/rewind-block-lifetime.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/rewind-block-lifetime",
+   "host": "host-000a96",
+   "added": "2026-12-15T15:28:20Z",
+   "updated": "2026-12-15T15:28:20Z",
+   "note": ""
   }
  ],
  "plan": {
