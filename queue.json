@@ -259,7 +259,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/rewind-block-lifetime",
    "host": "host-000a96",
    "added": "2026-12-15T15:28:20Z",
-   "updated": "2026-12-15T15:32:21Z",
+   "updated": "2026-12-15T15:32:52Z",
    "note": "",
    "built": [
     {
@@ -283,7 +283,8 @@
      "tree": "eaf33bb07bc7ac6a199c0f77cb492e990d2dfb10"
     }
    ],
-   "opened": "2026-12-15T15:32:21Z"
+   "opened": "2026-12-15T15:32:21Z",
+   "readied": "2026-12-15T15:32:51Z"
   }
  ],
  "plan": {
