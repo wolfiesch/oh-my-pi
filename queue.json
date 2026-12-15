@@ -211,7 +211,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-12T22:28:17.096698Z",
+  "at": "2026-12-15T08:24:26.975442Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -222,13 +222,13 @@
   },
   "rows": [
    {
-    "id": "btw-pasted-images",
-    "label": "btw-pasted-images",
+    "id": "lazy-native-folds",
+    "label": "lazy-native-folds",
     "number": null,
     "state": "queued",
-    "area": "tui",
-    "priority": "P1",
-    "title": "fix(coding-agent): show pasted images in /btw questions",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent,tui): defer hidden tool bodies and shell visualizations in Tern",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -236,7 +236,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-12T22:28:09Z"
+    "created": "2026-12-15T08:24:10Z"
    },
    {
     "id": "history-strict-query-options",
@@ -246,9 +246,11 @@
     "area": "other",
     "priority": null,
     "title": "feat(coding-agent): reject unknown and repeated history:// query options",
-    "action": "open",
-    "reasons": [],
-    "note": "advance first",
+    "action": "wait",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/internal-urls/history-protocol.ts"
+    ],
+    "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
