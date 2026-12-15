@@ -1,6 +1,6 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-15 10:13Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-15 10:34Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-15 09:49Z on host-000a96; groups below are from it, states from the manifest)
@@ -30,5 +30,5 @@ none
 |---|---|---|---|---|---|---|---|
 | [#19133](https://github.com/can1357/oh-my-pi/pull/19133) | durable-wakeups | feat(coding-agent): add durable one-shot wakeups with conditional checks | other | P2 | 32d | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:feat/durable-wakeups) |
 | [#22724](https://github.com/can1357/oh-my-pi/pull/22724) | btw-pasted-images | fix(coding-agent): show pasted images in /btw questions | tui | P1 | 2d |  | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/btw-pasted-images) |
-| [#22973](https://github.com/can1357/oh-my-pi/pull/22973) | lazy-native-folds | fix(coding-agent,tui): defer hidden tool bodies and shell visualizations in Tern | other | P2 | 1h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lazy-native-folds) |
+| [#22973](https://github.com/can1357/oh-my-pi/pull/22973) | lazy-native-folds | fix(coding-agent,tui): defer hidden tool bodies and shell visualizations in Tern | other | P2 | 2h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lazy-native-folds) |
 | [#22991](https://github.com/can1357/oh-my-pi/pull/22991) | native-step-groups | feat(coding-agent): group tool calls into collapsible steps in Tern | other | P2 | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/native-step-groups) |
