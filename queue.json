@@ -220,13 +220,13 @@
    "needs": [],
    "base": "160616067943eaf84aaca63b78afa337790fc350",
    "body": "bodies/native-step-groups.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 22991,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/native-step-groups",
    "host": "host-000a96",
    "added": "2026-12-15T09:49:24Z",
-   "updated": "2026-12-15T09:50:09Z",
+   "updated": "2026-12-15T09:50:33Z",
    "note": "",
    "p2_decision": "Should Tern users be able to fold by model step independently of display.toolActivity, with display.groupSteps off by default?",
    "p2_approved": "2026-12-15T09:49:33Z",
@@ -240,7 +240,8 @@
      "at": "2026-12-15T09:50:07Z",
      "host": "host-000a96"
     }
-   ]
+   ],
+   "opened": "2026-12-15T09:50:33Z"
   }
  ],
  "plan": {
