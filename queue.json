@@ -259,8 +259,30 @@
    "worktree": "~/Projects/oh-my-pi-wt/rewind-block-lifetime",
    "host": "host-000a96",
    "added": "2026-12-15T15:28:20Z",
-   "updated": "2026-12-15T15:28:20Z",
-   "note": ""
+   "updated": "2026-12-15T15:31:57Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#22973",
+     "code": "76a896d073ba07323c42aa43ca79d3a42734656c",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "b7feb63b60d0a3df5696e427747b818fd4c87e70",
+     "with_tip": "465f120e9f25cd43b204c7c4c42ea5fb98f2bf3f",
+     "at": "2026-12-15T15:31:57Z",
+     "host": "host-000a96",
+     "tree": "eaf33bb07bc7ac6a199c0f77cb492e990d2dfb10"
+    },
+    {
+     "with": "#22991",
+     "code": "76a896d073ba07323c42aa43ca79d3a42734656c",
+     "with_code": "6566eb1e88b1b32fb1859d75b1821f5d1bdfcccc",
+     "tip": "b7feb63b60d0a3df5696e427747b818fd4c87e70",
+     "with_tip": "d0f775ea6007cd575740829b727da01ff43e0d69",
+     "at": "2026-12-15T15:31:57Z",
+     "host": "host-000a96",
+     "tree": "eaf33bb07bc7ac6a199c0f77cb492e990d2dfb10"
+    }
+   ]
   }
  ],
  "plan": {
