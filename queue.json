@@ -264,7 +264,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-15T09:49:40.310675Z",
+  "at": "2026-12-15T15:28:32.032331Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -293,12 +293,29 @@
    },
    {
     "id": "native-step-groups",
-    "label": "native-step-groups",
-    "number": null,
-    "state": "queued",
+    "label": "#22991",
+    "number": 22991,
+    "state": "open",
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): group tool calls into collapsible steps in Tern",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-15T09:50:31Z"
+   },
+   {
+    "id": "rewind-block-lifetime",
+    "label": "rewind-block-lifetime",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(coding-agent): release discarded transcript rows after rewind",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -306,7 +323,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-15T09:49:24Z"
+    "created": "2026-12-15T15:28:20Z"
    },
    {
     "id": "history-strict-query-options",
