@@ -253,13 +253,13 @@
    "needs": [],
    "base": "0ba1ad185a1dc7a8950b5afb99832c53c71d184b",
    "body": "bodies/rewind-block-lifetime.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23033,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/rewind-block-lifetime",
    "host": "host-000a96",
    "added": "2026-12-15T15:28:20Z",
-   "updated": "2026-12-15T15:31:57Z",
+   "updated": "2026-12-15T15:32:21Z",
    "note": "",
    "built": [
     {
@@ -282,7 +282,8 @@
      "host": "host-000a96",
      "tree": "eaf33bb07bc7ac6a199c0f77cb492e990d2dfb10"
     }
-   ]
+   ],
+   "opened": "2026-12-15T15:32:21Z"
   }
  ],
  "plan": {
