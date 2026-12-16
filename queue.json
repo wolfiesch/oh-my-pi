@@ -355,8 +355,50 @@
    "worktree": "~/Projects/oh-my-pi-wt/cold-history-readers",
    "host": "host-000a96",
    "added": "2026-12-16T04:33:30Z",
-   "updated": "2026-12-16T04:33:30Z",
-   "note": ""
+   "updated": "2026-12-16T04:33:53Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#23077",
+     "code": "774cac48c63ec2ba0a3bac97686972f989827e96",
+     "with_code": "54ab34a6bcb22127958d6d658bc3fa511a9653a0",
+     "tip": "1294038f11b5a3cc5fed5f3b71b360edf626f24b",
+     "with_tip": "8247119ab698f2ebcf8272acb856dcee13a50db4",
+     "at": "2026-12-16T04:33:53Z",
+     "host": "host-000a96",
+     "tree": "1fd832e5182aa04d80f74d853dbbea1e8ab2da0d"
+    },
+    {
+     "with": "#23033",
+     "code": "774cac48c63ec2ba0a3bac97686972f989827e96",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "1294038f11b5a3cc5fed5f3b71b360edf626f24b",
+     "with_tip": "242d7427a6e7356572d2ddbb5c8c05a1ecfd92c8",
+     "at": "2026-12-16T04:33:53Z",
+     "host": "host-000a96",
+     "tree": "1fd832e5182aa04d80f74d853dbbea1e8ab2da0d"
+    },
+    {
+     "with": "#22973",
+     "code": "774cac48c63ec2ba0a3bac97686972f989827e96",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "1294038f11b5a3cc5fed5f3b71b360edf626f24b",
+     "with_tip": "465f120e9f25cd43b204c7c4c42ea5fb98f2bf3f",
+     "at": "2026-12-16T04:33:53Z",
+     "host": "host-000a96",
+     "tree": "1fd832e5182aa04d80f74d853dbbea1e8ab2da0d"
+    },
+    {
+     "with": "#22991",
+     "code": "774cac48c63ec2ba0a3bac97686972f989827e96",
+     "with_code": "cde49ac48b8162c7fccbfda8aed5a982ccfd52ca",
+     "tip": "1294038f11b5a3cc5fed5f3b71b360edf626f24b",
+     "with_tip": "722dc6706f2ffaa1647f6bc3f712ea52bbbfd6ab",
+     "at": "2026-12-16T04:33:53Z",
+     "host": "host-000a96",
+     "tree": "1fd832e5182aa04d80f74d853dbbea1e8ab2da0d"
+    }
+   ]
   }
  ],
  "plan": {
