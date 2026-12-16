@@ -253,7 +253,7 @@
    "area": "other",
    "priority": "P1",
    "needs": [],
-   "base": "0ba1ad185a1dc7a8950b5afb99832c53c71d184b",
+   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
    "body": "bodies/rewind-block-lifetime.md",
    "state": "open",
    "pr": 23033,
@@ -261,7 +261,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/rewind-block-lifetime",
    "host": "host-000a96",
    "added": "2026-12-15T15:28:20Z",
-   "updated": "2026-12-15T15:32:52Z",
+   "updated": "2026-12-16T06:36:29Z",
    "note": "",
    "built": [
     {
@@ -286,7 +286,8 @@
     }
    ],
    "opened": "2026-12-15T15:32:21Z",
-   "readied": "2026-12-15T15:32:51Z"
+   "readied": "2026-12-15T15:32:51Z",
+   "advanced": "2026-12-16T06:36:29Z"
   },
   {
    "id": "cold-conversion-cache",
