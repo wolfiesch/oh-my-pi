@@ -286,6 +286,24 @@
    ],
    "opened": "2026-12-15T15:32:21Z",
    "readied": "2026-12-15T15:32:51Z"
+  },
+  {
+   "id": "cold-conversion-cache",
+   "branch": "wolfiesch/cold-conversion-cache",
+   "title": "fix(coding-agent): release old tool output after compaction",
+   "area": "session",
+   "priority": "P1",
+   "needs": [],
+   "base": "95573017c5dbbce23a03b38b9db43bed0d8a1d3b",
+   "body": "bodies/cold-conversion-cache.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/cold-conversion-cache",
+   "host": "host-000a96",
+   "added": "2026-12-16T00:11:29Z",
+   "updated": "2026-12-16T00:11:29Z",
+   "note": ""
   }
  ],
  "plan": {
