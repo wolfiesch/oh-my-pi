@@ -199,7 +199,7 @@
    "area": "other",
    "priority": "P2",
    "needs": [],
-   "base": "160616067943eaf84aaca63b78afa337790fc350",
+   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
    "body": "bodies/lazy-native-folds.md",
    "state": "open",
    "pr": 22973,
@@ -207,10 +207,11 @@
    "worktree": "~/Projects/oh-my-pi-wt/lazy-native-folds",
    "host": "host-000a96",
    "added": "2026-12-15T08:24:10Z",
-   "updated": "2026-12-16T00:05:09Z",
+   "updated": "2026-12-16T06:36:53Z",
    "note": "",
    "opened": "2026-12-15T08:26:04Z",
-   "readied": "2026-12-15T08:28:44Z"
+   "readied": "2026-12-15T08:28:44Z",
+   "advanced": "2026-12-16T06:36:53Z"
   },
   {
    "id": "native-step-groups",
