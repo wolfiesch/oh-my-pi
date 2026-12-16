@@ -302,7 +302,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/cold-conversion-cache",
    "host": "host-000a96",
    "added": "2026-12-16T00:11:29Z",
-   "updated": "2026-12-16T00:14:23Z",
+   "updated": "2026-12-16T00:16:07Z",
    "note": "",
    "built": [
     {
@@ -336,7 +336,8 @@
      "tree": "4ab8c487ab49ba560b20440b7b44d33f6238f92a"
     }
    ],
-   "opened": "2026-12-16T00:14:23Z"
+   "opened": "2026-12-16T00:14:23Z",
+   "readied": "2026-12-16T00:16:04Z"
   }
  ],
  "plan": {
