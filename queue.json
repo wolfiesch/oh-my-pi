@@ -355,7 +355,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/cold-history-readers",
    "host": "host-000a96",
    "added": "2026-12-16T04:33:30Z",
-   "updated": "2026-12-16T04:34:48Z",
+   "updated": "2026-12-16T04:35:21Z",
    "note": "",
    "built": [
     {
@@ -399,7 +399,8 @@
      "tree": "1fd832e5182aa04d80f74d853dbbea1e8ab2da0d"
     }
    ],
-   "opened": "2026-12-16T04:34:48Z"
+   "opened": "2026-12-16T04:34:48Z",
+   "readied": "2026-12-16T04:35:20Z"
   }
  ],
  "plan": {
