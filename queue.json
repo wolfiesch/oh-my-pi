@@ -349,13 +349,13 @@
    "needs": [],
    "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
    "body": "bodies/cold-history-readers.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23095,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/cold-history-readers",
    "host": "host-000a96",
    "added": "2026-12-16T04:33:30Z",
-   "updated": "2026-12-16T04:33:53Z",
+   "updated": "2026-12-16T04:34:48Z",
    "note": "",
    "built": [
     {
@@ -398,7 +398,8 @@
      "host": "host-000a96",
      "tree": "1fd832e5182aa04d80f74d853dbbea1e8ab2da0d"
     }
-   ]
+   ],
+   "opened": "2026-12-16T04:34:48Z"
   }
  ],
  "plan": {
