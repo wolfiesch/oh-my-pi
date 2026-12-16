@@ -307,7 +307,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-16T00:05:17.352985Z",
+  "at": "2026-12-16T00:11:50.875190Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -367,6 +367,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-15T09:50:31Z"
+   },
+   {
+    "id": "cold-conversion-cache",
+    "label": "cold-conversion-cache",
+    "number": null,
+    "state": "queued",
+    "area": "session",
+    "priority": "P1",
+    "title": "fix(coding-agent): release old tool output after compaction",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-16T00:11:29Z"
    },
    {
     "id": "history-strict-query-options",
