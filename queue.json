@@ -339,6 +339,24 @@
    ],
    "opened": "2026-12-16T00:14:23Z",
    "readied": "2026-12-16T00:16:04Z"
+  },
+  {
+   "id": "cold-history-readers",
+   "branch": "wolfiesch/cold-history-readers",
+   "title": "fix(coding-agent): keep compacted history offloaded during read-only session scans",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
+   "body": "bodies/cold-history-readers.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/cold-history-readers",
+   "host": "host-000a96",
+   "added": "2026-12-16T04:33:30Z",
+   "updated": "2026-12-16T04:33:30Z",
+   "note": ""
   }
  ],
  "plan": {
