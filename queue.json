@@ -295,7 +295,7 @@
    "area": "session",
    "priority": "P1",
    "needs": [],
-   "base": "95573017c5dbbce23a03b38b9db43bed0d8a1d3b",
+   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
    "body": "bodies/cold-conversion-cache.md",
    "state": "open",
    "pr": 23077,
@@ -303,7 +303,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/cold-conversion-cache",
    "host": "host-000a96",
    "added": "2026-12-16T00:11:29Z",
-   "updated": "2026-12-16T00:16:07Z",
+   "updated": "2026-12-16T05:23:35Z",
    "note": "",
    "built": [
     {
@@ -338,7 +338,8 @@
     }
    ],
    "opened": "2026-12-16T00:14:23Z",
-   "readied": "2026-12-16T00:16:04Z"
+   "readied": "2026-12-16T00:16:04Z",
+   "advanced": "2026-12-16T05:23:35Z"
   },
   {
    "id": "cold-history-readers",
