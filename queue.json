@@ -302,8 +302,40 @@
    "worktree": "~/Projects/oh-my-pi-wt/cold-conversion-cache",
    "host": "host-000a96",
    "added": "2026-12-16T00:11:29Z",
-   "updated": "2026-12-16T00:11:29Z",
-   "note": ""
+   "updated": "2026-12-16T00:13:24Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#23033",
+     "code": "54ab34a6bcb22127958d6d658bc3fa511a9653a0",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "5bc2b732852a740a59501d15aa1c55bb9b72953b",
+     "with_tip": "242d7427a6e7356572d2ddbb5c8c05a1ecfd92c8",
+     "at": "2026-12-16T00:13:22Z",
+     "host": "host-000a96",
+     "tree": "4ab8c487ab49ba560b20440b7b44d33f6238f92a"
+    },
+    {
+     "with": "#22973",
+     "code": "54ab34a6bcb22127958d6d658bc3fa511a9653a0",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "5bc2b732852a740a59501d15aa1c55bb9b72953b",
+     "with_tip": "465f120e9f25cd43b204c7c4c42ea5fb98f2bf3f",
+     "at": "2026-12-16T00:13:22Z",
+     "host": "host-000a96",
+     "tree": "4ab8c487ab49ba560b20440b7b44d33f6238f92a"
+    },
+    {
+     "with": "#22991",
+     "code": "54ab34a6bcb22127958d6d658bc3fa511a9653a0",
+     "with_code": "6566eb1e88b1b32fb1859d75b1821f5d1bdfcccc",
+     "tip": "5bc2b732852a740a59501d15aa1c55bb9b72953b",
+     "with_tip": "d0f775ea6007cd575740829b727da01ff43e0d69",
+     "at": "2026-12-16T00:13:22Z",
+     "host": "host-000a96",
+     "tree": "4ab8c487ab49ba560b20440b7b44d33f6238f92a"
+    }
+   ]
   }
  ],
  "plan": {
