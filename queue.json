@@ -402,7 +402,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-16T00:11:50.875190Z",
+  "at": "2026-12-16T04:34:00.856868Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -412,6 +412,23 @@
    "cap": 10
   },
   "rows": [
+   {
+    "id": "cold-conversion-cache",
+    "label": "#23077",
+    "number": 23077,
+    "state": "open",
+    "area": "session",
+    "priority": "P0",
+    "title": "fix(coding-agent): release old tool output after compaction",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-16T00:14:22Z"
+   },
    {
     "id": "rewind-block-lifetime",
     "label": "#23033",
@@ -464,13 +481,13 @@
     "created": "2026-12-15T09:50:31Z"
    },
    {
-    "id": "cold-conversion-cache",
-    "label": "cold-conversion-cache",
+    "id": "cold-history-readers",
+    "label": "cold-history-readers",
     "number": null,
     "state": "queued",
-    "area": "session",
-    "priority": "P1",
-    "title": "fix(coding-agent): release old tool output after compaction",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent): keep compacted history offloaded during read-only session scans",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -478,7 +495,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-16T00:11:29Z"
+    "created": "2026-12-16T04:33:30Z"
    },
    {
     "id": "history-strict-query-options",
