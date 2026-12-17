@@ -106,6 +106,7 @@ function keyHints(theme: Theme, room: number, deck: WrappedDeck, shown: boolean,
 		key("m", deck.muted() ? "unmute" : "mute"),
 		key("s", shown ? "unstar" : "star"),
 		key("g", starredCount > 0 ? `save ${starredCount} as gif` : "save gif"),
+		key("v", "save video"),
 		key("escape", "close"),
 	];
 	const fullRow = full.join(theme.fg("dim", "  ·  "));

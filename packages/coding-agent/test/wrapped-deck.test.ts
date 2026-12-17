@@ -100,21 +100,23 @@ describe("WrappedDeck", () => {
 
 	it("stars shareable cards and saves the starred ones in deck order, else the card shown", () => {
 		const cards = buildWrappedCards(casualReport());
-		const shared: (readonly string[])[] = [];
+		const shared: [readonly string[], string][] = [];
 		const deck = new WrappedDeck(cards, {
 			shareable: new Set(cards.map(c => c.id).filter(id => id !== "words")),
-			onShare: ids => shared.push(ids),
+			onShare: (ids, format) => shared.push([ids, format]),
 		});
 		try {
 			deck.key("g");
-			expect(shared).toEqual([["intro"]]);
+			expect(shared).toEqual([[["intro"], "gif"]]);
 			deck.go(cards.length - 1);
 			deck.key("s");
 			deck.go(1);
 			deck.key("s");
 			expect(deck.starred().size).toBe(2);
 			deck.key("g");
-			expect(shared[1]).toEqual([cards[1]!.id, "outro"]);
+			expect(shared[1]).toEqual([[cards[1]!.id, "outro"], "gif"]);
+			deck.key("v");
+			expect(shared[2]).toEqual([[cards[1]!.id, "outro"], "mp4"]);
 			deck.key("s");
 			expect(deck.starred().has(cards[1]!.id)).toBe(false);
 
@@ -123,7 +125,7 @@ describe("WrappedDeck", () => {
 			expect(deck.starred().has("words")).toBe(false);
 			expect(deck.notice()).toContain("stays out of the GIF");
 			deck.key("g");
-			expect(shared[2]).toEqual(["outro"]);
+			expect(shared[3]).toEqual([["outro"], "gif"]);
 		} finally {
 			deck.dispose();
 		}
@@ -135,8 +137,9 @@ describe("WrappedDeck", () => {
 		const deck = new WrappedDeck(cards, { shareable: new Set(), onShare: ids => shared.push(ids) });
 		try {
 			deck.key("g");
+			deck.key("v");
 			expect(shared).toEqual([]);
-			expect(deck.notice()).toBeDefined();
+			expect(deck.notice()).toContain("save them with v");
 		} finally {
 			deck.dispose();
 		}

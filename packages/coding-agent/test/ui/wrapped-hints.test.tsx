@@ -44,6 +44,7 @@ describe("wrapped keys line", () => {
 			const wide = keysLine(deck, 160);
 			expect(wide).toContain("back");
 			expect(wide).toContain("save gif");
+			expect(wide).toContain("save video");
 			for (const key of ["p", "m", "s"]) deck.key(key);
 			vi.advanceTimersByTime(WRAPPED_NOTICE_MS);
 			expect(deck.paused() && deck.muted() && deck.starred().size === 1).toBe(true);
