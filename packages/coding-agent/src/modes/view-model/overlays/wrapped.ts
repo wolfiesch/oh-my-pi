@@ -960,7 +960,7 @@ export interface WrappedDeckOptions {
 	readonly now?: () => number;
 	/** The deck was asked to close (esc, q). */
 	readonly onClose?: () => void;
-	/** Ids of the cards that can go in a share GIF (default: none can). */
+	/** Ids of the cards that can be shared (default: none can). */
 	readonly shareable?: ReadonlySet<string>;
 	/** Save the cards `ids` (in deck order) as a GIF (`g`) or a video (`v`); report the outcome with {@link WrappedDeck.say}. */
 	readonly onShare?: (ids: readonly string[], format: WrappedShareFormat) => void;
@@ -968,7 +968,7 @@ export interface WrappedDeckOptions {
 
 /**
  * The presentation's state: the card shown, the auto-advance timer (paused and resumed where it stopped), the
- * card change animating, mute, the cards starred for the share GIF and a passing notice. It stops on the last card.
+ * card change animating, mute, the cards starred for sharing and a passing notice. It stops on the last card.
  */
 export class WrappedDeck {
 	readonly cards: readonly WrappedCard[];
@@ -1009,7 +1009,7 @@ export class WrappedDeck {
 	readonly muted: Accessor<boolean> = () => this.#muted();
 	/** The card change animating, if any. */
 	readonly transition: Accessor<WrappedTransition | undefined> = () => this.#transition();
-	/** Ids of the cards starred for the share GIF. */
+	/** Ids of the cards starred for sharing. */
 	readonly starred: Accessor<ReadonlySet<string>> = () => this.#starred();
 	/** The passing notice, if one is up. */
 	readonly notice: Accessor<string | undefined> = () => this.#notice();
@@ -1074,11 +1074,11 @@ export class WrappedDeck {
 		this.#music?.setMuted(muted);
 	}
 
-	/** Star the shown card for the share GIF, or unstar it; a card showing private text cannot be starred. */
+	/** Star the shown card for sharing, or unstar it; a card showing private text cannot be starred. */
 	toggleStar(): void {
 		const id = this.card().id;
 		if (!this.#shareable.has(id)) {
-			this.say("This card shows your own words, so it stays out of the GIF");
+			this.say("Your own words stay out of both GIFs and videos");
 			return;
 		}
 		const starred = new Set(this.#starred());
@@ -1086,7 +1086,7 @@ export class WrappedDeck {
 		this.#starred.set(starred);
 		this.say(
 			starred.size === 0
-				? "No cards starred: g saves the card shown"
+				? "No stars · save this card: g for GIF, v for video"
 				: `★ ${starred.size} starred · g saves ${starred.size === 1 ? "it" : "them"} as a GIF, v as a video`,
 		);
 	}

@@ -123,9 +123,15 @@ describe("WrappedDeck", () => {
 			deck.go(cards.findIndex(c => c.id === "words"));
 			deck.key("s");
 			expect(deck.starred().has("words")).toBe(false);
-			expect(deck.notice()).toContain("stays out of the GIF");
+			expect(deck.notice()).toMatch(/GIFs and videos/);
 			deck.key("g");
 			expect(shared[3]).toEqual([["outro"], "gif"]);
+			deck.go(cards.length - 1);
+			deck.key("s");
+			expect(deck.notice()).toMatch(/g for GIF, v for video/);
+			deck.go(0);
+			deck.key("v");
+			expect(shared[4]).toEqual([["intro"], "mp4"]);
 		} finally {
 			deck.dispose();
 		}
