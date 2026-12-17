@@ -163,7 +163,8 @@ export async function renderWrappedGif(cards: readonly WrappedCard[], year: numb
 
 /**
  * `cards` as an MP4 at `file`: H.264 at the GIF's motion rate (20 fps) with the keygen tune in AAC, fading out over
- * the last second. The frames reach ffmpeg through its concat demuxer, each with how long it shows.
+ * the last second. The frames reach ffmpeg through its concat demuxer, each with how long it shows. ffmpeg runs in
+ * the spool with relative inputs: it resolves concat entries as URLs, which a `#` or `?` in the temp path would cut.
  */
 export async function renderWrappedVideo(cards: readonly WrappedCard[], year: number, file: string): Promise<void> {
 	await using spool = await TempDir.create("omp-wrapped-video-");
@@ -188,11 +189,13 @@ export async function renderWrappedVideo(cards: readonly WrappedCard[], year: nu
 		Bun.write(spool.join("frames.txt"), `${list.join("\n")}\n`),
 		Bun.write(spool.join("tune.f32"), tune),
 	]);
-	await runFfmpeg([
+	const args = [
+		// A frame ffmpeg cannot read must fail the save, not end the video early.
+		"-xerror",
 		"-f",
 		"concat",
 		"-i",
-		spool.join("frames.txt"),
+		"frames.txt",
 		"-f",
 		"f32le",
 		"-ar",
@@ -200,7 +203,7 @@ export async function renderWrappedVideo(cards: readonly WrappedCard[], year: nu
 		"-ac",
 		"1",
 		"-i",
-		spool.join("tune.f32"),
+		"tune.f32",
 		"-vf",
 		`fps=${1000 / MOTION_STEP_MS}`,
 		"-af",
@@ -220,8 +223,9 @@ export async function renderWrappedVideo(cards: readonly WrappedCard[], year: nu
 		"+faststart",
 		"-f",
 		"mp4",
-		file,
-	]);
+		path.resolve(file),
+	];
+	await runFfmpeg(args, undefined, spool.path());
 }
 
 /** Where shared files go: `~/Downloads` when it exists, else the home folder; never the project omp runs in. */

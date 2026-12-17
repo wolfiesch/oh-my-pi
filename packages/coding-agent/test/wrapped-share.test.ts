@@ -324,7 +324,13 @@ describe("renderWrappedGif", () => {
 	});
 });
 
-describe.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("saveWrappedShare as a video", () => {
+/** ffmpeg and ffprobe are on the PATH and ffmpeg can encode H.264 with libx264. */
+function canEncodeVideo(): boolean {
+	if (!Bun.which("ffmpeg") || !Bun.which("ffprobe")) return false;
+	return /\blibx264\b/.test(Bun.spawnSync(["ffmpeg", "-hide_banner", "-encoders"]).stdout.toString());
+}
+
+describe.skipIf(!canEncodeVideo())("saveWrappedShare as a video", () => {
 	it("saves the chosen cards as an H.264 MP4 at the scene size with the keygen tune under them", async () => {
 		using dir = TempDir.createSync("omp-wrapped-share-");
 		const file = await saveWrappedShare(privateReport(), ["hours", "outro"], "mp4", dir.path());
@@ -338,7 +344,19 @@ describe.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("saveWrappedShare
 			WRAPPED_SCENE_HEIGHT,
 		]);
 		expect(video.durationSec).toBeCloseTo(7, 0);
-		const levels = Bun.spawnSync(["ffmpeg", "-hide_banner", "-i", file, "-map", "0:a", "-af", "volumedetect", "-f", "null", "-"]);
+		const levels = Bun.spawnSync([
+			"ffmpeg",
+			"-hide_banner",
+			"-i",
+			file,
+			"-map",
+			"0:a",
+			"-af",
+			"volumedetect",
+			"-f",
+			"null",
+			"-",
+		]);
 		const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(levels.stderr.toString())?.[1]);
 		expect(peak).toBeGreaterThan(-20);
 	}, 30_000);
