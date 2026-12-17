@@ -422,8 +422,50 @@
    "worktree": "~/Projects/oh-my-pi-wt/wrapped-gif",
    "host": "host-000a96",
    "added": "2026-12-17T10:45:07Z",
-   "updated": "2026-12-17T10:45:07Z",
-   "note": ""
+   "updated": "2026-12-17T10:50:26Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#23033",
+     "code": "bbc5245ebab40b9717ed9e9d91e17326fe812c28",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "b6642467bda00b885491c47bab3c7576561ba68a",
+     "with_tip": "9727965f7abb897c2ec1a63ab7e4f9f6904c32ff",
+     "at": "2026-12-17T10:50:25Z",
+     "host": "host-000a96",
+     "tree": "394fa5d0361fed83a9771968530d8444de024113"
+    },
+    {
+     "with": "#23095",
+     "code": "bbc5245ebab40b9717ed9e9d91e17326fe812c28",
+     "with_code": "1871bb1722b5dfe94f262ef712be6fd12b91613c",
+     "tip": "b6642467bda00b885491c47bab3c7576561ba68a",
+     "with_tip": "2eae38617c64d0cbbad068aefcf48b521750e1b0",
+     "at": "2026-12-17T10:50:25Z",
+     "host": "host-000a96",
+     "tree": "394fa5d0361fed83a9771968530d8444de024113"
+    },
+    {
+     "with": "#22973",
+     "code": "bbc5245ebab40b9717ed9e9d91e17326fe812c28",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "b6642467bda00b885491c47bab3c7576561ba68a",
+     "with_tip": "86e73525fc961da53edef29632ec00f0fc7bbde7",
+     "at": "2026-12-17T10:50:25Z",
+     "host": "host-000a96",
+     "tree": "394fa5d0361fed83a9771968530d8444de024113"
+    },
+    {
+     "with": "#22991",
+     "code": "bbc5245ebab40b9717ed9e9d91e17326fe812c28",
+     "with_code": "1a7e5052647ea77d7956a86f1a8ad046511bbd74",
+     "tip": "b6642467bda00b885491c47bab3c7576561ba68a",
+     "with_tip": "8912bcb2ebc3de3a56b14596e6fa3a5e0954017d",
+     "at": "2026-12-17T10:50:25Z",
+     "host": "host-000a96",
+     "tree": "394fa5d0361fed83a9771968530d8444de024113"
+    }
+   ]
   }
  ],
  "plan": {
