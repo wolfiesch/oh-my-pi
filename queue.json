@@ -559,8 +559,60 @@
    "worktree": "~/Projects/oh-my-pi-wt/wrapped-video",
    "host": "host-000a96",
    "added": "2026-12-17T11:45:03Z",
-   "updated": "2026-12-17T12:57:48Z",
-   "note": ""
+   "updated": "2026-12-17T13:01:13Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#23033",
+     "code": "d44253ae767cc553ed55916878830132886346e6",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "1c7fb04e93a17a4e4bed85ac6491c56eebeb6d53",
+     "with_tip": "9727965f7abb897c2ec1a63ab7e4f9f6904c32ff",
+     "at": "2026-12-17T13:01:10Z",
+     "host": "host-000a96",
+     "tree": "1ae6ad18f12b266a9918519f2aa4bb84cc890f13"
+    },
+    {
+     "with": "#23095",
+     "code": "d44253ae767cc553ed55916878830132886346e6",
+     "with_code": "1871bb1722b5dfe94f262ef712be6fd12b91613c",
+     "tip": "1c7fb04e93a17a4e4bed85ac6491c56eebeb6d53",
+     "with_tip": "2eae38617c64d0cbbad068aefcf48b521750e1b0",
+     "at": "2026-12-17T13:01:10Z",
+     "host": "host-000a96",
+     "tree": "1ae6ad18f12b266a9918519f2aa4bb84cc890f13"
+    },
+    {
+     "with": "#22973",
+     "code": "d44253ae767cc553ed55916878830132886346e6",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "1c7fb04e93a17a4e4bed85ac6491c56eebeb6d53",
+     "with_tip": "86e73525fc961da53edef29632ec00f0fc7bbde7",
+     "at": "2026-12-17T13:01:10Z",
+     "host": "host-000a96",
+     "tree": "1ae6ad18f12b266a9918519f2aa4bb84cc890f13"
+    },
+    {
+     "with": "#22991",
+     "code": "d44253ae767cc553ed55916878830132886346e6",
+     "with_code": "1a7e5052647ea77d7956a86f1a8ad046511bbd74",
+     "tip": "1c7fb04e93a17a4e4bed85ac6491c56eebeb6d53",
+     "with_tip": "8912bcb2ebc3de3a56b14596e6fa3a5e0954017d",
+     "at": "2026-12-17T13:01:11Z",
+     "host": "host-000a96",
+     "tree": "1ae6ad18f12b266a9918519f2aa4bb84cc890f13"
+    },
+    {
+     "with": "#23261",
+     "code": "d44253ae767cc553ed55916878830132886346e6",
+     "with_code": "fa6d98c55f8f531f3b289beaded3867f87befc03",
+     "tip": "1c7fb04e93a17a4e4bed85ac6491c56eebeb6d53",
+     "with_tip": "09befd61bd9689ad2b9d1a60151c2696d4a36800",
+     "at": "2026-12-17T13:01:11Z",
+     "host": "host-000a96",
+     "tree": "1ae6ad18f12b266a9918519f2aa4bb84cc890f13"
+    }
+   ]
   }
  ],
  "plan": {
