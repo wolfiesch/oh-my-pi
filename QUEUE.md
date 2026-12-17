@@ -1,10 +1,10 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-17 10:53Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-17 11:41Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-17 10:45Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 5; merged 6, closed 1
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 1, open PRs 5; merged 6, closed 1
 
 ## Openable now (0)
 
@@ -20,9 +20,11 @@ none
 
 none
 
-## Held (0)
+## Held (1)
 
-none
+| id | title | area | priority | age | hold | branch |
+|---|---|---|---|---|---|---|
+| prewalk-threshold | feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar | other |  | 0h | user decision pending: make auto-prewalk's 0.70 judge bar, documented as fixed in #16026, a user setting (prewalk.autoThreshold, default unchanged) | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prewalk-threshold) |
 
 ## Open PRs (5)
 

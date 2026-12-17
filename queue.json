@@ -468,6 +468,25 @@
    ],
    "opened": "2026-12-17T10:51:46Z",
    "readied": "2026-12-17T10:52:54Z"
+  },
+  {
+   "id": "prewalk-threshold",
+   "branch": "wolfiesch/prewalk-threshold",
+   "title": "feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
+   "body": "bodies/prewalk-threshold.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/prewalk-threshold",
+   "host": "host-000a96",
+   "added": "2026-12-17T11:40:59Z",
+   "updated": "2026-12-17T11:40:59Z",
+   "note": "",
+   "p2_decision": "make auto-prewalk's 0.70 judge bar, documented as fixed in #16026, a user setting (prewalk.autoThreshold, default unchanged)"
   }
  ],
  "plan": {
