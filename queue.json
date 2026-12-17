@@ -406,6 +406,24 @@
    "opened": "2026-12-16T04:34:48Z",
    "readied": "2026-12-16T04:35:20Z",
    "advanced": "2026-12-17T07:07:53Z"
+  },
+  {
+   "id": "wrapped-gif",
+   "branch": "wolfiesch/wrapped-gif",
+   "title": "feat(wrapped): save your favourite Wrapped cards as a GIF without your prompts or project names",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
+   "body": "bodies/wrapped-gif.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/wrapped-gif",
+   "host": "host-000a96",
+   "added": "2026-12-17T10:45:07Z",
+   "updated": "2026-12-17T10:45:07Z",
+   "note": ""
   }
  ],
  "plan": {
