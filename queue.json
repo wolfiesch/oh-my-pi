@@ -701,7 +701,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/composer-ghost-exposure",
    "host": "host-000a96",
    "added": "2026-12-17T22:31:22Z",
-   "updated": "2026-12-17T22:45:19Z",
+   "updated": "2026-12-17T22:45:58Z",
    "note": "",
    "built": [
     {
@@ -755,7 +755,8 @@
      "tree": "9dc9106d5a6570f13bbf65f285a78d1a75b587d1"
     }
    ],
-   "opened": "2026-12-17T22:45:19Z"
+   "opened": "2026-12-17T22:45:19Z",
+   "readied": "2026-12-17T22:45:57Z"
   }
  ],
  "plan": {
