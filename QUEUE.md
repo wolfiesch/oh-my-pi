@@ -4,7 +4,7 @@ Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-17
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-17 10:45Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 1, open PRs 5; merged 6, closed 1
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 5, queued since the last plan 1; merged 6, closed 1
 
 ## Openable now (0)
 
@@ -20,11 +20,9 @@ none
 
 none
 
-## Held (1)
+## Held (0)
 
-| id | title | area | priority | age | hold | branch |
-|---|---|---|---|---|---|---|
-| prewalk-threshold | feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar | other |  | 0h | user decision pending: make auto-prewalk's 0.70 judge bar, documented as fixed in #16026, a user setting (prewalk.autoThreshold, default unchanged) | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prewalk-threshold) |
+none
 
 ## Open PRs (5)
 
@@ -35,3 +33,9 @@ none
 | [#23033](https://github.com/can1357/oh-my-pi/pull/23033) | rewind-block-lifetime | fix(coding-agent): release discarded transcript rows after rewind | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/rewind-block-lifetime) |
 | [#23095](https://github.com/can1357/oh-my-pi/pull/23095) | cold-history-readers | fix(coding-agent): keep compacted history offloaded during read-only session scans | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/cold-history-readers) |
 | [#23257](https://github.com/can1357/oh-my-pi/pull/23257) | wrapped-gif | feat(wrapped): save your favourite Wrapped cards as a GIF without your prompts or project names | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/wrapped-gif) |
+
+## Queued since the last plan (1)
+
+| id | title | area | priority | age | branch |
+|---|---|---|---|---|---|
+| prewalk-threshold | feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar | other |  | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prewalk-threshold) |

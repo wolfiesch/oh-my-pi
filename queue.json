@@ -484,9 +484,10 @@
    "worktree": "~/Projects/oh-my-pi-wt/prewalk-threshold",
    "host": "host-000a96",
    "added": "2026-12-17T11:40:59Z",
-   "updated": "2026-12-17T11:40:59Z",
+   "updated": "2026-12-17T11:41:10Z",
    "note": "",
-   "p2_decision": "make auto-prewalk's 0.70 judge bar, documented as fixed in #16026, a user setting (prewalk.autoThreshold, default unchanged)"
+   "p2_decision": "make auto-prewalk's 0.70 judge bar, documented as fixed in #16026, a user setting (prewalk.autoThreshold, default unchanged)",
+   "p2_approved": "2026-12-17T11:41:10Z"
   }
  ],
  "plan": {
