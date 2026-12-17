@@ -199,7 +199,7 @@
    "area": "other",
    "priority": "P2",
    "needs": [],
-   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
+   "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
    "body": "bodies/lazy-native-folds.md",
    "state": "open",
    "pr": 22973,
@@ -207,11 +207,11 @@
    "worktree": "~/Projects/oh-my-pi-wt/lazy-native-folds",
    "host": "host-000a96",
    "added": "2026-12-15T08:24:10Z",
-   "updated": "2026-12-16T06:36:53Z",
+   "updated": "2026-12-17T07:07:53Z",
    "note": "",
    "opened": "2026-12-15T08:26:04Z",
    "readied": "2026-12-15T08:28:44Z",
-   "advanced": "2026-12-16T06:36:53Z"
+   "advanced": "2026-12-17T07:07:53Z"
   },
   {
    "id": "native-step-groups",
@@ -220,7 +220,7 @@
    "area": "other",
    "priority": "P2",
    "needs": [],
-   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
+   "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
    "body": "bodies/native-step-groups.md",
    "state": "open",
    "pr": 22991,
@@ -228,7 +228,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/native-step-groups",
    "host": "host-000a96",
    "added": "2026-12-15T09:49:24Z",
-   "updated": "2026-12-16T04:27:47Z",
+   "updated": "2026-12-17T07:07:53Z",
    "note": "",
    "p2_decision": "Should Tern users be able to fold by model step independently of display.toolActivity, with display.groupSteps off by default?",
    "p2_approved": "2026-12-15T09:49:33Z",
@@ -245,7 +245,7 @@
    ],
    "opened": "2026-12-15T09:50:33Z",
    "readied": "2026-12-15T09:50:57Z",
-   "advanced": "2026-12-16T04:27:47Z"
+   "advanced": "2026-12-17T07:07:53Z"
   },
   {
    "id": "rewind-block-lifetime",
@@ -254,7 +254,7 @@
    "area": "other",
    "priority": "P1",
    "needs": [],
-   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
+   "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
    "body": "bodies/rewind-block-lifetime.md",
    "state": "open",
    "pr": 23033,
@@ -262,7 +262,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/rewind-block-lifetime",
    "host": "host-000a96",
    "added": "2026-12-15T15:28:20Z",
-   "updated": "2026-12-16T06:36:29Z",
+   "updated": "2026-12-17T07:07:53Z",
    "note": "",
    "built": [
     {
@@ -288,7 +288,7 @@
    ],
    "opened": "2026-12-15T15:32:21Z",
    "readied": "2026-12-15T15:32:51Z",
-   "advanced": "2026-12-16T06:36:29Z"
+   "advanced": "2026-12-17T07:07:53Z"
   },
   {
    "id": "cold-conversion-cache",
@@ -350,7 +350,7 @@
    "area": "other",
    "priority": null,
    "needs": [],
-   "base": "b9a42ecc92b3e6c02490e3eba175cb0b4670337e",
+   "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
    "body": "bodies/cold-history-readers.md",
    "state": "open",
    "pr": 23095,
@@ -358,7 +358,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/cold-history-readers",
    "host": "host-000a96",
    "added": "2026-12-16T04:33:30Z",
-   "updated": "2026-12-16T04:35:21Z",
+   "updated": "2026-12-17T07:07:53Z",
    "note": "",
    "built": [
     {
@@ -403,7 +403,8 @@
     }
    ],
    "opened": "2026-12-16T04:34:48Z",
-   "readied": "2026-12-16T04:35:20Z"
+   "readied": "2026-12-16T04:35:20Z",
+   "advanced": "2026-12-17T07:07:53Z"
   }
  ],
  "plan": {
