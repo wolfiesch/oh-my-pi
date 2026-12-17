@@ -559,7 +559,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/wrapped-video",
    "host": "host-000a96",
    "added": "2026-12-17T11:45:03Z",
-   "updated": "2026-12-17T13:01:51Z",
+   "updated": "2026-12-17T13:02:54Z",
    "note": "",
    "built": [
     {
@@ -613,7 +613,8 @@
      "tree": "1ae6ad18f12b266a9918519f2aa4bb84cc890f13"
     }
    ],
-   "opened": "2026-12-17T13:01:51Z"
+   "opened": "2026-12-17T13:01:51Z",
+   "readied": "2026-12-17T13:02:52Z"
   }
  ],
  "plan": {
