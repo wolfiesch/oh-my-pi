@@ -422,7 +422,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/wrapped-gif",
    "host": "host-000a96",
    "added": "2026-12-17T10:45:07Z",
-   "updated": "2026-12-17T10:51:46Z",
+   "updated": "2026-12-17T10:52:55Z",
    "note": "",
    "built": [
     {
@@ -466,7 +466,8 @@
      "tree": "394fa5d0361fed83a9771968530d8444de024113"
     }
    ],
-   "opened": "2026-12-17T10:51:46Z"
+   "opened": "2026-12-17T10:51:46Z",
+   "readied": "2026-12-17T10:52:54Z"
   }
  ],
  "plan": {
