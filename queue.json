@@ -553,13 +553,13 @@
    "needs": [],
    "base": "5d4b1ddf1fbf444826eb6695e5c97cbcbed4f18c",
    "body": "bodies/wrapped-mp4.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23270,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/wrapped-video",
    "host": "host-000a96",
    "added": "2026-12-17T11:45:03Z",
-   "updated": "2026-12-17T13:01:13Z",
+   "updated": "2026-12-17T13:01:51Z",
    "note": "",
    "built": [
     {
@@ -612,7 +612,8 @@
      "host": "host-000a96",
      "tree": "1ae6ad18f12b266a9918519f2aa4bb84cc890f13"
     }
-   ]
+   ],
+   "opened": "2026-12-17T13:01:51Z"
   }
  ],
  "plan": {
