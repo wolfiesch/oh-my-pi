@@ -46,6 +46,6 @@ Review first: the field list in `shareableReport`, since a field it misses reach
 
 ---
 
-- [x] `bun check` passes (apart from a type error in `session/session-move-notice.ts` that this branch does not touch)
+- [x] `bun check` passes
 - [x] Tested locally
 - [x] CHANGELOG updated with the required attribution (if user-facing; internal issue fixes use issue links, external contributions add the PR link and contributor credit after creation)
