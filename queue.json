@@ -631,7 +631,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/composer-prediction-followthrough",
    "host": "host-000a96",
    "added": "2026-12-17T22:31:09Z",
-   "updated": "2026-12-17T22:46:39Z",
+   "updated": "2026-12-17T22:47:44Z",
    "note": "",
    "built": [
     {
@@ -685,7 +685,8 @@
      "tree": "9dc9106d5a6570f13bbf65f285a78d1a75b587d1"
     }
    ],
-   "opened": "2026-12-17T22:46:39Z"
+   "opened": "2026-12-17T22:46:39Z",
+   "readied": "2026-12-17T22:47:43Z"
   },
   {
    "id": "composer-ghost-exposure",
