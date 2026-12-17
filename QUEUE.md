@@ -1,21 +1,20 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-17 12:54Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-17 12:57Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-17 12:48Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 2, stacked 0, held 0, open PRs 5; merged 7, closed 1
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 5, queued since the last plan 1; merged 7, closed 1
 
 ## Openable now (0)
 
 none
 
-## Conflict-held (2)
+## Conflict-held (1)
 
 | id | title | area | priority | age | blocked by | branch |
 |---|---|---|---|---|---|---|
 | history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 7d | main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
-| wrapped-video | feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack | other |  | 1h | main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/wrapped-video) |
 
 ## Stacked (0)
 
@@ -34,3 +33,9 @@ none
 | [#23033](https://github.com/can1357/oh-my-pi/pull/23033) | rewind-block-lifetime | fix(coding-agent): release discarded transcript rows after rewind | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/rewind-block-lifetime) |
 | [#23095](https://github.com/can1357/oh-my-pi/pull/23095) | cold-history-readers | fix(coding-agent): keep compacted history offloaded during read-only session scans | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/cold-history-readers) |
 | [#23261](https://github.com/can1357/oh-my-pi/pull/23261) | prewalk-threshold | feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar | other | P2 | 1h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prewalk-threshold) |
+
+## Queued since the last plan (1)
+
+| id | title | area | priority | age | branch |
+|---|---|---|---|---|---|
+| wrapped-mp4 | feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack | other |  | 1h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/wrapped-mp4) |
