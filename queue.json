@@ -484,10 +484,62 @@
    "worktree": "~/Projects/oh-my-pi-wt/prewalk-threshold",
    "host": "host-000a96",
    "added": "2026-12-17T11:40:59Z",
-   "updated": "2026-12-17T11:41:10Z",
+   "updated": "2026-12-17T11:44:53Z",
    "note": "",
    "p2_decision": "make auto-prewalk's 0.70 judge bar, documented as fixed in #16026, a user setting (prewalk.autoThreshold, default unchanged)",
-   "p2_approved": "2026-12-17T11:41:10Z"
+   "p2_approved": "2026-12-17T11:41:10Z",
+   "built": [
+    {
+     "with": "#23033",
+     "code": "b71ba8b796a7a5eafa101cc80311dc180cbac7c2",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "f2ef1fac5dd958cb21ea34ba3c1aa8eb37a8e800",
+     "with_tip": "9727965f7abb897c2ec1a63ab7e4f9f6904c32ff",
+     "at": "2026-12-17T11:44:52Z",
+     "host": "host-000a96",
+     "tree": "2583938517e1ed22d71172854244c611673eda38"
+    },
+    {
+     "with": "#23095",
+     "code": "b71ba8b796a7a5eafa101cc80311dc180cbac7c2",
+     "with_code": "1871bb1722b5dfe94f262ef712be6fd12b91613c",
+     "tip": "f2ef1fac5dd958cb21ea34ba3c1aa8eb37a8e800",
+     "with_tip": "2eae38617c64d0cbbad068aefcf48b521750e1b0",
+     "at": "2026-12-17T11:44:52Z",
+     "host": "host-000a96",
+     "tree": "2583938517e1ed22d71172854244c611673eda38"
+    },
+    {
+     "with": "#22973",
+     "code": "b71ba8b796a7a5eafa101cc80311dc180cbac7c2",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "f2ef1fac5dd958cb21ea34ba3c1aa8eb37a8e800",
+     "with_tip": "86e73525fc961da53edef29632ec00f0fc7bbde7",
+     "at": "2026-12-17T11:44:52Z",
+     "host": "host-000a96",
+     "tree": "2583938517e1ed22d71172854244c611673eda38"
+    },
+    {
+     "with": "#22991",
+     "code": "b71ba8b796a7a5eafa101cc80311dc180cbac7c2",
+     "with_code": "1a7e5052647ea77d7956a86f1a8ad046511bbd74",
+     "tip": "f2ef1fac5dd958cb21ea34ba3c1aa8eb37a8e800",
+     "with_tip": "8912bcb2ebc3de3a56b14596e6fa3a5e0954017d",
+     "at": "2026-12-17T11:44:53Z",
+     "host": "host-000a96",
+     "tree": "2583938517e1ed22d71172854244c611673eda38"
+    },
+    {
+     "with": "#23257",
+     "code": "b71ba8b796a7a5eafa101cc80311dc180cbac7c2",
+     "with_code": "6953adf25a6c2719393487ceccbd299311c0fa43",
+     "tip": "f2ef1fac5dd958cb21ea34ba3c1aa8eb37a8e800",
+     "with_tip": "9bb6c92045d957be3f16bd9c878a82e8989da474",
+     "at": "2026-12-17T11:44:53Z",
+     "host": "host-000a96",
+     "tree": "2583938517e1ed22d71172854244c611673eda38"
+    }
+   ]
   }
  ],
  "plan": {
