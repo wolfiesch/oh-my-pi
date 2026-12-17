@@ -540,6 +540,26 @@
      "tree": "2583938517e1ed22d71172854244c611673eda38"
     }
    ]
+  },
+  {
+   "id": "wrapped-video",
+   "branch": "wolfiesch/wrapped-video",
+   "title": "feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack",
+   "area": "other",
+   "priority": null,
+   "needs": [
+    "#23257"
+   ],
+   "base": "9bb6c92045d957be3f16bd9c878a82e8989da474",
+   "body": "bodies/wrapped-video.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/wrapped-video",
+   "host": "host-000a96",
+   "added": "2026-12-17T11:45:03Z",
+   "updated": "2026-12-17T11:45:03Z",
+   "note": ""
   }
  ],
  "plan": {
