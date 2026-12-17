@@ -633,6 +633,24 @@
    "added": "2026-12-17T22:31:09Z",
    "updated": "2026-12-17T22:31:09Z",
    "note": ""
+  },
+  {
+   "id": "composer-ghost-exposure",
+   "branch": "wolfiesch/composer-ghost-exposure",
+   "title": "fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions",
+   "area": "composer",
+   "priority": "P1",
+   "needs": [],
+   "base": "5ce928e04655d6f912bb479c0a612fe44bcd773a",
+   "body": "bodies/composer-ghost-exposure.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/composer-ghost-exposure",
+   "host": "host-000a96",
+   "added": "2026-12-17T22:31:22Z",
+   "updated": "2026-12-17T22:31:22Z",
+   "note": ""
   }
  ],
  "plan": {
