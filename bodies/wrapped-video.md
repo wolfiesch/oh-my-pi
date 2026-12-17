@@ -2,47 +2,36 @@
 
 save mp4 of omp wrapped w/soundtrack
 
-In omp Wrapped, `v` now saves your starred cards as an MP4 with the deck's keygen tune playing under them, from the same redacted copy of your year as the GIF (5 cards: 17.5 s, 0.96 MB, saved in 3.9 s).
+Press `v` in omp Wrapped to save the same cards as the GIF, with the keygen tune. Star cards with `s` to pick a set, or save just the card on screen with nothing starred.
 
-| Capability | Behavior |
-|---|---|
-| Save | `v` saves the starred cards in deck order, or the card shown when none is starred, to `omp-wrapped-<year>.mp4` in `~/Downloads`, next to the GIF. Same 3.5 s per card and card changes as the GIF. |
-| Sound | The keygen tune from the deck, rendered offline for the video's length, fading out over the last second. |
-| Format | H.264 (`libx264`) at 440x760 and 20 fps with AAC audio, `+faststart`, so it plays in browsers, phones and chat apps. |
-| What it leaves out | The same fields as the GIF: prompts, session titles, project names, non-omp tool names, model paths. |
-| Without ffmpeg | The notice reads "ffmpeg is not installed; g saves a GIF". |
+| Key | File in Downloads | Requirements |
+|---|---|---|
+| `g` | `omp-wrapped-<year>.gif`, silent loop | No extra software |
+| `v` | `omp-wrapped-<year>.mp4`, H.264 video and AAC audio | FFmpeg with libx264 |
 
-<img width="440" alt="Frame from the sample MP4: the ride-or-die project card showing Project A and Project B" src="https://raw.githubusercontent.com/wolfiesch/oh-my-pi/omp-contrib-assets/wrapped-video/74b531904d-f9.png" />
+Both formats omit prompts, session titles, project names and non-omp tool names. With no Downloads folder, look in your home directory. Nothing is uploaded.
 
-Sample data, a frame at 9 s. The video: https://raw.githubusercontent.com/wolfiesch/oh-my-pi/omp-contrib-assets/wrapped-video/c77b5f1e32-omp-wrapped-2026.mp4
+[Watch the sample MP4 with sound](https://raw.githubusercontent.com/wolfiesch/oh-my-pi/omp-contrib-assets/wrapped-video/c77b5f1e32-omp-wrapped-2026.mp4)
 
-Non-goals: bundling ffmpeg, other codecs or sizes, choosing the tune, uploading.
+<img width="330" alt="Sample MP4 frame with Project A and Project B in place of project names" src="https://raw.githubusercontent.com/wolfiesch/oh-my-pi/omp-contrib-assets/wrapped-video/74b531904d-f9.png" />
+
+Sample data, before the category counters were removed.
 
 ## Why
 
-A GIF has no sound, and the tune is half of what makes the deck feel like Wrapped.
+A GIF has no sound. Recording the live deck to keep the music would capture private text too.
 
-- **Reuse the GIF pipeline.** `eachShareFrame` now yields the frames both writers use, so the video shows exactly what the GIF shows, from `shareableReport`'s copy.
-- **ffmpeg, already a soft dependency.** `utils/video.ts` already shells out to it for video reads; `runFfmpeg` gains an optional `cwd`. The frames go in as PNGs through the concat demuxer with per-frame durations, the tune as raw `f32le`, both spooled in a `TempDir`.
-- **Fail whole, not half.** `-xerror` makes a bad frame fail the save; the file is staged and swapped in with `replaceFileAtomically`, so a failed save leaves the previous video alone. ffmpeg runs inside the spool with relative inputs, because concat entries are parsed as URLs and a `#` or `?` in the temp path would cut them.
+In `wrapped/share.ts`, `saveWrappedShare` builds both exports from the same redacted report. Review `renderWrappedVideo` first: it renders the tune offline, fades it out and runs FFmpeg in a temporary folder so special characters in the parent path cannot break frame lookup. A frame error fails the save before the existing file is replaced.
 
-Related: #23257 (stars, redaction and the frame renderer this reuses).
-
-**Maintenance cost:** none beyond the GIF's: a new redacted field lands in both files through `shareableReport`.
-
-Reading order: `renderWrappedVideo` and `saveWrappedShare` in `wrapped/share.ts`, then `runFfmpeg` in `utils/video.ts`, then `WrappedDeck.share` and the keys line.
+FFmpeg is already optional for reading video. Keeping it optional here means users without it can still export a GIF. No bundled encoder, new settings or upload service.
 
 ## Testing
 
-- Saved sample decks through `saveWrappedShare`: 3 cards gave 10.5 s, 508 KB; 5 cards gave 17.5 s, 956 KB. `ffprobe` reads h264 440x760 20 fps and AAC; the audio peaks at -1.2 dB, mean -15.2 dB.
-- Tests probe the saved MP4 with ffprobe for codec, size, frame rate, duration and the audio stream, skipping when ffmpeg lacks libx264. Others cover `v` saving the starred cards, `v` refusing a private card, and "save video" on the keys line.
-- Not run: Windows, or a machine without ffmpeg (the notice path has no test).
+In an 80-column terminal I paused Wrapped, starred a sample card and saved it with `g` and `v`. I verified a 3.5-second GIF and matching 3.5-second H.264 and AAC streams with `ffprobe`. I checked the shortcuts at 60 and 80 columns with the deck paused, muted and starred. The tests also cover refusing a private card and preserving a previous file on failed publication. Not run on Windows or a machine without FFmpeg.
 
 ```sh
-bun test packages/coding-agent/test/wrapped-share.test.ts packages/coding-agent/test/wrapped-deck.test.ts packages/coding-agent/test/ui/wrapped-hints.test.tsx packages/coding-agent/test/audio-video-understanding.test.ts
+bun test --timeout 30000 packages/coding-agent/test/{wrapped-card-svg.test.ts,wrapped-deck.test.ts,wrapped-share.test.ts,ui/wrapped-hints.test.tsx,audio-video-understanding.test.ts,tools/read-video.test.ts}
 ```
-
-Review first: the ffmpeg arguments in `renderWrappedVideo`.
 
 ---
 
