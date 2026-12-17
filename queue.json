@@ -478,13 +478,13 @@
    "needs": [],
    "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
    "body": "bodies/prewalk-threshold.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23261,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/prewalk-threshold",
    "host": "host-000a96",
    "added": "2026-12-17T11:40:59Z",
-   "updated": "2026-12-17T11:45:50Z",
+   "updated": "2026-12-17T11:48:02Z",
    "note": "",
    "p2_decision": "make auto-prewalk's 0.70 judge bar, documented as fixed in #16026, a user setting (prewalk.autoThreshold, default unchanged)",
    "p2_approved": "2026-12-17T11:41:10Z",
@@ -539,7 +539,8 @@
      "host": "host-000a96",
      "tree": "2583938517e1ed22d71172854244c611673eda38"
     }
-   ]
+   ],
+   "opened": "2026-12-17T11:48:02Z"
   },
   {
    "id": "wrapped-video",
