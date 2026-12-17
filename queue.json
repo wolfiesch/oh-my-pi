@@ -618,7 +618,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-17T12:48:43.668547Z",
+  "at": "2026-12-17T22:27:27.794813Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -687,8 +687,10 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): group tool calls into collapsible steps in Tern",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/ui/shell/transcript.tsx"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -714,6 +716,25 @@
     "created": "2026-12-17T11:48:01Z"
    },
    {
+    "id": "wrapped-mp4",
+    "label": "#23270",
+    "number": 23270,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack",
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/wrapped/share.ts"
+    ],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-17T13:01:49Z"
+   },
+   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -731,25 +752,6 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
-   },
-   {
-    "id": "wrapped-video",
-    "label": "wrapped-video",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack",
-    "action": "wait",
-    "reasons": [
-     "conflicts with main in packages/coding-agent/test/wrapped-share.test.ts"
-    ],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-17T11:45:03Z"
    }
   ],
   "drafts": []
