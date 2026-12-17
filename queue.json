@@ -695,13 +695,13 @@
    "needs": [],
    "base": "5ce928e04655d6f912bb479c0a612fe44bcd773a",
    "body": "bodies/composer-ghost-exposure.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23300,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/composer-ghost-exposure",
    "host": "host-000a96",
    "added": "2026-12-17T22:31:22Z",
-   "updated": "2026-12-17T22:44:01Z",
+   "updated": "2026-12-17T22:45:19Z",
    "note": "",
    "built": [
     {
@@ -754,7 +754,8 @@
      "host": "host-000a96",
      "tree": "9dc9106d5a6570f13bbf65f285a78d1a75b587d1"
     }
-   ]
+   ],
+   "opened": "2026-12-17T22:45:19Z"
   }
  ],
  "plan": {
