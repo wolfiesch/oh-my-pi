@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe("wrapped keys line", () => {
-	it("keeps the star, gif and close keys whole at common widths, paused, muted and starred", () => {
+	it("keeps both export formats, star and close visible when paused, muted and starred", () => {
 		vi.useFakeTimers();
 		const cards = buildWrappedCards(casualReport());
 		const deck = new WrappedDeck(cards, {
@@ -53,6 +53,7 @@ describe("wrapped keys line", () => {
 				expect(visibleWidth(line)).toBeLessThanOrEqual(width);
 				expect(line).toMatch(/s unstar/);
 				expect(line).toMatch(/g (gif|save 1 as gif)/);
+				expect(line).toMatch(/v (mp4|save video)/);
 				expect(line).toMatch(/close/);
 				expect(line).toContain("paused");
 			}
