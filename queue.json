@@ -566,12 +566,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-17T11:46:02.511828Z",
+  "at": "2026-12-17T12:48:43.668547Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 1,
-   "left": 7,
+   "used": 0,
+   "left": 8,
    "tier": "contributor",
    "cap": 10
   },
@@ -645,13 +645,13 @@
     "created": "2026-12-15T09:50:31Z"
    },
    {
-    "id": "wrapped-gif",
-    "label": "#23257",
-    "number": 23257,
+    "id": "prewalk-threshold",
+    "label": "#23261",
+    "number": 23261,
     "state": "open",
     "area": "other",
     "priority": "P2",
-    "title": "feat(wrapped): save your favourite Wrapped cards as a GIF without your prompts or project names",
+    "title": "feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar",
     "action": "keep",
     "reasons": [],
     "note": "",
@@ -659,7 +659,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-17T10:51:45Z"
+    "created": "2026-12-17T11:48:01Z"
    },
    {
     "id": "history-strict-query-options",
@@ -681,23 +681,6 @@
     "created": "2026-12-10T12:13:07Z"
    },
    {
-    "id": "prewalk-threshold",
-    "label": "prewalk-threshold",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-17T11:40:59Z"
-   },
-   {
     "id": "wrapped-video",
     "label": "wrapped-video",
     "number": null,
@@ -707,15 +690,13 @@
     "title": "feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack",
     "action": "wait",
     "reasons": [
-     "needs #23257 (open)"
+     "conflicts with main in packages/coding-agent/test/wrapped-share.test.ts"
     ],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
-    "needs": [
-     "#23257"
-    ],
+    "needs": [],
     "created": "2026-12-17T11:45:03Z"
    }
   ],
