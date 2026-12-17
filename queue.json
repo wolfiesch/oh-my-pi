@@ -654,7 +654,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-17T22:27:27.794813Z",
+  "at": "2026-12-17T22:31:34.330092Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -769,6 +769,40 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-17T13:01:49Z"
+   },
+   {
+    "id": "composer-ghost-exposure",
+    "label": "composer-ghost-exposure",
+    "number": null,
+    "state": "queued",
+    "area": "composer",
+    "priority": "P1",
+    "title": "fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-17T22:31:22Z"
+   },
+   {
+    "id": "composer-prediction-followthrough",
+    "label": "composer-prediction-followthrough",
+    "number": null,
+    "state": "queued",
+    "area": "composer",
+    "priority": "P1",
+    "title": "fix(coding-agent): preserve selected composer text when pressing Tab",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-17T22:31:09Z"
    },
    {
     "id": "history-strict-query-options",
