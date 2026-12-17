@@ -427,7 +427,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-16T04:34:00.856868Z",
+  "at": "2026-12-17T10:45:27.376039Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -437,23 +437,6 @@
    "cap": 10
   },
   "rows": [
-   {
-    "id": "cold-conversion-cache",
-    "label": "#23077",
-    "number": 23077,
-    "state": "open",
-    "area": "session",
-    "priority": "P0",
-    "title": "fix(coding-agent): release old tool output after compaction",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-16T00:14:22Z"
-   },
    {
     "id": "rewind-block-lifetime",
     "label": "#23033",
@@ -470,6 +453,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-15T15:32:18Z"
+   },
+   {
+    "id": "cold-history-readers",
+    "label": "#23095",
+    "number": 23095,
+    "state": "open",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(coding-agent): keep compacted history offloaded during read-only session scans",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-16T04:34:47Z"
    },
    {
     "id": "lazy-native-folds",
@@ -506,23 +506,6 @@
     "created": "2026-12-15T09:50:31Z"
    },
    {
-    "id": "cold-history-readers",
-    "label": "cold-history-readers",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "fix(coding-agent): keep compacted history offloaded during read-only session scans",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-16T04:33:30Z"
-   },
-   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -540,13 +523,25 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
+   },
+   {
+    "id": "wrapped-gif",
+    "label": "wrapped-gif",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "feat(wrapped): save your favourite Wrapped cards as a GIF without your prompts or project names",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-17T10:45:07Z"
    }
   ],
-  "drafts": [
-   {
-    "label": "#19133",
-    "created": "2026-11-13T06:38:26Z"
-   }
-  ]
+  "drafts": []
  }
 }
