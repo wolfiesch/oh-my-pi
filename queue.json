@@ -615,6 +615,24 @@
    ],
    "opened": "2026-12-17T13:01:51Z",
    "readied": "2026-12-17T13:02:52Z"
+  },
+  {
+   "id": "composer-prediction-followthrough",
+   "branch": "wolfiesch/composer-prediction-followthrough",
+   "title": "fix(coding-agent): preserve selected composer text when pressing Tab",
+   "area": "composer",
+   "priority": "P1",
+   "needs": [],
+   "base": "5ce928e04655d6f912bb479c0a612fe44bcd773a",
+   "body": "bodies/composer-prediction-followthrough.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/composer-prediction-followthrough",
+   "host": "host-000a96",
+   "added": "2026-12-17T22:31:09Z",
+   "updated": "2026-12-17T22:31:09Z",
+   "note": ""
   }
  ],
  "plan": {
