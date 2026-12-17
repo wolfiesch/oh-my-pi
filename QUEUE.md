@@ -4,13 +4,11 @@ Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-17
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-17 10:45Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 1, conflict-held 1, stacked 0, held 0, open PRs 4; merged 6, closed 1
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 5; merged 6, closed 1
 
-## Openable now (1)
+## Openable now (0)
 
-| id | title | area | priority | age | plan | branch |
-|---|---|---|---|---|---|---|
-| wrapped-gif | feat(wrapped): save your favourite Wrapped cards as a GIF without your prompts or project names | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/wrapped-gif) |
+none
 
 ## Conflict-held (1)
 
@@ -26,7 +24,7 @@ none
 
 none
 
-## Open PRs (4)
+## Open PRs (5)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -34,3 +32,4 @@ none
 | [#22991](https://github.com/can1357/oh-my-pi/pull/22991) | native-step-groups | feat(coding-agent): group tool calls into collapsible steps in Tern | other | P2 | 2d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/native-step-groups) |
 | [#23033](https://github.com/can1357/oh-my-pi/pull/23033) | rewind-block-lifetime | fix(coding-agent): release discarded transcript rows after rewind | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/rewind-block-lifetime) |
 | [#23095](https://github.com/can1357/oh-my-pi/pull/23095) | cold-history-readers | fix(coding-agent): keep compacted history offloaded during read-only session scans | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/cold-history-readers) |
+| [#23257](https://github.com/can1357/oh-my-pi/pull/23257) | wrapped-gif | feat(wrapped): save your favourite Wrapped cards as a GIF without your prompts or project names | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/wrapped-gif) |

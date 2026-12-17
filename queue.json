@@ -416,13 +416,13 @@
    "needs": [],
    "base": "e79d8af59aee0a1b441c2d7f725d0681f1780918",
    "body": "bodies/wrapped-gif.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23257,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/wrapped-gif",
    "host": "host-000a96",
    "added": "2026-12-17T10:45:07Z",
-   "updated": "2026-12-17T10:51:16Z",
+   "updated": "2026-12-17T10:51:46Z",
    "note": "",
    "built": [
     {
@@ -465,7 +465,8 @@
      "host": "host-000a96",
      "tree": "394fa5d0361fed83a9771968530d8444de024113"
     }
-   ]
+   ],
+   "opened": "2026-12-17T10:51:46Z"
   }
  ],
  "plan": {
