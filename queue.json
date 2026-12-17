@@ -11,14 +11,14 @@
    "needs": [],
    "base": null,
    "body": null,
-   "state": "open",
+   "state": "closed",
    "pr": 19133,
    "closed_prs": [],
    "worktree": null,
    "host": "host-000a96",
    "added": "2026-12-10T10:28:08Z",
-   "updated": "2026-12-10T10:28:08Z",
-   "note": ""
+   "updated": "2026-12-17T07:07:40Z",
+   "note": "closed by author 2026-12-16: stale draft, not pursued"
   },
   {
    "id": "catalog-score-aliases",
