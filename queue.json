@@ -563,7 +563,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-17T11:41:17.700323Z",
+  "at": "2026-12-17T11:46:02.511828Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -693,6 +693,27 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-17T11:40:59Z"
+   },
+   {
+    "id": "wrapped-video",
+    "label": "wrapped-video",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack",
+    "action": "wait",
+    "reasons": [
+     "needs #23257 (open)"
+    ],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [
+     "#23257"
+    ],
+    "created": "2026-12-17T11:45:03Z"
    }
   ],
   "drafts": []
