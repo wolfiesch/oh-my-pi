@@ -22,10 +22,10 @@ Non-goals: changing the judge's question or the default, and per-agent threshold
 
 ## Testing
 
-- Live, with `modelRoles.judge: google/gemini-decision-2`, `prewalk.auto: suggest`, a `--config` overlay and `-p`: the same request was judged `prewalk 0.79`. With the setting unset, `suggest` reported `Auto-prewalk: prewalk 0.79` (armed). With `autoThreshold: 0.8`, it reported `Auto-prewalk: prewalk 0.79 (below threshold)`.
+- Live, with `modelRoles.judge: google/gemini-decision-2`, `prewalk.auto: suggest`, a `--config` overlay and `-p`: the same request was judged `prewalk 0.79`. With the setting unset, `suggest` reported `Auto-prewalk: prewalk 0.79`, a confident decision that `on` would hand off. With `autoThreshold: 0.8`, it reported `Auto-prewalk: prewalk 0.79 (below threshold)`.
 - `bun test packages/coding-agent/test/auto-prewalk-classifier.test.ts -t autoThreshold`: a 0.5 bar arms a `prewalk 0.55` answer, and a 0.9 bar holds back `prewalk 0.84`. Both fail on `main` and pass here. The existing 0.70 and 0.69 boundary cases pass unchanged under the default.
 - `test/task/executor-prewalk.test.ts` and `test/agent-session-prewalk-auto.test.ts` pass, covering the subagent and session callers.
-- `check:types` for `coding-agent` reports one error, in `src/session/session-move-notice.ts`, which `main` reports too.
+- `bun run check:ts` passes at the root, on this branch and on its merge with the other open `coding-agent` PRs. No Rust changed, so `check:rs` was not run.
 - Not run: other judge backends live. Only Gemini Decision 2 was exercised end to end; the unit tests stub the TypeSafe wire format.
 
 ---
