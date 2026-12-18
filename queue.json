@@ -1040,7 +1040,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-18T11:58:04.277669Z",
+  "at": "2026-12-18T12:27:48.812573Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1232,18 +1232,12 @@
     "area": "composer",
     "priority": "P2",
     "title": "feat(coding-agent,tui): preview matching composer predictions before insertion",
-    "action": "wait",
-    "reasons": [
-     "conflicts with #23300 in packages/tui/src/term/painters/editor.ts",
-     "conflicts with #23313 in packages/coding-agent/src/ui/composer/composer.tsx, packages/coding-agent/test/ui/composer/composer.test.ts"
-    ],
+    "action": "open",
+    "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
-    "blocked_by": [
-     "#23300",
-     "#23313"
-    ],
+    "blocked_by": [],
     "needs": [],
     "created": "2026-12-18T03:25:30Z"
    },
