@@ -625,13 +625,13 @@
    "needs": [],
    "base": "5ce928e04655d6f912bb479c0a612fe44bcd773a",
    "body": "bodies/composer-prediction-followthrough.md",
-   "state": "open",
+   "state": "merged",
    "pr": 23301,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/composer-prediction-followthrough",
    "host": "host-000a96",
    "added": "2026-12-17T22:31:09Z",
-   "updated": "2026-12-17T22:47:44Z",
+   "updated": "2026-12-18T03:18:40Z",
    "note": "",
    "built": [
     {
@@ -686,7 +686,8 @@
     }
    ],
    "opened": "2026-12-17T22:46:39Z",
-   "readied": "2026-12-17T22:47:43Z"
+   "readied": "2026-12-17T22:47:43Z",
+   "merged_by": "pr"
   },
   {
    "id": "composer-ghost-exposure",
