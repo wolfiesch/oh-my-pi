@@ -856,7 +856,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-prefix-case",
    "host": "host-000a96",
    "added": "2026-12-18T03:24:58Z",
-   "updated": "2026-12-18T03:31:38Z",
+   "updated": "2026-12-18T03:32:21Z",
    "note": "",
    "built": [
     {
@@ -920,7 +920,8 @@
      "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
     }
    ],
-   "opened": "2026-12-18T03:31:38Z"
+   "opened": "2026-12-18T03:31:38Z",
+   "readied": "2026-12-18T03:32:20Z"
   },
   {
    "id": "prediction-cycle",
