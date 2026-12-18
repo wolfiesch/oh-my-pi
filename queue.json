@@ -776,8 +776,70 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-turn-stats",
    "host": "host-000a96",
    "added": "2026-12-18T03:24:16Z",
-   "updated": "2026-12-18T03:24:16Z",
-   "note": ""
+   "updated": "2026-12-18T03:30:29Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#23033",
+     "code": "34499b53181f4e6cd23a76a2c518920886634f49",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "94078f1d986b5b775869fbceba3861c3c51735a1",
+     "with_tip": "9727965f7abb897c2ec1a63ab7e4f9f6904c32ff",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#23095",
+     "code": "34499b53181f4e6cd23a76a2c518920886634f49",
+     "with_code": "1871bb1722b5dfe94f262ef712be6fd12b91613c",
+     "tip": "94078f1d986b5b775869fbceba3861c3c51735a1",
+     "with_tip": "2eae38617c64d0cbbad068aefcf48b521750e1b0",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#23300",
+     "code": "34499b53181f4e6cd23a76a2c518920886634f49",
+     "with_code": "9db569f816040b28598a8689c7cf2055ef646a8f",
+     "tip": "94078f1d986b5b775869fbceba3861c3c51735a1",
+     "with_tip": "e28324c4989683e5640d86052ba9c589c7c08945",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#22973",
+     "code": "34499b53181f4e6cd23a76a2c518920886634f49",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "94078f1d986b5b775869fbceba3861c3c51735a1",
+     "with_tip": "86e73525fc961da53edef29632ec00f0fc7bbde7",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#23261",
+     "code": "34499b53181f4e6cd23a76a2c518920886634f49",
+     "with_code": "fa6d98c55f8f531f3b289beaded3867f87befc03",
+     "tip": "94078f1d986b5b775869fbceba3861c3c51735a1",
+     "with_tip": "09befd61bd9689ad2b9d1a60151c2696d4a36800",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "prediction-prefix-case",
+     "code": "34499b53181f4e6cd23a76a2c518920886634f49",
+     "with_code": "2e7562805d206bac4362e89fa50eef9d8472c9b3",
+     "tip": "94078f1d986b5b775869fbceba3861c3c51735a1",
+     "with_tip": "977a8d1ce5641491e7fb850f9a9ab198876415ad",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    }
+   ]
   },
   {
    "id": "prediction-prefix-case",
@@ -794,8 +856,70 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-prefix-case",
    "host": "host-000a96",
    "added": "2026-12-18T03:24:58Z",
-   "updated": "2026-12-18T03:24:58Z",
-   "note": ""
+   "updated": "2026-12-18T03:30:29Z",
+   "note": "",
+   "built": [
+    {
+     "with": "#23033",
+     "code": "2e7562805d206bac4362e89fa50eef9d8472c9b3",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "977a8d1ce5641491e7fb850f9a9ab198876415ad",
+     "with_tip": "9727965f7abb897c2ec1a63ab7e4f9f6904c32ff",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#23095",
+     "code": "2e7562805d206bac4362e89fa50eef9d8472c9b3",
+     "with_code": "1871bb1722b5dfe94f262ef712be6fd12b91613c",
+     "tip": "977a8d1ce5641491e7fb850f9a9ab198876415ad",
+     "with_tip": "2eae38617c64d0cbbad068aefcf48b521750e1b0",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#23300",
+     "code": "2e7562805d206bac4362e89fa50eef9d8472c9b3",
+     "with_code": "9db569f816040b28598a8689c7cf2055ef646a8f",
+     "tip": "977a8d1ce5641491e7fb850f9a9ab198876415ad",
+     "with_tip": "e28324c4989683e5640d86052ba9c589c7c08945",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#22973",
+     "code": "2e7562805d206bac4362e89fa50eef9d8472c9b3",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "977a8d1ce5641491e7fb850f9a9ab198876415ad",
+     "with_tip": "86e73525fc961da53edef29632ec00f0fc7bbde7",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "#23261",
+     "code": "2e7562805d206bac4362e89fa50eef9d8472c9b3",
+     "with_code": "fa6d98c55f8f531f3b289beaded3867f87befc03",
+     "tip": "977a8d1ce5641491e7fb850f9a9ab198876415ad",
+     "with_tip": "09befd61bd9689ad2b9d1a60151c2696d4a36800",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    },
+    {
+     "with": "prediction-turn-stats",
+     "code": "2e7562805d206bac4362e89fa50eef9d8472c9b3",
+     "with_code": "34499b53181f4e6cd23a76a2c518920886634f49",
+     "tip": "977a8d1ce5641491e7fb850f9a9ab198876415ad",
+     "with_tip": "94078f1d986b5b775869fbceba3861c3c51735a1",
+     "at": "2026-12-18T03:30:27Z",
+     "host": "host-000a96",
+     "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
+    }
+   ]
   },
   {
    "id": "prediction-cycle",
