@@ -940,7 +940,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-cycle",
    "host": "host-000a96",
    "added": "2026-12-18T03:25:30Z",
-   "updated": "2026-12-18T12:32:01Z",
+   "updated": "2026-12-18T12:33:37Z",
    "note": "",
    "p2_decision": "Bind Alt+. by default to preview the next matching composer prediction when alternatives are enabled.",
    "p2_approved": "2026-12-18T03:25:30Z",
@@ -1027,7 +1027,8 @@
      "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
     }
    ],
-   "opened": "2026-12-18T12:32:01Z"
+   "opened": "2026-12-18T12:32:01Z",
+   "readied": "2026-12-18T12:33:36Z"
   },
   {
    "id": "context-wire-tools",
