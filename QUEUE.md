@@ -1,6 +1,6 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-18 12:22Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-18 12:26Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-18 11:58Z on host-000a96; groups below are from it, states from the manifest)
@@ -15,7 +15,7 @@ none
 | id | title | area | priority | age | blocked by | branch |
 |---|---|---|---|---|---|---|
 | history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 8d | main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
-| prediction-cycle | feat(coding-agent,tui): preview matching composer predictions before insertion | composer | P2 | 8h | [#23300](https://github.com/can1357/oh-my-pi/pull/23300), [#23313](https://github.com/can1357/oh-my-pi/pull/23313) | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-cycle) |
+| prediction-cycle | feat(coding-agent,tui): preview matching composer predictions before insertion | composer | P2 | 9h | [#23300](https://github.com/can1357/oh-my-pi/pull/23300), [#23313](https://github.com/can1357/oh-my-pi/pull/23313) | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-cycle) |
 
 ## Stacked (0)
 
