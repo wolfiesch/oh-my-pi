@@ -960,7 +960,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/context-wire-tools",
    "host": "host-000a96",
    "added": "2026-12-18T04:30:13Z",
-   "updated": "2026-12-18T04:34:23Z",
+   "updated": "2026-12-18T04:35:20Z",
    "note": "",
    "built": [
     {
@@ -1034,7 +1034,8 @@
      "tree": "f6b43ae28310a1bc128dcc97c63dfd4241ea1f61"
     }
    ],
-   "opened": "2026-12-18T04:34:23Z"
+   "opened": "2026-12-18T04:34:23Z",
+   "readied": "2026-12-18T04:35:19Z"
   }
  ],
  "plan": {
