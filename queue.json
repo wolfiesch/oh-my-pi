@@ -965,7 +965,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-18T03:40:51.637464Z",
+  "at": "2026-12-18T04:30:29.537387Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1131,6 +1131,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-18T03:33:10Z"
+   },
+   {
+    "id": "context-wire-tools",
+    "label": "context-wire-tools",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(coding-agent): count the active tool definitions in context estimates and /context",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-18T04:30:13Z"
    },
    {
     "id": "prediction-cycle",
