@@ -796,6 +796,26 @@
    "added": "2026-12-18T03:24:58Z",
    "updated": "2026-12-18T03:24:58Z",
    "note": ""
+  },
+  {
+   "id": "prediction-cycle",
+   "branch": "wolfiesch/prediction-cycle",
+   "title": "feat(coding-agent,tui): preview matching composer predictions before insertion",
+   "area": "composer",
+   "priority": "P2",
+   "needs": [],
+   "base": "a4f79e99a7bf39e2bb795045d9a841bdc739b666",
+   "body": "bodies/prediction-cycle.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/prediction-cycle",
+   "host": "host-000a96",
+   "added": "2026-12-18T03:25:30Z",
+   "updated": "2026-12-18T03:25:30Z",
+   "note": "",
+   "p2_decision": "Bind Alt+. by default to preview the next matching composer prediction when alternatives are enabled.",
+   "p2_approved": "2026-12-18T03:25:30Z"
   }
  ],
  "plan": {
