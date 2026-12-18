@@ -770,13 +770,13 @@
    "needs": [],
    "base": "a4f79e99a7bf39e2bb795045d9a841bdc739b666",
    "body": "bodies/prediction-turn-stats.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23314,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/prediction-turn-stats",
    "host": "host-000a96",
    "added": "2026-12-18T03:24:16Z",
-   "updated": "2026-12-18T03:30:29Z",
+   "updated": "2026-12-18T03:33:12Z",
    "note": "",
    "built": [
     {
@@ -839,7 +839,8 @@
      "host": "host-000a96",
      "tree": "60729d35492f153bf62f1d900ba5825e6c500667"
     }
-   ]
+   ],
+   "opened": "2026-12-18T03:33:12Z"
   },
   {
    "id": "prediction-prefix-case",
