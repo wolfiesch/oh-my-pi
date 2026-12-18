@@ -944,6 +944,24 @@
    "note": "",
    "p2_decision": "Bind Alt+. by default to preview the next matching composer prediction when alternatives are enabled.",
    "p2_approved": "2026-12-18T03:25:30Z"
+  },
+  {
+   "id": "context-wire-tools",
+   "branch": "wolfiesch/context-wire-tools",
+   "title": "fix(coding-agent): count the active tool definitions in context estimates and /context",
+   "area": "other",
+   "priority": "P1",
+   "needs": [],
+   "base": "d5fb5b0c120f5d7b48931a57b365c9b08bc2b2e3",
+   "body": "bodies/context-wire-tools.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/context-wire-tools",
+   "host": "host-000a96",
+   "added": "2026-12-18T04:30:13Z",
+   "updated": "2026-12-18T04:30:13Z",
+   "note": ""
   }
  ],
  "plan": {
