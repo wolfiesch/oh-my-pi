@@ -947,12 +947,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-18T03:27:42.112000Z",
+  "at": "2026-12-18T03:40:51.637464Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 0,
-   "left": 8,
+   "used": 2,
+   "left": 6,
    "tier": "contributor",
    "cap": 10
   },
@@ -1026,6 +1026,23 @@
     "created": "2026-12-15T08:26:02Z"
    },
    {
+    "id": "prediction-prefix-case",
+    "label": "#23313",
+    "number": 23313,
+    "state": "open",
+    "area": "composer",
+    "priority": "P2",
+    "title": "fix(coding-agent): keep typed capitalization when accepting composer predictions",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-18T03:31:36Z"
+   },
+   {
     "id": "native-step-groups",
     "label": "#22991",
     "number": 22991,
@@ -1081,38 +1098,21 @@
     "created": "2026-12-17T13:01:49Z"
    },
    {
-    "id": "prediction-prefix-case",
-    "label": "prediction-prefix-case",
-    "number": null,
-    "state": "queued",
-    "area": "composer",
-    "priority": "P1",
-    "title": "fix(coding-agent): keep typed capitalization when accepting composer predictions",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-18T03:24:58Z"
-   },
-   {
     "id": "prediction-turn-stats",
-    "label": "prediction-turn-stats",
-    "number": null,
-    "state": "queued",
+    "label": "#23314",
+    "number": 23314,
+    "state": "open",
     "area": "composer",
-    "priority": "P1",
+    "priority": "P2",
     "title": "feat(coding-agent,stats): report composer prediction acceptance by turn and alternative",
-    "action": "open",
+    "action": "keep",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-18T03:24:16Z"
+    "created": "2026-12-18T03:33:10Z"
    },
    {
     "id": "prediction-cycle",
@@ -1125,14 +1125,14 @@
     "action": "wait",
     "reasons": [
      "conflicts with #23300 in packages/tui/src/term/painters/editor.ts",
-     "conflicts with prediction-prefix-case in packages/coding-agent/src/ui/composer/composer.tsx, packages/coding-agent/test/ui/composer/composer.test.ts"
+     "conflicts with #23313 in packages/coding-agent/src/ui/composer/composer.tsx, packages/coding-agent/test/ui/composer/composer.test.ts"
     ],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [
      "#23300",
-     "prediction-prefix-case"
+     "#23313"
     ],
     "needs": [],
     "created": "2026-12-18T03:25:30Z"
