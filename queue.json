@@ -819,7 +819,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-18T03:18:49.897076Z",
+  "at": "2026-12-18T03:27:42.112000Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -951,6 +951,63 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-17T13:01:49Z"
+   },
+   {
+    "id": "prediction-prefix-case",
+    "label": "prediction-prefix-case",
+    "number": null,
+    "state": "queued",
+    "area": "composer",
+    "priority": "P1",
+    "title": "fix(coding-agent): keep typed capitalization when accepting composer predictions",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-18T03:24:58Z"
+   },
+   {
+    "id": "prediction-turn-stats",
+    "label": "prediction-turn-stats",
+    "number": null,
+    "state": "queued",
+    "area": "composer",
+    "priority": "P1",
+    "title": "feat(coding-agent,stats): report composer prediction acceptance by turn and alternative",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-18T03:24:16Z"
+   },
+   {
+    "id": "prediction-cycle",
+    "label": "prediction-cycle",
+    "number": null,
+    "state": "queued",
+    "area": "composer",
+    "priority": "P2",
+    "title": "feat(coding-agent,tui): preview matching composer predictions before insertion",
+    "action": "wait",
+    "reasons": [
+     "conflicts with #23300 in packages/tui/src/term/painters/editor.ts",
+     "conflicts with prediction-prefix-case in packages/coding-agent/src/ui/composer/composer.tsx, packages/coding-agent/test/ui/composer/composer.test.ts"
+    ],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [
+     "#23300",
+     "prediction-prefix-case"
+    ],
+    "needs": [],
+    "created": "2026-12-18T03:25:30Z"
    },
    {
     "id": "history-strict-query-options",
