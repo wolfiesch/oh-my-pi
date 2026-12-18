@@ -940,11 +940,93 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-cycle",
    "host": "host-000a96",
    "added": "2026-12-18T03:25:30Z",
-   "updated": "2026-12-18T12:26:51Z",
+   "updated": "2026-12-18T12:30:34Z",
    "note": "",
    "p2_decision": "Bind Alt+. by default to preview the next matching composer prediction when alternatives are enabled.",
    "p2_approved": "2026-12-18T03:25:30Z",
-   "advanced": "2026-12-18T12:26:51Z"
+   "advanced": "2026-12-18T12:26:51Z",
+   "built": [
+    {
+     "with": "#23033",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "9727965f7abb897c2ec1a63ab7e4f9f6904c32ff",
+     "at": "2026-12-18T12:30:32Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    },
+    {
+     "with": "#23095",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "1871bb1722b5dfe94f262ef712be6fd12b91613c",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "2eae38617c64d0cbbad068aefcf48b521750e1b0",
+     "at": "2026-12-18T12:30:32Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    },
+    {
+     "with": "#23300",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "9db569f816040b28598a8689c7cf2055ef646a8f",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "e28324c4989683e5640d86052ba9c589c7c08945",
+     "at": "2026-12-18T12:30:32Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    },
+    {
+     "with": "#23321",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "6b4c6d895f322f810d650bb3222825730906fb1a",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "5d900edf1331864f24b453ad52426c8c8c647130",
+     "at": "2026-12-18T12:30:33Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    },
+    {
+     "with": "#22973",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "86e73525fc961da53edef29632ec00f0fc7bbde7",
+     "at": "2026-12-18T12:30:33Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    },
+    {
+     "with": "#23313",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "79652adf33d1e08f96dee4db90d3e76c70ee1671",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "a4206f9ed054a11cafbe269f1d0cbe4a19360b67",
+     "at": "2026-12-18T12:30:33Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    },
+    {
+     "with": "#23261",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "fa6d98c55f8f531f3b289beaded3867f87befc03",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "09befd61bd9689ad2b9d1a60151c2696d4a36800",
+     "at": "2026-12-18T12:30:33Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    },
+    {
+     "with": "#23314",
+     "code": "49101a916851e770320866c902dc9f0e926be868",
+     "with_code": "f17de5588ad0fd29967d581962e558c9ed97cd93",
+     "tip": "86e7acc473c0a3e98c41c7dcda2a559f676165f3",
+     "with_tip": "ecbce0d85f20f590cdd20c40187a8b8abd3e026f",
+     "at": "2026-12-18T12:30:33Z",
+     "host": "host-000a96",
+     "tree": "e67117fd26e0539efddeecc3ffebbd0c05f79caf"
+    }
+   ]
   },
   {
    "id": "context-wire-tools",
