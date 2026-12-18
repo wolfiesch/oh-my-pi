@@ -932,7 +932,7 @@
    "area": "composer",
    "priority": "P2",
    "needs": [],
-   "base": "a4f79e99a7bf39e2bb795045d9a841bdc739b666",
+   "base": "e3b95344b3f24c7bbe42c9e482b05419cd337a00",
    "body": "bodies/prediction-cycle.md",
    "state": "queued",
    "pr": null,
@@ -940,10 +940,11 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-cycle",
    "host": "host-000a96",
    "added": "2026-12-18T03:25:30Z",
-   "updated": "2026-12-18T03:25:30Z",
+   "updated": "2026-12-18T12:22:04Z",
    "note": "",
    "p2_decision": "Bind Alt+. by default to preview the next matching composer prediction when alternatives are enabled.",
-   "p2_approved": "2026-12-18T03:25:30Z"
+   "p2_approved": "2026-12-18T03:25:30Z",
+   "advanced": "2026-12-18T12:22:04Z"
   },
   {
    "id": "context-wire-tools",
