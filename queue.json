@@ -763,7 +763,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-17T22:31:34.330092Z",
+  "at": "2026-12-18T03:18:49.897076Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -806,6 +806,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-16T04:34:47Z"
+   },
+   {
+    "id": "composer-ghost-exposure",
+    "label": "#23300",
+    "number": 23300,
+    "state": "open",
+    "area": "composer",
+    "priority": "P1",
+    "title": "fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-17T22:45:17Z"
    },
    {
     "id": "lazy-native-folds",
@@ -878,40 +895,6 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-17T13:01:49Z"
-   },
-   {
-    "id": "composer-ghost-exposure",
-    "label": "composer-ghost-exposure",
-    "number": null,
-    "state": "queued",
-    "area": "composer",
-    "priority": "P1",
-    "title": "fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-17T22:31:22Z"
-   },
-   {
-    "id": "composer-prediction-followthrough",
-    "label": "composer-prediction-followthrough",
-    "number": null,
-    "state": "queued",
-    "area": "composer",
-    "priority": "P1",
-    "title": "fix(coding-agent): preserve selected composer text when pressing Tab",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-17T22:31:09Z"
    },
    {
     "id": "history-strict-query-options",

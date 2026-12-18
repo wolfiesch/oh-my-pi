@@ -1,9 +1,9 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-18 03:18Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-18 03:19Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-17 22:31Z on host-000a96; groups below are from it, states from the manifest)
+**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-18 03:18Z on host-000a96; groups below are from it, states from the manifest)
 **Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 7; merged 8, closed 1
 
 ## Openable now (0)
@@ -34,4 +34,4 @@ none
 | [#23095](https://github.com/can1357/oh-my-pi/pull/23095) | cold-history-readers | fix(coding-agent): keep compacted history offloaded during read-only session scans | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/cold-history-readers) |
 | [#23261](https://github.com/can1357/oh-my-pi/pull/23261) | prewalk-threshold | feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar | other | P2 | 15h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prewalk-threshold) |
 | [#23270](https://github.com/can1357/oh-my-pi/pull/23270) | wrapped-mp4 | feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack | other | P2 | 14h | rebase | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/wrapped-mp4) |
-| [#23300](https://github.com/can1357/oh-my-pi/pull/23300) | composer-ghost-exposure | fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions | composer | P1 | 4h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-ghost-exposure) |
+| [#23300](https://github.com/can1357/oh-my-pi/pull/23300) | composer-ghost-exposure | fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions | composer | P1 | 4h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-ghost-exposure) |
