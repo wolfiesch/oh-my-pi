@@ -760,6 +760,24 @@
    ],
    "opened": "2026-12-17T22:45:19Z",
    "readied": "2026-12-17T22:45:57Z"
+  },
+  {
+   "id": "prediction-turn-stats",
+   "branch": "wolfiesch/prediction-turn-stats",
+   "title": "feat(coding-agent,stats): report composer prediction acceptance by turn and alternative",
+   "area": "composer",
+   "priority": "P1",
+   "needs": [],
+   "base": "a4f79e99a7bf39e2bb795045d9a841bdc739b666",
+   "body": "bodies/prediction-turn-stats.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/prediction-turn-stats",
+   "host": "host-000a96",
+   "added": "2026-12-18T03:24:16Z",
+   "updated": "2026-12-18T03:24:16Z",
+   "note": ""
   }
  ],
  "plan": {
