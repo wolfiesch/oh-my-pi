@@ -954,13 +954,13 @@
    "needs": [],
    "base": "d5fb5b0c120f5d7b48931a57b365c9b08bc2b2e3",
    "body": "bodies/context-wire-tools.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23321,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/context-wire-tools",
    "host": "host-000a96",
    "added": "2026-12-18T04:30:13Z",
-   "updated": "2026-12-18T04:33:11Z",
+   "updated": "2026-12-18T04:34:23Z",
    "note": "",
    "built": [
     {
@@ -1033,7 +1033,8 @@
      "host": "host-000a96",
      "tree": "f6b43ae28310a1bc128dcc97c63dfd4241ea1f61"
     }
-   ]
+   ],
+   "opened": "2026-12-18T04:34:23Z"
   }
  ],
  "plan": {
