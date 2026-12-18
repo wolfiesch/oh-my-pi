@@ -766,7 +766,7 @@
    "branch": "wolfiesch/prediction-turn-stats",
    "title": "feat(coding-agent,stats): report composer prediction acceptance by turn and alternative",
    "area": "composer",
-   "priority": "P1",
+   "priority": "P2",
    "needs": [],
    "base": "a4f79e99a7bf39e2bb795045d9a841bdc739b666",
    "body": "bodies/prediction-turn-stats.md",
@@ -776,7 +776,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-turn-stats",
    "host": "host-000a96",
    "added": "2026-12-18T03:24:16Z",
-   "updated": "2026-12-18T03:33:50Z",
+   "updated": "2026-12-18T11:57:56Z",
    "note": "",
    "built": [
     {
@@ -848,7 +848,7 @@
    "branch": "wolfiesch/prediction-prefix-case",
    "title": "fix(coding-agent): keep typed capitalization when accepting composer predictions",
    "area": "composer",
-   "priority": "P1",
+   "priority": "P2",
    "needs": [],
    "base": "a4f79e99a7bf39e2bb795045d9a841bdc739b666",
    "body": "bodies/prediction-prefix-case.md",
@@ -858,7 +858,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/prediction-prefix-case",
    "host": "host-000a96",
    "added": "2026-12-18T03:24:58Z",
-   "updated": "2026-12-18T03:32:21Z",
+   "updated": "2026-12-18T11:57:56Z",
    "note": "",
    "built": [
     {
