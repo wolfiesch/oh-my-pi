@@ -1223,6 +1223,25 @@
    ],
    "opened": "2026-12-19T11:53:44Z",
    "readied": "2026-12-19T11:54:39Z"
+  },
+  {
+   "id": "model-instructions",
+   "branch": "wolfiesch/model-instructions",
+   "title": "feat(coding-agent): add per-model instructions appended to the system prompt",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "756bd6a05df4490b4b8179f30983612b5b4465b0",
+   "body": "bodies/model-instructions.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/model-instructions",
+   "host": "host-000a96",
+   "added": "2026-12-19T21:12:35Z",
+   "updated": "2026-12-19T21:12:35Z",
+   "note": "",
+   "p2_decision": "accept a per-model instruction setting in config.yml, alongside systemPromptTemplates"
   }
  ],
  "plan": {
