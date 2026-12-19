@@ -1131,13 +1131,13 @@
    "needs": [],
    "base": "8894f6f8e14a056e48b35d0c8d3dd7067f8b2cb2",
    "body": "bodies/composer-prediction-choices-vanish-when.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23482,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/composer-prediction-choices-vanish-when",
    "host": "host-000a96",
    "added": "2026-12-19T11:46:25Z",
-   "updated": "2026-12-19T11:51:52Z",
+   "updated": "2026-12-19T11:53:44Z",
    "note": "",
    "built": [
     {
@@ -1220,7 +1220,8 @@
      "host": "host-000a96",
      "tree": "17a85d53447cde2ab0a5a1caee0cd814c81a1040"
     }
-   ]
+   ],
+   "opened": "2026-12-19T11:53:44Z"
   }
  ],
  "plan": {
