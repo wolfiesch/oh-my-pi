@@ -1246,7 +1246,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-19T21:12:46.837819Z",
+  "at": "2026-12-19T21:20:18.725676Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1474,10 +1474,8 @@
     "area": "other",
     "priority": null,
     "title": "feat(coding-agent): add per-model instructions appended to the system prompt",
-    "action": "held",
-    "reasons": [
-     "held: user decision pending: accept a per-model instruction setting in config.yml, alongside systemPromptTemplates"
-    ],
+    "action": "open",
+    "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
