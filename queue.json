@@ -1239,7 +1239,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/model-instructions",
    "host": "host-000a96",
    "added": "2026-12-19T21:12:35Z",
-   "updated": "2026-12-19T21:26:00Z",
+   "updated": "2026-12-19T21:27:11Z",
    "note": "",
    "p2_decision": "accept a per-model instruction setting in config.yml, alongside systemPromptTemplates",
    "p2_approved": "2026-12-19T21:20:01Z",
@@ -1335,7 +1335,8 @@
      "tree": "7cdf5850781cfbdda7392f21e51c0c1afd9e03d1"
     }
    ],
-   "opened": "2026-12-19T21:26:00Z"
+   "opened": "2026-12-19T21:26:00Z",
+   "readied": "2026-12-19T21:26:38Z"
   }
  ],
  "plan": {
