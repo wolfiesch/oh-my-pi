@@ -1121,6 +1121,24 @@
    ],
    "opened": "2026-12-18T04:34:23Z",
    "readied": "2026-12-18T04:35:19Z"
+  },
+  {
+   "id": "composer-prediction-choices-vanish-when",
+   "branch": "wolfiesch/composer-prediction-choices-vanish-when",
+   "title": "fix(coding-agent): kept composer predictions through turns the user did not start",
+   "area": "coding-agent",
+   "priority": "P1",
+   "needs": [],
+   "base": "8894f6f8e14a056e48b35d0c8d3dd7067f8b2cb2",
+   "body": "bodies/composer-prediction-choices-vanish-when.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/composer-prediction-choices-vanish-when",
+   "host": "host-000a96",
+   "added": "2026-12-19T11:46:25Z",
+   "updated": "2026-12-19T11:46:25Z",
+   "note": ""
   }
  ],
  "plan": {
