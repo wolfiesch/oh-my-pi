@@ -1245,7 +1245,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-19T11:46:35.339517Z",
+  "at": "2026-12-19T21:12:46.837819Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1358,6 +1358,23 @@
     "created": "2026-12-18T03:31:36Z"
    },
    {
+    "id": "composer-prediction-choices-vanish-when",
+    "label": "#23482",
+    "number": 23482,
+    "state": "open",
+    "area": "coding-agent",
+    "priority": "P2",
+    "title": "fix(coding-agent): kept composer predictions through turns the user did not start",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-19T11:53:42Z"
+   },
+   {
     "id": "native-step-groups",
     "label": "#22991",
     "number": 22991,
@@ -1430,23 +1447,6 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
-    "id": "composer-prediction-choices-vanish-when",
-    "label": "composer-prediction-choices-vanish-when",
-    "number": null,
-    "state": "queued",
-    "area": "coding-agent",
-    "priority": "P1",
-    "title": "fix(coding-agent): kept composer predictions through turns the user did not start",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-19T11:46:25Z"
-   },
-   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -1464,6 +1464,25 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
+   },
+   {
+    "id": "model-instructions",
+    "label": "model-instructions",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "feat(coding-agent): add per-model instructions appended to the system prompt",
+    "action": "held",
+    "reasons": [
+     "held: user decision pending: accept a per-model instruction setting in config.yml, alongside systemPromptTemplates"
+    ],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-19T21:12:35Z"
    }
   ],
   "drafts": [
