@@ -1124,7 +1124,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-18T12:27:48.812573Z",
+  "at": "2026-12-19T11:05:49.105789Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1282,7 +1282,7 @@
     "title": "feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack",
     "action": "rebase",
     "reasons": [
-     "conflicts with main in packages/coding-agent/src/wrapped/share.ts"
+     "conflicts with main in packages/coding-agent/src/modes/view-model/overlays/wrapped.ts, packages/coding-agent/src/ui/overlays/panels/wrapped/deck-view.tsx, packages/coding-agent/src/ui/overlays/panels/wrapped/index.tsx, packages/coding-agent/src/ui/styles/panels/wrapped.ts, packages/coding-agent/src/wrapped/share.ts, packages/coding-agent/test/ui/wrapped-hints.test.tsx, packages/coding-agent/test/wrapped-deck.test.ts, packages/coding-agent/test/wrapped-share.test.ts"
     ],
     "note": "",
     "over": [],
@@ -1310,20 +1310,20 @@
    },
    {
     "id": "prediction-cycle",
-    "label": "prediction-cycle",
-    "number": null,
-    "state": "queued",
+    "label": "#23342",
+    "number": 23342,
+    "state": "open",
     "area": "composer",
     "priority": "P2",
     "title": "feat(coding-agent,tui): preview matching composer predictions before insertion",
-    "action": "open",
+    "action": "keep",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-18T03:25:30Z"
+    "created": "2026-12-18T12:31:59Z"
    },
    {
     "id": "history-strict-query-options",
