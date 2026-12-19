@@ -1142,7 +1142,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-19T11:05:49.105789Z",
+  "at": "2026-12-19T11:46:35.339517Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1327,21 +1327,21 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
-    "id": "prediction-cycle",
-    "label": "#23342",
-    "number": 23342,
-    "state": "open",
-    "area": "composer",
-    "priority": "P2",
-    "title": "feat(coding-agent,tui): preview matching composer predictions before insertion",
-    "action": "keep",
+    "id": "composer-prediction-choices-vanish-when",
+    "label": "composer-prediction-choices-vanish-when",
+    "number": null,
+    "state": "queued",
+    "area": "coding-agent",
+    "priority": "P1",
+    "title": "fix(coding-agent): kept composer predictions through turns the user did not start",
+    "action": "open",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-18T12:31:59Z"
+    "created": "2026-12-19T11:46:25Z"
    },
    {
     "id": "history-strict-query-options",
@@ -1363,6 +1363,11 @@
     "created": "2026-12-10T12:13:07Z"
    }
   ],
-  "drafts": []
+  "drafts": [
+   {
+    "label": "#23342",
+    "created": "2026-12-18T12:31:59Z"
+   }
+  ]
  }
 }
