@@ -1582,5 +1582,11 @@
     "created": "2026-12-18T12:31:59Z"
    }
   ]
+ },
+ "opening": {
+  "id": "model-instructions",
+  "token": "fb6e5f41def74e8ebae5b5a94f6e56cc",
+  "host": "host-000a96",
+  "at": "2026-12-19T21:25:06Z"
  }
 }
