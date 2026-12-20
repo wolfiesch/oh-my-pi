@@ -1585,5 +1585,14 @@
     "created": "2026-12-18T12:31:59Z"
    }
   ]
+ },
+ "rust_checks": {
+  "8d0bb7ebd31f97a3abba902b4175a798001e7215": {
+   "linux": {
+    "sha": "7ff5ec9d1af40dcc1115a705004fa59b90e110e0",
+    "at": "2026-12-20T01:40:07Z",
+    "host": "host-2ff8dd"
+   }
+  }
  }
 }
