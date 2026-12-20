@@ -1361,7 +1361,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-19T21:20:18.725676Z",
+  "at": "2026-12-20T03:14:32.880969Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1500,7 +1500,7 @@
     "title": "feat(coding-agent): group tool calls into collapsible steps in Tern",
     "action": "rebase",
     "reasons": [
-     "conflicts with main in packages/coding-agent/src/ui/shell/transcript.tsx"
+     "conflicts with main in packages/coding-agent/src/modes/interactive-mode.ts, packages/coding-agent/src/ui/shell/transcript.tsx"
     ],
     "note": "",
     "over": [],
@@ -1563,6 +1563,40 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
+    "id": "model-instructions",
+    "label": "#23546",
+    "number": 23546,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "feat(coding-agent): add per-model instructions appended to the system prompt",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-19T21:25:58Z"
+   },
+   {
+    "id": "daemon-tool-handoff",
+    "label": "daemon-tool-handoff",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": "P2",
+    "title": "fix(coding-agent): keep tools and MCP sessions alive across daemon upgrades",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-20T03:14:15Z"
+   },
+   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -1580,23 +1614,6 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
-   },
-   {
-    "id": "model-instructions",
-    "label": "model-instructions",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "feat(coding-agent): add per-model instructions appended to the system prompt",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-19T21:12:35Z"
    }
   ],
   "drafts": [

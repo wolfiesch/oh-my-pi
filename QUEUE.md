@@ -1,14 +1,16 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-20 03:14Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-20 03:16Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-19 21:20Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 13, queued since the last plan 1; merged 8, closed 1
+**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-20 03:14Z on host-000a96; groups below are from it, states from the manifest)
+**Counts:** openable now 1, conflict-held 1, stacked 0, held 0, open PRs 13; merged 8, closed 1
 
-## Openable now (0)
+## Openable now (1)
 
-none
+| id | title | area | priority | age | plan | branch |
+|---|---|---|---|---|---|---|
+| daemon-tool-handoff | fix(coding-agent): keep tools and MCP sessions alive across daemon upgrades | other | P2 | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/daemon-tool-handoff) |
 
 ## Conflict-held (1)
 
@@ -40,10 +42,4 @@ none
 | [#23342](https://github.com/can1357/oh-my-pi/pull/23342) | prediction-cycle | feat(coding-agent,tui): preview matching composer predictions before insertion | composer | P2 | 1d | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-cycle) |
 | [#23321](https://github.com/can1357/oh-my-pi/pull/23321) | context-wire-tools | fix(coding-agent): count the active tool definitions in context estimates and /context | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/context-wire-tools) |
 | [#23482](https://github.com/can1357/oh-my-pi/pull/23482) | composer-prediction-choices-vanish-when | fix(coding-agent): kept composer predictions through turns the user did not start | coding-agent | P2 | 15h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-choices-vanish-when) |
-| [#23546](https://github.com/can1357/oh-my-pi/pull/23546) | model-instructions | feat(coding-agent): add per-model instructions appended to the system prompt | other | P2 | 6h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-instructions) |
-
-## Queued since the last plan (1)
-
-| id | title | area | priority | age | branch |
-|---|---|---|---|---|---|
-| daemon-tool-handoff | fix(coding-agent): keep tools and MCP sessions alive across daemon upgrades | other | P2 | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/daemon-tool-handoff) |
+| [#23546](https://github.com/can1357/oh-my-pi/pull/23546) | model-instructions | feat(coding-agent): add per-model instructions appended to the system prompt | other | P2 | 5h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-instructions) |
