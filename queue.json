@@ -1231,7 +1231,7 @@
    "area": "other",
    "priority": null,
    "needs": [],
-   "base": "756bd6a05df4490b4b8179f30983612b5b4465b0",
+   "base": "1b1d2a1a6625031d125670e3f11b4f15335a0bc7",
    "body": "bodies/model-instructions.md",
    "state": "open",
    "pr": 23546,
@@ -1239,7 +1239,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/model-instructions",
    "host": "host-000a96",
    "added": "2026-12-19T21:12:35Z",
-   "updated": "2026-12-19T21:27:11Z",
+   "updated": "2026-12-20T02:14:45Z",
    "note": "",
    "p2_decision": "accept a per-model instruction setting in config.yml, alongside systemPromptTemplates",
    "p2_approved": "2026-12-19T21:20:01Z",
@@ -1336,7 +1336,8 @@
     }
    ],
    "opened": "2026-12-19T21:26:00Z",
-   "readied": "2026-12-19T21:26:38Z"
+   "readied": "2026-12-19T21:26:38Z",
+   "advanced": "2026-12-20T02:14:45Z"
   }
  ],
  "plan": {
