@@ -1348,13 +1348,13 @@
    "needs": [],
    "base": "573cf9b14565a9278a1bcaf18b178982a762ba57",
    "body": "bodies/daemon-tool-handoff.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23594,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/daemon-tool-handoff",
    "host": "host-000a96",
    "added": "2026-12-20T03:14:15Z",
-   "updated": "2026-12-20T03:31:24Z",
+   "updated": "2026-12-20T03:33:28Z",
    "note": "",
    "p2_decision": "Keep a Unix supervisor across upgrades so new work can start while earlier calls finish on their original build",
    "p2_approved": "2026-12-20T03:14:15Z",
@@ -1459,7 +1459,8 @@
      "host": "host-000a96",
      "tree": "820611cc3a1f904d2281ceb52487b97b113008b3"
     }
-   ]
+   ],
+   "opened": "2026-12-20T03:33:28Z"
   }
  ],
  "plan": {
