@@ -1338,6 +1338,26 @@
    "opened": "2026-12-19T21:26:00Z",
    "readied": "2026-12-19T21:26:38Z",
    "advanced": "2026-12-20T02:14:45Z"
+  },
+  {
+   "id": "daemon-tool-handoff",
+   "branch": "wolfiesch/daemon-tool-handoff",
+   "title": "fix(coding-agent): keep tools and MCP sessions alive across daemon upgrades",
+   "area": "other",
+   "priority": "P2",
+   "needs": [],
+   "base": "573cf9b14565a9278a1bcaf18b178982a762ba57",
+   "body": "bodies/daemon-tool-handoff.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/daemon-tool-handoff",
+   "host": "host-000a96",
+   "added": "2026-12-20T03:14:15Z",
+   "updated": "2026-12-20T03:14:15Z",
+   "note": "",
+   "p2_decision": "Keep a Unix supervisor across upgrades so new work can start while earlier calls finish on their original build",
+   "p2_approved": "2026-12-20T03:14:15Z"
   }
  ],
  "plan": {
