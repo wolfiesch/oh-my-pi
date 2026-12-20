@@ -1735,11 +1735,5 @@
     "host": "host-2ff8dd"
    }
   }
- },
- "opening": {
-  "id": "daemon-tool-handoff",
-  "token": "55e96109886a497f89c7fdf0532118ab",
-  "host": "host-000a96",
-  "at": "2026-12-20T03:35:02Z"
  }
 }
