@@ -1502,7 +1502,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-20T03:14:32.880969Z",
+  "at": "2026-12-22T03:21:28.030337Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1554,8 +1554,10 @@
     "area": "composer",
     "priority": "P1",
     "title": "fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/tui/test/native/backend.test.tsx"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -1641,7 +1643,7 @@
     "title": "feat(coding-agent): group tool calls into collapsible steps in Tern",
     "action": "rebase",
     "reasons": [
-     "conflicts with main in packages/coding-agent/src/modes/interactive-mode.ts, packages/coding-agent/src/ui/shell/transcript.tsx"
+     "conflicts with main in packages/coding-agent/src/modes/interactive-mode.ts, packages/coding-agent/src/ui/shell/transcript.tsx, packages/coding-agent/test/ui/transcript/messages/assistant-message.test.tsx"
     ],
     "note": "",
     "over": [],
@@ -1704,30 +1706,13 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
-    "id": "model-instructions",
-    "label": "#23546",
-    "number": 23546,
-    "state": "open",
-    "area": "other",
-    "priority": "P2",
-    "title": "feat(coding-agent): add per-model instructions appended to the system prompt",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-19T21:25:58Z"
-   },
-   {
-    "id": "daemon-tool-handoff",
-    "label": "daemon-tool-handoff",
+    "id": "pptx-slide-notes",
+    "label": "pptx-slide-notes",
     "number": null,
     "state": "queued",
     "area": "other",
-    "priority": "P2",
-    "title": "fix(coding-agent): keep tools and MCP sessions alive across daemon upgrades",
+    "priority": null,
+    "title": "fix(coding-agent): matched pptx speaker notes to their slide",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -1735,7 +1720,24 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-20T03:14:15Z"
+    "created": "2026-12-22T03:21:15Z"
+   },
+   {
+    "id": "xlsx-cell-columns",
+    "label": "xlsx-cell-columns",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent): kept xlsx values under their column when a row has blank cells",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-22T03:20:38Z"
    },
    {
     "id": "history-strict-query-options",
