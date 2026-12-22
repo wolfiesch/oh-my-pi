@@ -4,7 +4,7 @@ Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-22
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-20 03:14Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 14, queued since the last plan 2; merged 8, closed 1
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 12, queued since the last plan 2; merged 9, closed 2
 
 ## Openable now (0)
 
@@ -24,7 +24,7 @@ none
 
 none
 
-## Open PRs (14)
+## Open PRs (12)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -40,8 +40,6 @@ none
 | [#23342](https://github.com/can1357/oh-my-pi/pull/23342) | prediction-cycle | feat(coding-agent,tui): preview matching composer predictions before insertion | composer | P2 | 3d | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-cycle) |
 | [#23321](https://github.com/can1357/oh-my-pi/pull/23321) | context-wire-tools | fix(coding-agent): count the active tool definitions in context estimates and /context | other | P1 | 3d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/context-wire-tools) |
 | [#23482](https://github.com/can1357/oh-my-pi/pull/23482) | composer-prediction-choices-vanish-when | fix(coding-agent): kept composer predictions through turns the user did not start | coding-agent | P2 | 2d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-choices-vanish-when) |
-| [#23546](https://github.com/can1357/oh-my-pi/pull/23546) | model-instructions | feat(coding-agent): add per-model instructions appended to the system prompt | other | P2 | 2d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-instructions) |
-| [#23594](https://github.com/can1357/oh-my-pi/pull/23594) | daemon-tool-handoff | fix(coding-agent): keep tools and MCP sessions alive across daemon upgrades | other | P2 | 2d | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/daemon-tool-handoff) |
 
 ## Queued since the last plan (2)
 
