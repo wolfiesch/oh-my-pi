@@ -1591,7 +1591,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/pptx-slide-notes",
    "host": "host-000a96",
    "added": "2026-12-22T03:21:15Z",
-   "updated": "2026-12-22T03:24:46Z",
+   "updated": "2026-12-22T03:25:09Z",
    "note": "",
    "built": [
     {
@@ -1685,7 +1685,8 @@
      "tree": "12f517705f4440e4101c7d7e75eaf1313fe10682"
     }
    ],
-   "opened": "2026-12-22T03:24:46Z"
+   "opened": "2026-12-22T03:24:46Z",
+   "readied": "2026-12-22T03:25:09Z"
   }
  ],
  "plan": {
