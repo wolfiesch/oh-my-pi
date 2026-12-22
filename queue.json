@@ -1960,5 +1960,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "pptx-slide-notes",
+  "token": "baae4ff9bef3484c93b1c8d6726e162d",
+  "host": "host-000a96",
+  "at": "2026-12-22T03:24:22Z"
  }
 }
