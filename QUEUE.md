@@ -1,10 +1,10 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-22 03:20Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-22 03:21Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-20 03:14Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 14, queued since the last plan 1; merged 8, closed 1
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 14, queued since the last plan 2; merged 8, closed 1
 
 ## Openable now (0)
 
@@ -43,8 +43,9 @@ none
 | [#23546](https://github.com/can1357/oh-my-pi/pull/23546) | model-instructions | feat(coding-agent): add per-model instructions appended to the system prompt | other | P2 | 2d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-instructions) |
 | [#23594](https://github.com/can1357/oh-my-pi/pull/23594) | daemon-tool-handoff | fix(coding-agent): keep tools and MCP sessions alive across daemon upgrades | other | P2 | 2d | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/daemon-tool-handoff) |
 
-## Queued since the last plan (1)
+## Queued since the last plan (2)
 
 | id | title | area | priority | age | branch |
 |---|---|---|---|---|---|
 | xlsx-cell-columns | fix(coding-agent): kept xlsx values under their column when a row has blank cells | other |  | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/xlsx-cell-columns) |
+| pptx-slide-notes | fix(coding-agent): matched pptx speaker notes to their slide | other |  | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/pptx-slide-notes) |

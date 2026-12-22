@@ -1480,6 +1480,24 @@
    "added": "2026-12-22T03:20:38Z",
    "updated": "2026-12-22T03:20:38Z",
    "note": ""
+  },
+  {
+   "id": "pptx-slide-notes",
+   "branch": "wolfiesch/pptx-slide-notes",
+   "title": "fix(coding-agent): matched pptx speaker notes to their slide",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "1559cae582e9a6247fbe22de161d9eee3f406086",
+   "body": "bodies/pptx-slide-notes.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/pptx-slide-notes",
+   "host": "host-000a96",
+   "added": "2026-12-22T03:21:15Z",
+   "updated": "2026-12-22T03:21:15Z",
+   "note": ""
   }
  ],
  "plan": {
