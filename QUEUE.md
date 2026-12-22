@@ -4,13 +4,11 @@ Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-22
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-22 03:21Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 1, conflict-held 1, stacked 0, held 0, open PRs 13; merged 9, closed 2
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 14; merged 9, closed 2
 
-## Openable now (1)
+## Openable now (0)
 
-| id | title | area | priority | age | plan | branch |
-|---|---|---|---|---|---|---|
-| pptx-slide-notes | fix(coding-agent): matched pptx speaker notes to their slide | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/pptx-slide-notes) |
+none
 
 ## Conflict-held (1)
 
@@ -26,7 +24,7 @@ none
 
 none
 
-## Open PRs (13)
+## Open PRs (14)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -43,3 +41,4 @@ none
 | [#23321](https://github.com/can1357/oh-my-pi/pull/23321) | context-wire-tools | fix(coding-agent): count the active tool definitions in context estimates and /context | other | P1 | 3d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/context-wire-tools) |
 | [#23482](https://github.com/can1357/oh-my-pi/pull/23482) | composer-prediction-choices-vanish-when | fix(coding-agent): kept composer predictions through turns the user did not start | coding-agent | P2 | 2d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-choices-vanish-when) |
 | [#23855](https://github.com/can1357/oh-my-pi/pull/23855) | xlsx-cell-columns | fix(coding-agent): kept xlsx values under their column when a row has blank cells | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/xlsx-cell-columns) |
+| [#23856](https://github.com/can1357/oh-my-pi/pull/23856) | pptx-slide-notes | fix(coding-agent): matched pptx speaker notes to their slide | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/pptx-slide-notes) |

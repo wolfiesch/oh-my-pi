@@ -1585,13 +1585,13 @@
    "needs": [],
    "base": "1559cae582e9a6247fbe22de161d9eee3f406086",
    "body": "bodies/pptx-slide-notes.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 23856,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/pptx-slide-notes",
    "host": "host-000a96",
    "added": "2026-12-22T03:21:15Z",
-   "updated": "2026-12-22T03:23:19Z",
+   "updated": "2026-12-22T03:24:46Z",
    "note": "",
    "built": [
     {
@@ -1684,7 +1684,8 @@
      "host": "host-000a96",
      "tree": "12f517705f4440e4101c7d7e75eaf1313fe10682"
     }
-   ]
+   ],
+   "opened": "2026-12-22T03:24:46Z"
   }
  ],
  "plan": {
