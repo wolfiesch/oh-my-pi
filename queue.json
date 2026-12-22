@@ -1462,6 +1462,24 @@
    ],
    "opened": "2026-12-20T03:33:28Z",
    "readied": "2026-12-20T03:35:09Z"
+  },
+  {
+   "id": "xlsx-cell-columns",
+   "branch": "wolfiesch/xlsx-cell-columns",
+   "title": "fix(coding-agent): kept xlsx values under their column when a row has blank cells",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "1559cae582e9a6247fbe22de161d9eee3f406086",
+   "body": "bodies/xlsx-cell-columns.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/xlsx-cell-columns",
+   "host": "host-000a96",
+   "added": "2026-12-22T03:20:38Z",
+   "updated": "2026-12-22T03:20:38Z",
+   "note": ""
   }
  ],
  "plan": {
