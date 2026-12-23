@@ -1710,7 +1710,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-22T03:21:28.030337Z",
+  "at": "2026-12-23T12:48:00.859447Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -1842,6 +1842,23 @@
     "created": "2026-12-19T11:53:42Z"
    },
    {
+    "id": "xlsx-cell-columns",
+    "label": "#23855",
+    "number": 23855,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "fix(coding-agent): kept xlsx values under their column when a row has blank cells",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-22T03:23:49Z"
+   },
+   {
     "id": "native-step-groups",
     "label": "#22991",
     "number": 22991,
@@ -1914,13 +1931,13 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
-    "id": "pptx-slide-notes",
-    "label": "pptx-slide-notes",
+    "id": "composer-prediction-model",
+    "label": "composer-prediction-model",
     "number": null,
     "state": "queued",
     "area": "other",
-    "priority": null,
-    "title": "fix(coding-agent): matched pptx speaker notes to their slide",
+    "priority": "P2",
+    "title": "feat(coding-agent): allow a separate model for composer predictions",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -1928,24 +1945,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-22T03:21:15Z"
-   },
-   {
-    "id": "xlsx-cell-columns",
-    "label": "xlsx-cell-columns",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "fix(coding-agent): kept xlsx values under their column when a row has blank cells",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-22T03:20:38Z"
+    "created": "2026-12-23T12:47:50Z"
    },
    {
     "id": "history-strict-query-options",
