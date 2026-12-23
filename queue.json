@@ -1839,7 +1839,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/run-watch-pending-jobs",
    "host": "host-000a96",
    "added": "2026-12-23T20:42:33Z",
-   "updated": "2026-12-23T20:56:23Z",
+   "updated": "2026-12-23T20:57:26Z",
    "note": "",
    "advanced": "2026-12-23T20:45:02Z",
    "built": [
@@ -1944,7 +1944,8 @@
      "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
     }
    ],
-   "opened": "2026-12-23T20:56:23Z"
+   "opened": "2026-12-23T20:56:23Z",
+   "readied": "2026-12-23T20:57:25Z"
   }
  ],
  "plan": {
