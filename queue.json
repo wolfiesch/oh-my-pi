@@ -1841,16 +1841,33 @@
   }
  ],
  "plan": {
-  "at": "2026-12-23T13:13:48.291871Z",
+  "at": "2026-12-23T20:42:50.570532Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 1,
-   "left": 7,
+   "used": 0,
+   "left": 8,
    "tier": "contributor",
    "cap": 10
   },
   "rows": [
+   {
+    "id": "composer-prediction-model",
+    "label": "#24030",
+    "number": 24030,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "feat(coding-agent): allow a separate model for composer predictions",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-23T12:55:56Z"
+   },
    {
     "id": "rewind-block-lifetime",
     "label": "#23033",
@@ -2043,21 +2060,38 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
-    "id": "composer-prediction-model",
-    "label": "#24030",
-    "number": 24030,
-    "state": "open",
+    "id": "auth-busy-block",
+    "label": "auth-busy-block",
+    "number": null,
+    "state": "queued",
     "area": "other",
-    "priority": "P2",
-    "title": "feat(coding-agent): allow a separate model for composer predictions",
-    "action": "keep",
+    "priority": null,
+    "title": "fix(ai): keep a locked store from blocking an account",
+    "action": "open",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-23T12:55:56Z"
+    "created": "2026-12-23T20:40:46Z"
+   },
+   {
+    "id": "run-watch-pending-jobs",
+    "label": "run-watch-pending-jobs",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent): wait for unfinished jobs of a passed run",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-23T20:42:33Z"
    },
    {
     "id": "history-strict-query-options",
