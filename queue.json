@@ -1812,15 +1812,16 @@
    "needs": [],
    "base": "70bed9f7f989981519204c12c1f45591f209ffaf",
    "body": "bodies/auth-busy-block.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24068,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/auth-busy-block",
    "host": "host-000a96",
    "added": "2026-12-23T20:40:46Z",
-   "updated": "2026-12-23T20:48:26Z",
+   "updated": "2026-12-23T20:52:39Z",
    "note": "",
-   "advanced": "2026-12-23T20:48:26Z"
+   "advanced": "2026-12-23T20:48:26Z",
+   "opened": "2026-12-23T20:52:39Z"
   },
   {
    "id": "run-watch-pending-jobs",
