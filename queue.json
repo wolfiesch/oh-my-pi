@@ -2383,5 +2383,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "checkpoint-rewind-vibe",
+  "token": "42d851a359fc4a0dac62265016ecc4d1",
+  "host": "host-000a96",
+  "at": "2026-12-23T21:49:43Z"
  }
 }
