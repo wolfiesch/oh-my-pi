@@ -2236,11 +2236,5 @@
     "host": "host-2ff8dd"
    }
   }
- },
- "opening": {
-  "id": "run-watch-pending-jobs",
-  "token": "0122c96da02348f8917ccf55a5f9c18c",
-  "host": "host-000a96",
-  "at": "2026-12-23T20:57:14Z"
  }
 }
