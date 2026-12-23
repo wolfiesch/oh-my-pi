@@ -1820,6 +1820,24 @@
    "added": "2026-12-23T20:40:46Z",
    "updated": "2026-12-23T20:40:46Z",
    "note": ""
+  },
+  {
+   "id": "run-watch-pending-jobs",
+   "branch": "wolfiesch/run-watch-pending-jobs",
+   "title": "fix(coding-agent): wait for unfinished jobs of a passed run",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "af0d85ba161a0e1bfbeab53aa5676a9438b2d13c",
+   "body": "bodies/run-watch-pending-jobs.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/run-watch-pending-jobs",
+   "host": "host-000a96",
+   "added": "2026-12-23T20:42:33Z",
+   "updated": "2026-12-23T20:42:33Z",
+   "note": ""
   }
  ],
  "plan": {
