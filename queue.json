@@ -1839,9 +1839,111 @@
    "worktree": "~/Projects/oh-my-pi-wt/run-watch-pending-jobs",
    "host": "host-000a96",
    "added": "2026-12-23T20:42:33Z",
-   "updated": "2026-12-23T20:45:02Z",
+   "updated": "2026-12-23T20:54:57Z",
    "note": "",
-   "advanced": "2026-12-23T20:45:02Z"
+   "advanced": "2026-12-23T20:45:02Z",
+   "built": [
+    {
+     "with": "#24030",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "71ce178e1ac2e3bb9359ccfd0129be681b19ffa9",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "719613337e15b78b540b7c1bf8d776d81c2a97c0",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23033",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "9727965f7abb897c2ec1a63ab7e4f9f6904c32ff",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23095",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "1871bb1722b5dfe94f262ef712be6fd12b91613c",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "2eae38617c64d0cbbad068aefcf48b521750e1b0",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23321",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "6b4c6d895f322f810d650bb3222825730906fb1a",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "5d900edf1331864f24b453ad52426c8c8c647130",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#22973",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "cd34fe00d4402aa18e921d27e0e4a3196be51c86",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "86e73525fc961da53edef29632ec00f0fc7bbde7",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23313",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "79652adf33d1e08f96dee4db90d3e76c70ee1671",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "a4206f9ed054a11cafbe269f1d0cbe4a19360b67",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23482",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "13d466e0199821eca2827607621d84929aa543cb",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "3b1c2910fc8b0b4c87f354b4005c737043b4a7e3",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23855",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "fff753451ea05b40f432321cccf53c30c508f8a2",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "f641def4f269d6d80700c17fe87bbab057057f91",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23261",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "fa6d98c55f8f531f3b289beaded3867f87befc03",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "09befd61bd9689ad2b9d1a60151c2696d4a36800",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    },
+    {
+     "with": "#23314",
+     "code": "2a7c04ab6765b93f26b6ff3446a7bbf723993198",
+     "with_code": "f17de5588ad0fd29967d581962e558c9ed97cd93",
+     "tip": "d470a6c56e59f866eb2c149365d2118524dd7cfd",
+     "with_tip": "ecbce0d85f20f590cdd20c40187a8b8abd3e026f",
+     "at": "2026-12-23T20:54:56Z",
+     "host": "host-000a96",
+     "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
+    }
+   ]
   }
  ],
  "plan": {
