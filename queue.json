@@ -1956,13 +1956,13 @@
    "needs": [],
    "base": "d9e4c21738b0da0a2dde24d51698c006df991577",
    "body": "bodies/checkpoint-rewind-vibe.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24077,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/checkpoint-rewind-vibe",
    "host": "host-000a96",
    "added": "2026-12-23T21:43:48Z",
-   "updated": "2026-12-23T21:49:36Z",
+   "updated": "2026-12-23T21:50:48Z",
    "note": "",
    "built": [
     {
@@ -2075,7 +2075,8 @@
      "host": "host-000a96",
      "tree": "fe364e89a42008dde5dcf1c8641171506047c035"
     }
-   ]
+   ],
+   "opened": "2026-12-23T21:50:48Z"
   }
  ],
  "plan": {
