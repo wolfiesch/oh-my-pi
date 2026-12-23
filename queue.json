@@ -1946,6 +1946,24 @@
    ],
    "opened": "2026-12-23T20:56:23Z",
    "readied": "2026-12-23T20:57:25Z"
+  },
+  {
+   "id": "checkpoint-rewind-vibe",
+   "branch": "wolfiesch/checkpoint-rewind-vibe",
+   "title": "fix(coding-agent): stop asking for a rewind vibe mode cannot run",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "d9e4c21738b0da0a2dde24d51698c006df991577",
+   "body": "bodies/checkpoint-rewind-vibe.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/checkpoint-rewind-vibe",
+   "host": "host-000a96",
+   "added": "2026-12-23T21:43:48Z",
+   "updated": "2026-12-23T21:43:48Z",
+   "note": ""
   }
  ],
  "plan": {
