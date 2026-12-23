@@ -1703,7 +1703,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/composer-prediction-model",
    "host": "host-000a96",
    "added": "2026-12-23T12:47:50Z",
-   "updated": "2026-12-23T12:56:00Z",
+   "updated": "2026-12-23T12:57:47Z",
    "note": "",
    "p2_decision": "Allow an optional operator-selected model or role for composer predictions while retaining the cached default",
    "p2_approved": "2026-12-23T12:47:50Z",
@@ -1800,7 +1800,8 @@
      "tree": "549aa040b7e319676fe37e58cacc602a2922c18c"
     }
    ],
-   "opened": "2026-12-23T12:56:00Z"
+   "opened": "2026-12-23T12:56:00Z",
+   "readied": "2026-12-23T12:57:46Z"
   }
  ],
  "plan": {
