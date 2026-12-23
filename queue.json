@@ -2129,5 +2129,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "auth-busy-block",
+  "token": "42d5da7bf49b48c88d308fa50f997509",
+  "host": "host-000a96",
+  "at": "2026-12-23T20:46:15Z"
  }
 }
