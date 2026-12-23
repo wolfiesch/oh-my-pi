@@ -1818,10 +1818,11 @@
    "worktree": "~/Projects/oh-my-pi-wt/auth-busy-block",
    "host": "host-000a96",
    "added": "2026-12-23T20:40:46Z",
-   "updated": "2026-12-23T20:52:39Z",
+   "updated": "2026-12-23T20:53:37Z",
    "note": "",
    "advanced": "2026-12-23T20:48:26Z",
-   "opened": "2026-12-23T20:52:39Z"
+   "opened": "2026-12-23T20:52:39Z",
+   "readied": "2026-12-23T20:53:36Z"
   },
   {
    "id": "run-watch-pending-jobs",
