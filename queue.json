@@ -1695,7 +1695,7 @@
    "area": "other",
    "priority": "P2",
    "needs": [],
-   "base": "6259f6795b7c0f28665ff973957047270044e850",
+   "base": "af0d85ba161a0e1bfbeab53aa5676a9438b2d13c",
    "body": "bodies/composer-prediction-model.md",
    "state": "queued",
    "pr": null,
@@ -1703,10 +1703,11 @@
    "worktree": "~/Projects/oh-my-pi-wt/composer-prediction-model",
    "host": "host-000a96",
    "added": "2026-12-23T12:47:50Z",
-   "updated": "2026-12-23T12:47:50Z",
+   "updated": "2026-12-23T12:50:51Z",
    "note": "",
    "p2_decision": "Allow an optional operator-selected model or role for composer predictions while retaining the cached default",
-   "p2_approved": "2026-12-23T12:47:50Z"
+   "p2_approved": "2026-12-23T12:47:50Z",
+   "advanced": "2026-12-23T12:50:51Z"
   }
  ],
  "plan": {
