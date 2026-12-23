@@ -1805,12 +1805,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-23T12:48:00.859447Z",
+  "at": "2026-12-23T13:13:48.291871Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 0,
-   "left": 8,
+   "used": 1,
+   "left": 7,
    "tier": "contributor",
    "cap": 10
   },
@@ -1990,25 +1990,6 @@
     "created": "2026-12-17T11:48:01Z"
    },
    {
-    "id": "wrapped-mp4",
-    "label": "#23270",
-    "number": 23270,
-    "state": "open",
-    "area": "other",
-    "priority": "P2",
-    "title": "feat(wrapped): save your starred Wrapped cards as an MP4 with the keygen soundtrack",
-    "action": "rebase",
-    "reasons": [
-     "conflicts with main in packages/coding-agent/src/modes/view-model/overlays/wrapped.ts, packages/coding-agent/src/ui/overlays/panels/wrapped/deck-view.tsx, packages/coding-agent/src/ui/overlays/panels/wrapped/index.tsx, packages/coding-agent/src/ui/styles/panels/wrapped.ts, packages/coding-agent/src/wrapped/share.ts, packages/coding-agent/test/ui/wrapped-hints.test.tsx, packages/coding-agent/test/wrapped-deck.test.ts, packages/coding-agent/test/wrapped-share.test.ts"
-    ],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-17T13:01:49Z"
-   },
-   {
     "id": "prediction-turn-stats",
     "label": "#23314",
     "number": 23314,
@@ -2027,20 +2008,20 @@
    },
    {
     "id": "composer-prediction-model",
-    "label": "composer-prediction-model",
-    "number": null,
-    "state": "queued",
+    "label": "#24030",
+    "number": 24030,
+    "state": "open",
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): allow a separate model for composer predictions",
-    "action": "open",
+    "action": "keep",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-23T12:47:50Z"
+    "created": "2026-12-23T12:55:56Z"
    },
    {
     "id": "history-strict-query-options",
