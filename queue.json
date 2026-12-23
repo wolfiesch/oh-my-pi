@@ -1967,12 +1967,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-23T20:42:50.570532Z",
+  "at": "2026-12-23T21:44:00.554146Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 0,
-   "left": 8,
+   "used": 2,
+   "left": 6,
    "tier": "contributor",
    "cap": 10
   },
@@ -2187,29 +2187,46 @@
    },
    {
     "id": "auth-busy-block",
-    "label": "auth-busy-block",
-    "number": null,
-    "state": "queued",
+    "label": "#24068",
+    "number": 24068,
+    "state": "open",
     "area": "other",
     "priority": null,
     "title": "fix(ai): keep a locked store from blocking an account",
-    "action": "open",
+    "action": "keep",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-23T20:40:46Z"
+    "created": "2026-12-23T20:52:37Z"
    },
    {
     "id": "run-watch-pending-jobs",
-    "label": "run-watch-pending-jobs",
+    "label": "#24069",
+    "number": 24069,
+    "state": "open",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent): wait for unfinished jobs of a passed run",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-23T20:56:22Z"
+   },
+   {
+    "id": "checkpoint-rewind-vibe",
+    "label": "checkpoint-rewind-vibe",
     "number": null,
     "state": "queued",
     "area": "other",
     "priority": null,
-    "title": "fix(coding-agent): wait for unfinished jobs of a passed run",
+    "title": "fix(coding-agent): stop asking for a rewind vibe mode cannot run",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -2217,7 +2234,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-23T20:42:33Z"
+    "created": "2026-12-23T21:43:48Z"
    },
    {
     "id": "history-strict-query-options",
