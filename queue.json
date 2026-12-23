@@ -1833,13 +1833,13 @@
    "needs": [],
    "base": "70bed9f7f989981519204c12c1f45591f209ffaf",
    "body": "bodies/run-watch-pending-jobs.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24069,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/run-watch-pending-jobs",
    "host": "host-000a96",
    "added": "2026-12-23T20:42:33Z",
-   "updated": "2026-12-23T20:54:57Z",
+   "updated": "2026-12-23T20:56:23Z",
    "note": "",
    "advanced": "2026-12-23T20:45:02Z",
    "built": [
@@ -1943,7 +1943,8 @@
      "host": "host-000a96",
      "tree": "f79e8cb6aec8bb68717555b2a7e8c037b051fdcf"
     }
-   ]
+   ],
+   "opened": "2026-12-23T20:56:23Z"
   }
  ],
  "plan": {
