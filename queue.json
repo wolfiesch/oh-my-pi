@@ -1802,6 +1802,24 @@
    ],
    "opened": "2026-12-23T12:56:00Z",
    "readied": "2026-12-23T12:57:46Z"
+  },
+  {
+   "id": "auth-busy-block",
+   "branch": "wolfiesch/auth-busy-block",
+   "title": "fix(ai): keep a locked store from blocking an account",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "af0d85ba161a0e1bfbeab53aa5676a9438b2d13c",
+   "body": "bodies/auth-busy-block.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/auth-busy-block",
+   "host": "host-000a96",
+   "added": "2026-12-23T20:40:46Z",
+   "updated": "2026-12-23T20:40:46Z",
+   "note": ""
   }
  ],
  "plan": {
