@@ -2234,7 +2234,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T07:20:34.926132Z",
+  "at": "2026-12-24T09:23:19.485045Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -2366,6 +2366,23 @@
     "created": "2026-12-23T20:56:22Z"
    },
    {
+    "id": "lease-reenroll-async",
+    "label": "#24173",
+    "number": 24173,
+    "state": "open",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(coding-agent): stopped idle sessions freezing while the daemon restarts",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-24T07:36:19Z"
+   },
+   {
     "id": "lazy-native-folds",
     "label": "#22973",
     "number": 22973,
@@ -2487,13 +2504,13 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
-    "id": "lease-reenroll-async",
-    "label": "lease-reenroll-async",
+    "id": "history-rejects-a-dash-turn",
+    "label": "history-rejects-a-dash-turn",
     "number": null,
     "state": "queued",
     "area": "other",
     "priority": null,
-    "title": "fix(coding-agent): stopped idle sessions freezing while the daemon restarts",
+    "title": "fix(coding-agent): accept a dash in history and session turn ranges",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -2501,7 +2518,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-24T07:20:16Z"
+    "created": "2026-12-24T09:23:09Z"
    },
    {
     "id": "history-strict-query-options",
@@ -2513,12 +2530,15 @@
     "title": "feat(coding-agent): reject unknown and repeated history:// query options",
     "action": "wait",
     "reasons": [
+     "conflicts with history-rejects-a-dash-turn in packages/coding-agent/src/internal-urls/history-protocol.ts, packages/coding-agent/test/internal-urls/history-protocol.test.ts",
      "conflicts with main in packages/coding-agent/src/internal-urls/history-protocol.ts"
     ],
     "note": "",
     "over": [],
     "paired": [],
-    "blocked_by": [],
+    "blocked_by": [
+     "history-rejects-a-dash-turn"
+    ],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
    }
