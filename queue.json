@@ -2520,11 +2520,5 @@
     "host": "host-2ff8dd"
    }
   }
- },
- "opening": {
-  "id": "lease-reenroll-async",
-  "token": "506bf3486f704ddf9c1f83d7df86356b",
-  "host": "host-000a96",
-  "at": "2026-12-24T07:37:04Z"
  }
 }
