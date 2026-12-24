@@ -2508,6 +2508,24 @@
     }
    ],
    "opened": "2026-12-24T10:00:31Z"
+  },
+  {
+   "id": "tern-session-link-chip",
+   "branch": "wolfiesch/tern-session-link-chip",
+   "title": "feat(coding-agent): show pasted Tern session links as chips",
+   "area": "composer",
+   "priority": null,
+   "needs": [],
+   "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
+   "body": "bodies/tern-session-link-chip.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/tern-session-link-chip",
+   "host": "host-000a96",
+   "added": "2026-12-24T10:28:25Z",
+   "updated": "2026-12-24T10:28:25Z",
+   "note": ""
   }
  ],
  "plan": {
