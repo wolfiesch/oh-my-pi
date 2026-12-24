@@ -2677,10 +2677,162 @@
    "worktree": "~/Projects/oh-my-pi-wt/isolated-handlers",
    "host": "host-000a96",
    "added": "2026-12-24T21:38:49Z",
-   "updated": "2026-12-24T21:38:49Z",
+   "updated": "2026-12-24T21:45:33Z",
    "note": "",
    "p2_decision": "Should the extension API have pi.onIsolated, an opt-in way to run a tool_call handler in its own process?",
-   "p2_approved": "2026-12-24T21:38:49Z"
+   "p2_approved": "2026-12-24T21:38:49Z",
+   "built": [
+    {
+     "with": "#24077",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "2b9cff9bbe7c3ad9a4be669555ab8b0766cddaff",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "a74860947064d3a1f69f2e525228ffd80e124c1f",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23033",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "da06ece372791773243b3dfbe37743825a7daeef",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "adf17bc7e511b6fde00536a9cd393f92e9277fee",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23095",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "9c647c8018ec9cf8f90ca133fc136640fdb0bb2a",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "44c292233ae268f6cd95f1bdbf617f6f75a4d646",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23300",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "908e0a685618d02812af61a26e16dccc4b7381a4",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "ef61d7b5c2bda3f3ec2c871e23ba193e61e7a967",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#24069",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "137190b17dedaecf3d13fada2bff4e3875cc9b3a",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "eba2be5b0076f0e1d0d47219de3f8340430abccf",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#24173",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "80707c88ad625e8c77b5d495c7fa5828c892caa9",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "8bd676711cd27b850447006120bdaddac1491081",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#24187",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "a5cba1c592184b2fef1f302a8696546ec3cc4e2f",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "215e6cbd1347c1f77227d348ddb0d330a5ebd2b3",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#22973",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "907d3e99a123b44edcf43eccf9d2cece62f2431b",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "9545aa8b53bbcede07787e26897477a3e344aadc",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23313",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "285638efa4309872388f6f44671caa7f60f1b63c",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "ec694b12b0ea5cdce4d4eeceb81cd29ac443d520",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23482",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "13d466e0199821eca2827607621d84929aa543cb",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "3d4b1fa11277301596353acc9b4a1d55822940dd",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23855",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "fff753451ea05b40f432321cccf53c30c508f8a2",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "f641def4f269d6d80700c17fe87bbab057057f91",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#22991",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "8192a1d380f30757a8d82b00d034fe138bdf8df6",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "7062472fd7f002a07c015e92b629dac1f50b6bf9",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23261",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "fa6d98c55f8f531f3b289beaded3867f87befc03",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "d6a21440fcdf9eaa2c797db61db8a68b19d09b5b",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#23314",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "f17de5588ad0fd29967d581962e558c9ed97cd93",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "7a5b60674679047aaea097685dae5547ffc0cab3",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    },
+    {
+     "with": "#24198",
+     "code": "5b8ac3ba16542d554b892bf9cdf8dc0c7d5352a5",
+     "with_code": "284be8caa627c4cd0ce907517ffa93d5ed6a226c",
+     "tip": "0f47642fda195261463ced8f4e966cf206749d99",
+     "with_tip": "90545097a2bceb0180de8f55d42de0476b863b55",
+     "at": "2026-12-24T21:45:32Z",
+     "host": "host-000a96",
+     "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
+    }
+   ]
   }
  ],
  "plan": {
