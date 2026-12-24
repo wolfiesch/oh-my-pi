@@ -2355,6 +2355,26 @@
    ],
    "opened": "2026-12-24T09:29:14Z",
    "readied": "2026-12-24T09:29:48Z"
+  },
+  {
+   "id": "message-aside-key",
+   "branch": "wolfiesch/message-aside-key",
+   "title": "feat(coding-agent): add a key that sends one message as an aside",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
+   "body": "bodies/message-aside-key.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/message-aside-key",
+   "host": "host-000a96",
+   "added": "2026-12-24T09:51:15Z",
+   "updated": "2026-12-24T09:51:15Z",
+   "note": "",
+   "p2_decision": "Add app.message.aside, an unbound keybinding that sends one message as an aside whatever steeringTarget is",
+   "p2_approved": "2026-12-24T09:51:15Z"
   }
  ],
  "plan": {
