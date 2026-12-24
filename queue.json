@@ -2529,12 +2529,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T09:51:32.572546Z",
+  "at": "2026-12-24T10:28:38.482421Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 1,
-   "left": 7,
+   "used": 2,
+   "left": 6,
    "tier": "contributor",
    "cap": 10
   },
@@ -2838,13 +2838,13 @@
     "created": "2026-12-10T12:13:07Z"
    },
    {
-    "id": "message-aside-key",
-    "label": "message-aside-key",
+    "id": "tern-session-link-chip",
+    "label": "tern-session-link-chip",
     "number": null,
     "state": "queued",
-    "area": "other",
+    "area": "composer",
     "priority": null,
-    "title": "feat(coding-agent): add a key that sends one message as an aside",
+    "title": "feat(coding-agent): show pasted Tern session links as chips",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -2852,7 +2852,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-24T09:51:15Z"
+    "created": "2026-12-24T10:28:25Z"
    }
   ],
   "drafts": [
