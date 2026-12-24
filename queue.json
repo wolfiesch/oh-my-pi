@@ -2663,12 +2663,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T10:28:38.482421Z",
+  "at": "2026-12-24T11:16:52.270628Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 2,
-   "left": 6,
+   "used": 1,
+   "left": 7,
    "tier": "contributor",
    "cap": 10
   },
@@ -2950,6 +2950,23 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
+    "id": "tern-session-link-chip",
+    "label": "#24198",
+    "number": 24198,
+    "state": "open",
+    "area": "composer",
+    "priority": "P2",
+    "title": "feat(coding-agent): show pasted Tern session links as chips",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-24T10:34:16Z"
+   },
+   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -2970,23 +2987,6 @@
     ],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
-   },
-   {
-    "id": "tern-session-link-chip",
-    "label": "tern-session-link-chip",
-    "number": null,
-    "state": "queued",
-    "area": "composer",
-    "priority": null,
-    "title": "feat(coding-agent): show pasted Tern session links as chips",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-24T10:28:25Z"
    }
   ],
   "drafts": [

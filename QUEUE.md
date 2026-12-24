@@ -1,9 +1,9 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 10:58Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 11:20Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 2 of 8 ready events used in the hour before the last plan, 6 left (plan of 2026-12-24 10:28Z on host-000a96; groups below are from it, states from the manifest)
+**Ready budget:** 1 of 8 ready events used in the hour before the last plan, 7 left (plan of 2026-12-24 11:16Z on host-000a96; groups below are from it, states from the manifest)
 **Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 18; merged 11, closed 4
 
 ## Openable now (0)
@@ -45,4 +45,4 @@ none
 | [#24077](https://github.com/can1357/oh-my-pi/pull/24077) | checkpoint-rewind-vibe | fix(coding-agent): stop asking for a rewind vibe mode cannot run | other | P0 | 13h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/checkpoint-rewind-vibe) |
 | [#24173](https://github.com/can1357/oh-my-pi/pull/24173) | lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other | P1 | 3h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
 | [#24187](https://github.com/can1357/oh-my-pi/pull/24187) | history-rejects-a-dash-turn | fix(coding-agent): accept a dash in history and session turn ranges | other | P1 | 1h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-rejects-a-dash-turn) |
-| [#24198](https://github.com/can1357/oh-my-pi/pull/24198) | tern-session-link-chip | feat(coding-agent): show pasted Tern session links as chips | composer |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/tern-session-link-chip) |
+| [#24198](https://github.com/can1357/oh-my-pi/pull/24198) | tern-session-link-chip | feat(coding-agent): show pasted Tern session links as chips | composer | P2 | 0h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/tern-session-link-chip) |
