@@ -2229,7 +2229,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/history-rejects-a-dash-turn",
    "host": "host-000a96",
    "added": "2026-12-24T09:23:09Z",
-   "updated": "2026-12-24T09:29:14Z",
+   "updated": "2026-12-24T09:29:49Z",
    "note": "",
    "built": [
     {
@@ -2353,7 +2353,8 @@
      "tree": "fe00bcf90eb535fe3c4c524994a97eaa9960b945"
     }
    ],
-   "opened": "2026-12-24T09:29:14Z"
+   "opened": "2026-12-24T09:29:14Z",
+   "readied": "2026-12-24T09:29:48Z"
   }
  ],
  "plan": {
