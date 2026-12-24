@@ -2680,5 +2680,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "history-rejects-a-dash-turn",
+  "token": "485935a9809a4a2ca1bd2553ef1511ce",
+  "host": "host-000a96",
+  "at": "2026-12-24T09:28:14Z"
  }
 }
