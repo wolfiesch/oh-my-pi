@@ -1,16 +1,14 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 21:45Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 21:46Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-24 21:39Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 1, conflict-held 1, stacked 0, held 0, open PRs 17; merged 12, closed 4
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 18; merged 12, closed 4
 
-## Openable now (1)
+## Openable now (0)
 
-| id | title | area | priority | age | plan | branch |
-|---|---|---|---|---|---|---|
-| isolated-handlers | feat(coding-agent): run a tool_call handler in its own process with pi.onIsolated | coding-agent | P2 | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/isolated-handlers) |
+none
 
 ## Conflict-held (1)
 
@@ -26,7 +24,7 @@ none
 
 none
 
-## Open PRs (17)
+## Open PRs (18)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -47,3 +45,4 @@ none
 | [#24173](https://github.com/can1357/oh-my-pi/pull/24173) | lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other | P1 | 14h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
 | [#24187](https://github.com/can1357/oh-my-pi/pull/24187) | history-rejects-a-dash-turn | fix(coding-agent): accept a dash in history and session turn ranges | other | P1 | 12h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-rejects-a-dash-turn) |
 | [#24198](https://github.com/can1357/oh-my-pi/pull/24198) | tern-session-link-chip | feat(coding-agent): show pasted Tern session links as chips | composer | P2 | 11h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/tern-session-link-chip) |
+| [#24283](https://github.com/can1357/oh-my-pi/pull/24283) | isolated-handlers | feat(coding-agent): run a tool_call handler in its own process with pi.onIsolated | coding-agent | P2 | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/isolated-handlers) |
