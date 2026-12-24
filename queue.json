@@ -2684,7 +2684,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T21:33:53.334297Z",
+  "at": "2026-12-24T21:39:04.860178Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -2967,6 +2967,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-24T10:34:16Z"
+   },
+   {
+    "id": "isolated-handlers",
+    "label": "isolated-handlers",
+    "number": null,
+    "state": "queued",
+    "area": "coding-agent",
+    "priority": "P2",
+    "title": "feat(coding-agent): run a tool_call handler in its own process with pi.onIsolated",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-24T21:38:49Z"
    },
    {
     "id": "history-strict-query-options",
