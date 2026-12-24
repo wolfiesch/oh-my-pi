@@ -1,9 +1,9 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 09:29Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 09:48Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-24 09:23Z on host-000a96; groups below are from it, states from the manifest)
+**Ready budget:** 1 of 8 ready events used in the hour before the last plan, 7 left (plan of 2026-12-24 09:46Z on host-000a96; groups below are from it, states from the manifest)
 **Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 17; merged 11, closed 3
 
 ## Openable now (0)
@@ -14,7 +14,7 @@ none
 
 | id | title | area | priority | age | blocked by | branch |
 |---|---|---|---|---|---|---|
-| history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 13d | history-rejects-a-dash-turn, main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
+| history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 13d | [#24187](https://github.com/can1357/oh-my-pi/pull/24187), main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
 
 ## Stacked (0)
 
@@ -43,5 +43,5 @@ none
 | [#24068](https://github.com/can1357/oh-my-pi/pull/24068) | auth-busy-block | fix(ai): keep a locked store from blocking an account | other | P1 | 12h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/auth-busy-block) |
 | [#24069](https://github.com/can1357/oh-my-pi/pull/24069) | run-watch-pending-jobs | fix(coding-agent): wait for unfinished jobs of a passed run | other | P1 | 12h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/run-watch-pending-jobs) |
 | [#24077](https://github.com/can1357/oh-my-pi/pull/24077) | checkpoint-rewind-vibe | fix(coding-agent): stop asking for a rewind vibe mode cannot run | other | P0 | 11h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/checkpoint-rewind-vibe) |
-| [#24173](https://github.com/can1357/oh-my-pi/pull/24173) | lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other | P1 | 1h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
-| [#24187](https://github.com/can1357/oh-my-pi/pull/24187) | history-rejects-a-dash-turn | fix(coding-agent): accept a dash in history and session turn ranges | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-rejects-a-dash-turn) |
+| [#24173](https://github.com/can1357/oh-my-pi/pull/24173) | lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other | P1 | 2h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
+| [#24187](https://github.com/can1357/oh-my-pi/pull/24187) | history-rejects-a-dash-turn | fix(coding-agent): accept a dash in history and session turn ranges | other | P1 | 0h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-rejects-a-dash-turn) |
