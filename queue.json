@@ -2664,12 +2664,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T11:16:52.270628Z",
+  "at": "2026-12-24T21:33:53.334297Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 1,
-   "left": 7,
+   "used": 0,
+   "left": 8,
    "tier": "contributor",
    "cap": 10
   },
@@ -2682,8 +2682,10 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): allow a separate model for composer predictions",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/session/agent-session.ts"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -2750,25 +2752,6 @@
     "area": "composer",
     "priority": "P1",
     "title": "fix(coding-agent,tui): count displayed composer previews and mark clipped suggestions",
-    "action": "rebase",
-    "reasons": [
-     "conflicts with main in packages/tui/test/native/backend.test.tsx"
-    ],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-17T22:45:17Z"
-   },
-   {
-    "id": "auth-busy-block",
-    "label": "#24068",
-    "number": 24068,
-    "state": "open",
-    "area": "other",
-    "priority": "P1",
-    "title": "fix(ai): keep a locked store from blocking an account",
     "action": "keep",
     "reasons": [],
     "note": "",
@@ -2776,7 +2759,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-23T20:52:37Z"
+    "created": "2026-12-17T22:45:17Z"
    },
    {
     "id": "run-watch-pending-jobs",
@@ -2905,10 +2888,8 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): group tool calls into collapsible steps in Tern",
-    "action": "rebase",
-    "reasons": [
-     "conflicts with main in packages/coding-agent/src/modes/interactive-mode.ts, packages/coding-agent/src/ui/shell/transcript.tsx, packages/coding-agent/test/ui/transcript/messages/assistant-message.test.tsx"
-    ],
+    "action": "keep",
+    "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
