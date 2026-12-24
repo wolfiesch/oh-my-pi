@@ -553,13 +553,13 @@
    "needs": [],
    "base": "5d4b1ddf1fbf444826eb6695e5c97cbcbed4f18c",
    "body": "bodies/wrapped-mp4.md",
-   "state": "open",
+   "state": "closed",
    "pr": 23270,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/wrapped-video",
    "host": "host-000a96",
    "added": "2026-12-17T11:45:03Z",
-   "updated": "2026-12-17T22:27:15Z",
+   "updated": "2026-12-24T07:19:58Z",
    "note": "",
    "built": [
     {
@@ -1039,13 +1039,13 @@
    "needs": [],
    "base": "d5fb5b0c120f5d7b48931a57b365c9b08bc2b2e3",
    "body": "bodies/context-wire-tools.md",
-   "state": "open",
+   "state": "merged",
    "pr": 23321,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/context-wire-tools",
    "host": "host-000a96",
    "added": "2026-12-18T04:30:13Z",
-   "updated": "2026-12-18T04:35:20Z",
+   "updated": "2026-12-24T07:19:58Z",
    "note": "",
    "built": [
     {
@@ -1120,7 +1120,8 @@
     }
    ],
    "opened": "2026-12-18T04:34:23Z",
-   "readied": "2026-12-18T04:35:19Z"
+   "readied": "2026-12-18T04:35:19Z",
+   "merged_by": "pr"
   },
   {
    "id": "composer-prediction-choices-vanish-when",
@@ -1469,7 +1470,7 @@
    "branch": "wolfiesch/xlsx-cell-columns",
    "title": "fix(coding-agent): kept xlsx values under their column when a row has blank cells",
    "area": "other",
-   "priority": null,
+   "priority": "P2",
    "needs": [],
    "base": "1559cae582e9a6247fbe22de161d9eee3f406086",
    "body": "bodies/xlsx-cell-columns.md",
@@ -1479,7 +1480,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/xlsx-cell-columns",
    "host": "host-000a96",
    "added": "2026-12-22T03:20:38Z",
-   "updated": "2026-12-22T03:24:15Z",
+   "updated": "2026-12-24T07:19:58Z",
    "note": "",
    "built": [
     {
@@ -1585,13 +1586,13 @@
    "needs": [],
    "base": "1559cae582e9a6247fbe22de161d9eee3f406086",
    "body": "bodies/pptx-slide-notes.md",
-   "state": "open",
+   "state": "merged",
    "pr": 23856,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/pptx-slide-notes",
    "host": "host-000a96",
    "added": "2026-12-22T03:21:15Z",
-   "updated": "2026-12-22T03:25:09Z",
+   "updated": "2026-12-24T07:19:58Z",
    "note": "",
    "built": [
     {
@@ -1686,7 +1687,8 @@
     }
    ],
    "opened": "2026-12-22T03:24:46Z",
-   "readied": "2026-12-22T03:25:09Z"
+   "readied": "2026-12-22T03:25:09Z",
+   "merged_by": "pr"
   },
   {
    "id": "composer-prediction-model",
@@ -1808,7 +1810,7 @@
    "branch": "wolfiesch/auth-busy-block",
    "title": "fix(ai): keep a locked store from blocking an account",
    "area": "other",
-   "priority": null,
+   "priority": "P1",
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/auth-busy-block.md",
@@ -1818,7 +1820,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/auth-busy-block",
    "host": "host-000a96",
    "added": "2026-12-23T20:40:46Z",
-   "updated": "2026-12-24T06:17:05Z",
+   "updated": "2026-12-24T07:19:58Z",
    "note": "",
    "advanced": "2026-12-24T06:17:05Z",
    "opened": "2026-12-23T20:52:39Z",
@@ -1829,7 +1831,7 @@
    "branch": "wolfiesch/run-watch-pending-jobs",
    "title": "fix(coding-agent): wait for unfinished jobs of a passed run",
    "area": "other",
-   "priority": null,
+   "priority": "P1",
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/run-watch-pending-jobs.md",
@@ -1839,7 +1841,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/run-watch-pending-jobs",
    "host": "host-000a96",
    "added": "2026-12-23T20:42:33Z",
-   "updated": "2026-12-24T06:17:05Z",
+   "updated": "2026-12-24T07:19:58Z",
    "note": "",
    "advanced": "2026-12-24T06:17:05Z",
    "built": [
@@ -1952,7 +1954,7 @@
    "branch": "wolfiesch/checkpoint-rewind-vibe",
    "title": "fix(coding-agent): stop asking for a rewind vibe mode cannot run",
    "area": "other",
-   "priority": null,
+   "priority": "P0",
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/checkpoint-rewind-vibe.md",
@@ -1962,7 +1964,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/checkpoint-rewind-vibe",
    "host": "host-000a96",
    "added": "2026-12-23T21:43:48Z",
-   "updated": "2026-12-24T06:17:05Z",
+   "updated": "2026-12-24T07:19:58Z",
    "note": "",
    "built": [
     {
