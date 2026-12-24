@@ -2677,7 +2677,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/isolated-handlers",
    "host": "host-000a96",
    "added": "2026-12-24T21:38:49Z",
-   "updated": "2026-12-24T21:46:55Z",
+   "updated": "2026-12-24T21:48:44Z",
    "note": "",
    "p2_decision": "Should the extension API have pi.onIsolated, an opt-in way to run a tool_call handler in its own process?",
    "p2_approved": "2026-12-24T21:38:49Z",
@@ -2833,7 +2833,8 @@
      "tree": "861684edbba8ec2a97d44ba41c0e672201d2b442"
     }
    ],
-   "opened": "2026-12-24T21:46:55Z"
+   "opened": "2026-12-24T21:46:55Z",
+   "readied": "2026-12-24T21:48:43Z"
   }
  ],
  "plan": {
