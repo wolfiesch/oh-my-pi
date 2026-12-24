@@ -1,10 +1,10 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 07:37Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 09:23Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-24 07:20Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 16; merged 11, closed 3
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 16, queued since the last plan 1; merged 11, closed 3
 
 ## Openable now (0)
 
@@ -28,7 +28,7 @@ none
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
-| [#22973](https://github.com/can1357/oh-my-pi/pull/22973) | lazy-native-folds | fix(coding-agent,tui): defer hidden tool bodies and shell visualizations in Tern | other | P2 | 8d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lazy-native-folds) |
+| [#22973](https://github.com/can1357/oh-my-pi/pull/22973) | lazy-native-folds | fix(coding-agent,tui): defer hidden tool bodies and shell visualizations in Tern | other | P2 | 9d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lazy-native-folds) |
 | [#22991](https://github.com/can1357/oh-my-pi/pull/22991) | native-step-groups | feat(coding-agent): group tool calls into collapsible steps in Tern | other | P2 | 8d | rebase | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/native-step-groups) |
 | [#23033](https://github.com/can1357/oh-my-pi/pull/23033) | rewind-block-lifetime | fix(coding-agent): release discarded transcript rows after rewind | other | P1 | 8d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/rewind-block-lifetime) |
 | [#23095](https://github.com/can1357/oh-my-pi/pull/23095) | cold-history-readers | fix(coding-agent): keep compacted history offloaded during read-only session scans | other | P1 | 8d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/cold-history-readers) |
@@ -39,8 +39,14 @@ none
 | [#23342](https://github.com/can1357/oh-my-pi/pull/23342) | prediction-cycle | feat(coding-agent,tui): preview matching composer predictions before insertion | composer | P2 | 5d | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-cycle) |
 | [#23482](https://github.com/can1357/oh-my-pi/pull/23482) | composer-prediction-choices-vanish-when | fix(coding-agent): kept composer predictions through turns the user did not start | coding-agent | P2 | 4d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-choices-vanish-when) |
 | [#23855](https://github.com/can1357/oh-my-pi/pull/23855) | xlsx-cell-columns | fix(coding-agent): kept xlsx values under their column when a row has blank cells | other | P2 | 2d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/xlsx-cell-columns) |
-| [#24030](https://github.com/can1357/oh-my-pi/pull/24030) | composer-prediction-model | feat(coding-agent): allow a separate model for composer predictions | other | P2 | 18h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-model) |
-| [#24068](https://github.com/can1357/oh-my-pi/pull/24068) | auth-busy-block | fix(ai): keep a locked store from blocking an account | other | P1 | 10h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/auth-busy-block) |
-| [#24069](https://github.com/can1357/oh-my-pi/pull/24069) | run-watch-pending-jobs | fix(coding-agent): wait for unfinished jobs of a passed run | other | P1 | 10h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/run-watch-pending-jobs) |
-| [#24077](https://github.com/can1357/oh-my-pi/pull/24077) | checkpoint-rewind-vibe | fix(coding-agent): stop asking for a rewind vibe mode cannot run | other | P0 | 9h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/checkpoint-rewind-vibe) |
-| [#24173](https://github.com/can1357/oh-my-pi/pull/24173) | lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
+| [#24030](https://github.com/can1357/oh-my-pi/pull/24030) | composer-prediction-model | feat(coding-agent): allow a separate model for composer predictions | other | P2 | 20h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-model) |
+| [#24068](https://github.com/can1357/oh-my-pi/pull/24068) | auth-busy-block | fix(ai): keep a locked store from blocking an account | other | P1 | 12h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/auth-busy-block) |
+| [#24069](https://github.com/can1357/oh-my-pi/pull/24069) | run-watch-pending-jobs | fix(coding-agent): wait for unfinished jobs of a passed run | other | P1 | 12h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/run-watch-pending-jobs) |
+| [#24077](https://github.com/can1357/oh-my-pi/pull/24077) | checkpoint-rewind-vibe | fix(coding-agent): stop asking for a rewind vibe mode cannot run | other | P0 | 11h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/checkpoint-rewind-vibe) |
+| [#24173](https://github.com/can1357/oh-my-pi/pull/24173) | lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other |  | 2h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
+
+## Queued since the last plan (1)
+
+| id | title | area | priority | age | branch |
+|---|---|---|---|---|---|
+| history-rejects-a-dash-turn | fix(coding-agent): accept a dash in history and session turn ranges | other |  | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-rejects-a-dash-turn) |

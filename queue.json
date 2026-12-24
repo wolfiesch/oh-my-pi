@@ -2213,6 +2213,24 @@
    ],
    "opened": "2026-12-24T07:36:20Z",
    "readied": "2026-12-24T07:37:09Z"
+  },
+  {
+   "id": "history-rejects-a-dash-turn",
+   "branch": "wolfiesch/history-rejects-a-dash-turn",
+   "title": "fix(coding-agent): accept a dash in history and session turn ranges",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
+   "body": "bodies/history-rejects-a-dash-turn.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/history-rejects-a-dash-turn",
+   "host": "host-000a96",
+   "added": "2026-12-24T09:23:09Z",
+   "updated": "2026-12-24T09:23:09Z",
+   "note": ""
   }
  ],
  "plan": {
