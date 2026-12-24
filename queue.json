@@ -2102,7 +2102,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T06:33:43.549457Z",
+  "at": "2026-12-24T07:20:34.926132Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -2353,6 +2353,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-18T03:33:10Z"
+   },
+   {
+    "id": "lease-reenroll-async",
+    "label": "lease-reenroll-async",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent): stopped idle sessions freezing while the daemon restarts",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-24T07:20:16Z"
    },
    {
     "id": "history-strict-query-options",
