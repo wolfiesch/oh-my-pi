@@ -1814,17 +1814,18 @@
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/auth-busy-block.md",
-   "state": "open",
+   "state": "merged",
    "pr": 24068,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/auth-busy-block",
    "host": "host-000a96",
    "added": "2026-12-23T20:40:46Z",
-   "updated": "2026-12-24T07:19:58Z",
+   "updated": "2026-12-24T21:33:42Z",
    "note": "",
    "advanced": "2026-12-24T06:17:05Z",
    "opened": "2026-12-23T20:52:39Z",
-   "readied": "2026-12-23T20:53:36Z"
+   "readied": "2026-12-23T20:53:36Z",
+   "merged_by": "pr"
   },
   {
    "id": "run-watch-pending-jobs",
@@ -2087,7 +2088,7 @@
    "branch": "wolfiesch/lease-reenroll-async",
    "title": "fix(coding-agent): stopped idle sessions freezing while the daemon restarts",
    "area": "other",
-   "priority": null,
+   "priority": "P1",
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/lease-reenroll-async.md",
@@ -2097,7 +2098,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/lease-reenroll-async",
    "host": "host-000a96",
    "added": "2026-12-24T07:20:16Z",
-   "updated": "2026-12-24T07:37:10Z",
+   "updated": "2026-12-24T21:33:42Z",
    "note": "",
    "built": [
     {
@@ -2219,7 +2220,7 @@
    "branch": "wolfiesch/history-rejects-a-dash-turn",
    "title": "fix(coding-agent): accept a dash in history and session turn ranges",
    "area": "other",
-   "priority": null,
+   "priority": "P1",
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/history-rejects-a-dash-turn.md",
@@ -2229,7 +2230,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/history-rejects-a-dash-turn",
    "host": "host-000a96",
    "added": "2026-12-24T09:23:09Z",
-   "updated": "2026-12-24T09:29:49Z",
+   "updated": "2026-12-24T21:33:42Z",
    "note": "",
    "built": [
     {
@@ -2514,7 +2515,7 @@
    "branch": "wolfiesch/tern-session-link-chip",
    "title": "feat(coding-agent): show pasted Tern session links as chips",
    "area": "composer",
-   "priority": null,
+   "priority": "P2",
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/tern-session-link-chip.md",
@@ -2524,7 +2525,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/tern-session-link-chip",
    "host": "host-000a96",
    "added": "2026-12-24T10:28:25Z",
-   "updated": "2026-12-24T10:58:08Z",
+   "updated": "2026-12-24T21:33:42Z",
    "note": "",
    "built": [
     {
