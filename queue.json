@@ -2097,7 +2097,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/lease-reenroll-async",
    "host": "host-000a96",
    "added": "2026-12-24T07:20:16Z",
-   "updated": "2026-12-24T07:36:20Z",
+   "updated": "2026-12-24T07:37:10Z",
    "note": "",
    "built": [
     {
@@ -2211,7 +2211,8 @@
      "tree": "76b7351b2bc25681e8d3b85086b2dee693a566f6"
     }
    ],
-   "opened": "2026-12-24T07:36:20Z"
+   "opened": "2026-12-24T07:36:20Z",
+   "readied": "2026-12-24T07:37:09Z"
   }
  ],
  "plan": {
