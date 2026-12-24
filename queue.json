@@ -2378,7 +2378,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T09:46:51.855005Z",
+  "at": "2026-12-24T09:51:32.572546Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -2685,6 +2685,23 @@
     ],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
+   },
+   {
+    "id": "message-aside-key",
+    "label": "message-aside-key",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "feat(coding-agent): add a key that sends one message as an aside",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-24T09:51:15Z"
    }
   ],
   "drafts": [
