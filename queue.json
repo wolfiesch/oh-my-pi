@@ -2661,6 +2661,26 @@
    ],
    "opened": "2026-12-24T10:34:17Z",
    "readied": "2026-12-24T10:34:59Z"
+  },
+  {
+   "id": "isolated-handlers",
+   "branch": "wolfiesch/isolated-handlers",
+   "title": "feat(coding-agent): run a tool_call handler in its own process with pi.onIsolated",
+   "area": "coding-agent",
+   "priority": "P2",
+   "needs": [],
+   "base": "092a62cb60df722cfd403a49b7bf2370d4dee1cf",
+   "body": "bodies/isolated-handlers.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/isolated-handlers",
+   "host": "host-000a96",
+   "added": "2026-12-24T21:38:49Z",
+   "updated": "2026-12-24T21:38:49Z",
+   "note": "",
+   "p2_decision": "Should the extension API have pi.onIsolated, an opt-in way to run a tool_call handler in its own process?",
+   "p2_approved": "2026-12-24T21:38:49Z"
   }
  ],
  "plan": {
