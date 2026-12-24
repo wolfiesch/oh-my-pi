@@ -2365,13 +2365,13 @@
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/message-aside-key.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24191,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/message-aside-key",
    "host": "host-000a96",
    "added": "2026-12-24T09:51:15Z",
-   "updated": "2026-12-24T09:59:23Z",
+   "updated": "2026-12-24T10:00:31Z",
    "note": "",
    "p2_decision": "Add app.message.aside, an unbound keybinding that sends one message as an aside whatever steeringTarget is",
    "p2_approved": "2026-12-24T09:51:15Z",
@@ -2506,7 +2506,8 @@
      "host": "host-000a96",
      "tree": "472cf75f24fdd70dc6730a809e7da5ffd0c4bd89"
     }
-   ]
+   ],
+   "opened": "2026-12-24T10:00:31Z"
   }
  ],
  "plan": {
