@@ -2091,13 +2091,13 @@
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/lease-reenroll-async.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24173,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/lease-reenroll-async",
    "host": "host-000a96",
    "added": "2026-12-24T07:20:16Z",
-   "updated": "2026-12-24T07:35:09Z",
+   "updated": "2026-12-24T07:36:20Z",
    "note": "",
    "built": [
     {
@@ -2210,7 +2210,8 @@
      "host": "host-000a96",
      "tree": "76b7351b2bc25681e8d3b85086b2dee693a566f6"
     }
-   ]
+   ],
+   "opened": "2026-12-24T07:36:20Z"
   }
  ],
  "plan": {

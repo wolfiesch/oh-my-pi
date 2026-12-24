@@ -1,16 +1,14 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 07:35Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-24 07:36Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-24 07:20Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 1, conflict-held 1, stacked 0, held 0, open PRs 15; merged 11, closed 3
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 16; merged 11, closed 3
 
-## Openable now (1)
+## Openable now (0)
 
-| id | title | area | priority | age | plan | branch |
-|---|---|---|---|---|---|---|
-| lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
+none
 
 ## Conflict-held (1)
 
@@ -26,7 +24,7 @@ none
 
 none
 
-## Open PRs (15)
+## Open PRs (16)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -45,3 +43,4 @@ none
 | [#24068](https://github.com/can1357/oh-my-pi/pull/24068) | auth-busy-block | fix(ai): keep a locked store from blocking an account | other | P1 | 10h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/auth-busy-block) |
 | [#24069](https://github.com/can1357/oh-my-pi/pull/24069) | run-watch-pending-jobs | fix(coding-agent): wait for unfinished jobs of a passed run | other | P1 | 10h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/run-watch-pending-jobs) |
 | [#24077](https://github.com/can1357/oh-my-pi/pull/24077) | checkpoint-rewind-vibe | fix(coding-agent): stop asking for a rewind vibe mode cannot run | other | P0 | 9h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/checkpoint-rewind-vibe) |
+| [#24173](https://github.com/can1357/oh-my-pi/pull/24173) | lease-reenroll-async | fix(coding-agent): stopped idle sessions freezing while the daemon restarts | other |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/lease-reenroll-async) |
