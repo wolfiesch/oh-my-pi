@@ -2518,13 +2518,13 @@
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/tern-session-link-chip.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24198,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/tern-session-link-chip",
    "host": "host-000a96",
    "added": "2026-12-24T10:28:25Z",
-   "updated": "2026-12-24T10:33:21Z",
+   "updated": "2026-12-24T10:34:17Z",
    "note": "",
    "built": [
     {
@@ -2657,7 +2657,8 @@
      "host": "host-000a96",
      "tree": "6650d097b0b90da196a9b6150e493fea362f4560"
     }
-   ]
+   ],
+   "opened": "2026-12-24T10:34:17Z"
   }
  ],
  "plan": {
