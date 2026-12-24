@@ -2223,13 +2223,13 @@
    "needs": [],
    "base": "b5d5c0788df0edc83b960a1765eae2158de9b53e",
    "body": "bodies/history-rejects-a-dash-turn.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24187,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/history-rejects-a-dash-turn",
    "host": "host-000a96",
    "added": "2026-12-24T09:23:09Z",
-   "updated": "2026-12-24T09:28:06Z",
+   "updated": "2026-12-24T09:29:14Z",
    "note": "",
    "built": [
     {
@@ -2352,7 +2352,8 @@
      "host": "host-000a96",
      "tree": "fe00bcf90eb535fe3c4c524994a97eaa9960b945"
     }
-   ]
+   ],
+   "opened": "2026-12-24T09:29:14Z"
   }
  ],
  "plan": {
