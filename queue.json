@@ -2838,7 +2838,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-24T21:39:04.860178Z",
+  "at": "2026-12-25T06:05:07.276707Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -2856,10 +2856,8 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): allow a separate model for composer predictions",
-    "action": "rebase",
-    "reasons": [
-     "conflicts with main in packages/coding-agent/src/session/agent-session.ts"
-    ],
+    "action": "keep",
+    "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
@@ -3124,20 +3122,20 @@
    },
    {
     "id": "isolated-handlers",
-    "label": "isolated-handlers",
-    "number": null,
-    "state": "queued",
+    "label": "#24283",
+    "number": 24283,
+    "state": "open",
     "area": "coding-agent",
-    "priority": "P2",
+    "priority": "P3",
     "title": "feat(coding-agent): run a tool_call handler in its own process with pi.onIsolated",
-    "action": "open",
+    "action": "keep",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-24T21:38:49Z"
+    "created": "2026-12-24T21:46:54Z"
    },
    {
     "id": "history-strict-query-options",
