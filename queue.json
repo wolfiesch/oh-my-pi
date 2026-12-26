@@ -3139,5 +3139,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "auto-learn-s-standing-guidance",
+  "token": "21d50d7889964340a6136343a4b86370",
+  "host": "host-000a96",
+  "at": "2026-12-26T05:03:29Z"
  }
 }
