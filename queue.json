@@ -2851,7 +2851,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/auto-learn-s-standing-guidance",
    "host": "host-000a96",
    "added": "2026-12-26T05:02:27Z",
-   "updated": "2026-12-26T05:08:06Z",
+   "updated": "2026-12-26T05:08:44Z",
    "note": "",
    "p2_decision": "Should Auto-Learn's standing guidance allow edits to user-authored skills when the user asks for them?",
    "p2_approved": "2026-12-26T05:02:27Z",
@@ -2987,7 +2987,8 @@
      "tree": "ec3dd4f0b472afeefbf96120057865bc78ebb446"
     }
    ],
-   "opened": "2026-12-26T05:08:06Z"
+   "opened": "2026-12-26T05:08:06Z",
+   "readied": "2026-12-26T05:08:43Z"
   }
  ],
  "plan": {
