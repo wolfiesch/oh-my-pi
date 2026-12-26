@@ -2835,6 +2835,26 @@
    ],
    "opened": "2026-12-24T21:46:55Z",
    "readied": "2026-12-24T21:48:43Z"
+  },
+  {
+   "id": "auto-learn-s-standing-guidance",
+   "branch": "wolfiesch/auto-learn-s-standing-guidance",
+   "title": "fix(coding-agent): let the agent edit your own skills when you ask, with Auto-Learn on",
+   "area": "other",
+   "priority": "P2",
+   "needs": [],
+   "base": "af39403e89fc21250eee47f11e692aab788a7b06",
+   "body": "bodies/auto-learn-s-standing-guidance.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/auto-learn-s-standing-guidance",
+   "host": "host-000a96",
+   "added": "2026-12-26T05:02:27Z",
+   "updated": "2026-12-26T05:02:27Z",
+   "note": "",
+   "p2_decision": "Should Auto-Learn's standing guidance allow edits to user-authored skills when the user asks for them?",
+   "p2_approved": "2026-12-26T05:02:27Z"
   }
  ],
  "plan": {
