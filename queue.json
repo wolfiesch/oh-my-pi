@@ -3007,7 +3007,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/mnemopi-exclude-directories",
    "host": "host-000a96",
    "added": "2026-12-26T11:03:00Z",
-   "updated": "2026-12-26T11:11:13Z",
+   "updated": "2026-12-26T11:12:09Z",
    "note": "",
    "p2_decision": "Offer an opt-in directory list that disables Mnemopi before it opens a bank for a workspace.",
    "p2_approved": "2026-12-26T11:03:00Z",
@@ -3153,7 +3153,8 @@
      "tree": "a09f5c8c642647cadda300e9ef2ec999b7626e9b"
     }
    ],
-   "opened": "2026-12-26T11:11:13Z"
+   "opened": "2026-12-26T11:11:13Z",
+   "readied": "2026-12-26T11:12:07Z"
   }
  ],
  "plan": {
