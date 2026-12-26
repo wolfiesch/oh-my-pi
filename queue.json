@@ -2991,6 +2991,26 @@
    ],
    "opened": "2026-12-26T05:08:06Z",
    "readied": "2026-12-26T05:08:43Z"
+  },
+  {
+   "id": "mnemopi-exclude-directories",
+   "branch": "wolfiesch/mnemopi-exclude-directories",
+   "title": "feat(coding-agent): skip Mnemopi in excluded working directories",
+   "area": "memory",
+   "priority": "P2",
+   "needs": [],
+   "base": "72e2ad2d61ca198791e7159b9815c37d46a2edac",
+   "body": "bodies/mnemopi-exclude-directories.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/mnemopi-exclude-directories",
+   "host": "host-000a96",
+   "added": "2026-12-26T11:03:00Z",
+   "updated": "2026-12-26T11:03:00Z",
+   "note": "",
+   "p2_decision": "Offer an opt-in directory list that disables Mnemopi before it opens a bank for a workspace.",
+   "p2_approved": "2026-12-26T11:03:00Z"
   }
  ],
  "plan": {
