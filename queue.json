@@ -2992,7 +2992,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-26T05:02:35.473301Z",
+  "at": "2026-12-26T10:22:31.746562Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -3173,6 +3173,23 @@
     "created": "2026-12-22T03:23:49Z"
    },
    {
+    "id": "auto-learn-s-standing-guidance",
+    "label": "#24490",
+    "number": 24490,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "fix(coding-agent): let the agent edit your own skills when you ask, with Auto-Learn on",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-26T05:08:05Z"
+   },
+   {
     "id": "native-step-groups",
     "label": "#22991",
     "number": 22991,
@@ -3222,23 +3239,6 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-24T10:34:16Z"
-   },
-   {
-    "id": "auto-learn-s-standing-guidance",
-    "label": "auto-learn-s-standing-guidance",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": "P2",
-    "title": "fix(coding-agent): let the agent edit your own skills when you ask, with Auto-Learn on",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-26T05:02:27Z"
    },
    {
     "id": "history-strict-query-options",
