@@ -2858,7 +2858,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-25T06:05:07.276707Z",
+  "at": "2026-12-26T05:02:35.473301Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -2884,23 +2884,6 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-23T12:55:56Z"
-   },
-   {
-    "id": "checkpoint-rewind-vibe",
-    "label": "#24077",
-    "number": 24077,
-    "state": "open",
-    "area": "other",
-    "priority": "P0",
-    "title": "fix(coding-agent): stop asking for a rewind vibe mode cannot run",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-23T21:50:47Z"
    },
    {
     "id": "rewind-block-lifetime",
@@ -2969,23 +2952,6 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-23T20:56:22Z"
-   },
-   {
-    "id": "lease-reenroll-async",
-    "label": "#24173",
-    "number": 24173,
-    "state": "open",
-    "area": "other",
-    "priority": "P1",
-    "title": "fix(coding-agent): stopped idle sessions freezing while the daemon restarts",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-24T07:36:19Z"
    },
    {
     "id": "history-rejects-a-dash-turn",
@@ -3090,23 +3056,6 @@
     "created": "2026-12-15T09:50:31Z"
    },
    {
-    "id": "prewalk-threshold",
-    "label": "#23261",
-    "number": 23261,
-    "state": "open",
-    "area": "other",
-    "priority": "P2",
-    "title": "feat(coding-agent): added prewalk.autoThreshold to set auto-prewalk's judge bar",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-17T11:48:01Z"
-   },
-   {
     "id": "prediction-turn-stats",
     "label": "#23314",
     "number": 23314,
@@ -3141,21 +3090,21 @@
     "created": "2026-12-24T10:34:16Z"
    },
    {
-    "id": "isolated-handlers",
-    "label": "#24283",
-    "number": 24283,
-    "state": "open",
-    "area": "coding-agent",
-    "priority": "P3",
-    "title": "feat(coding-agent): run a tool_call handler in its own process with pi.onIsolated",
-    "action": "keep",
+    "id": "auto-learn-s-standing-guidance",
+    "label": "auto-learn-s-standing-guidance",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": "P2",
+    "title": "fix(coding-agent): let the agent edit your own skills when you ask, with Auto-Learn on",
+    "action": "open",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-24T21:46:54Z"
+    "created": "2026-12-26T05:02:27Z"
    },
    {
     "id": "history-strict-query-options",
@@ -3180,12 +3129,7 @@
     "created": "2026-12-10T12:13:07Z"
    }
   ],
-  "drafts": [
-   {
-    "label": "#23342",
-    "created": "2026-12-18T12:31:59Z"
-   }
-  ]
+  "drafts": []
  },
  "rust_checks": {
   "8d0bb7ebd31f97a3abba902b4175a798001e7215": {
