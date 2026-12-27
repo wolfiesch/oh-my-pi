@@ -3165,13 +3165,13 @@
    "needs": [],
    "base": "a5437f9f4403f4ea4347352bea1a2b22e7a82cd5",
    "body": "bodies/open-ended-verification.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24604,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/open-ended-verification",
    "host": "host-000a96",
    "added": "2026-12-27T02:46:27Z",
-   "updated": "2026-12-27T02:49:53Z",
+   "updated": "2026-12-27T02:50:51Z",
    "note": "",
    "p2_decision": "Should the default prompt ask for another useful step within scope when the user explicitly requests continued work?",
    "p2_approved": "2026-12-27T02:46:27Z",
@@ -3326,7 +3326,8 @@
      "host": "host-000a96",
      "tree": "e91a4b97747f1bd169ca038dbca1e52937dd3ad0"
     }
-   ]
+   ],
+   "opened": "2026-12-27T02:50:51Z"
   }
  ],
  "plan": {
