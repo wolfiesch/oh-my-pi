@@ -3155,6 +3155,26 @@
    ],
    "opened": "2026-12-26T11:11:13Z",
    "readied": "2026-12-26T11:12:07Z"
+  },
+  {
+   "id": "open-ended-verification",
+   "branch": "wolfiesch/open-ended-verification",
+   "title": "fix(coding-agent): distinguish a starting point from a stopping point on continued work",
+   "area": "other",
+   "priority": "P2",
+   "needs": [],
+   "base": "a5437f9f4403f4ea4347352bea1a2b22e7a82cd5",
+   "body": "bodies/open-ended-verification.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/open-ended-verification",
+   "host": "host-000a96",
+   "added": "2026-12-27T02:46:27Z",
+   "updated": "2026-12-27T02:46:27Z",
+   "note": "",
+   "p2_decision": "Should the default prompt ask for another useful step within scope when the user explicitly requests continued work?",
+   "p2_approved": "2026-12-27T02:46:27Z"
   }
  ],
  "plan": {
