@@ -3917,7 +3917,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-27T07:04:24.300910Z",
+  "at": "2026-12-27T08:48:40.206826Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -4028,6 +4028,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-24T09:29:13Z"
+   },
+   {
+    "id": "fixed-prompt-compaction",
+    "label": "#24616",
+    "number": 24616,
+    "state": "open",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-27T07:12:08Z"
    },
    {
     "id": "lazy-native-folds",
@@ -4200,30 +4217,30 @@
     "created": "2026-12-26T11:11:12Z"
    },
    {
-    "id": "fixed-prompt-compaction",
-    "label": "fixed-prompt-compaction",
-    "number": null,
-    "state": "queued",
+    "id": "source-launcher-restart",
+    "label": "#24617",
+    "number": 24617,
+    "state": "open",
     "area": "other",
-    "priority": null,
-    "title": "fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room",
-    "action": "open",
+    "priority": "P3",
+    "title": "fix(coding-agent): restart source sessions through the launcher they started from",
+    "action": "keep",
     "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-27T06:58:43Z"
+    "created": "2026-12-27T07:16:40Z"
    },
    {
-    "id": "source-launcher-restart",
-    "label": "source-launcher-restart",
+    "id": "chromium-path-headed",
+    "label": "chromium-path-headed",
     "number": null,
     "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "fix(coding-agent): restart source sessions through the launcher they started from",
+    "area": "browser",
+    "priority": "P1",
+    "title": "fix(coding-agent): keep explicit headless Chromium launches windowless",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -4231,7 +4248,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-27T06:59:24Z"
+    "created": "2026-12-27T08:43:55Z"
    },
    {
     "id": "history-strict-query-options",
