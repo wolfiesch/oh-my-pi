@@ -3538,7 +3538,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/source-launcher-restart",
    "host": "host-000a96",
    "added": "2026-12-27T06:59:24Z",
-   "updated": "2026-12-27T07:16:42Z",
+   "updated": "2026-12-27T07:23:11Z",
    "note": "",
    "built": [
     {
@@ -3712,7 +3712,8 @@
      "tree": "2554e40a4d6512e5fabdd6736f6356fe3f5ee2c5"
     }
    ],
-   "opened": "2026-12-27T07:16:42Z"
+   "opened": "2026-12-27T07:16:42Z",
+   "readied": "2026-12-27T07:23:11Z"
   }
  ],
  "plan": {
