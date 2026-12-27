@@ -231,6 +231,73 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("browser operation cancellation", () => {
 		});
 	}, 45_000);
 
+	it("keeps the snapshot when a path scan loses its context before the loader changes", async () => {
+		await withWorker(async worker => {
+			const setup = await worker.run(
+				"setup",
+				`await page.setContent('<section aria-label="Cart"><button>Save</button><button>Save</button></section>');`,
+			);
+			if (!setup.ok) throw new Error(setup.error.message);
+			const realm = worker.page.mainFrame().isolatedRealm();
+			const evaluate = vi.spyOn(realm, "evaluate");
+			const observe = `return (await tab.observe()).elements.filter(e => e.name === "Save").map(e => e.path ?? null);`;
+			try {
+				evaluate.mockRejectedValueOnce(
+					new Error("Execution context was destroyed, most likely because of a navigation."),
+				);
+				const raced = await worker.run("raced", observe);
+				if (!raced.ok) throw new Error(raced.error.message);
+				expect(raced.payload.returnValue).toEqual([null, null]);
+
+				evaluate.mockRejectedValueOnce(new Error("Unexpected scan failure"));
+				const failed = await worker.run("failed", observe);
+				expect(failed.ok).toBe(false);
+				if (!failed.ok) expect(failed.error.message).toContain("Unexpected scan failure");
+			} finally {
+				evaluate.mockRestore();
+			}
+		});
+	}, 45_000);
+
+	it("stops path resolution at a blocked first node and releases its late handle", async () => {
+		await withWorker(async worker => {
+			const setup = await worker.run(
+				"setup",
+				`await page.setContent("<button>Save</button><button>Save</button>");`,
+			);
+			if (!setup.ok) throw new Error(setup.error.message);
+			const realm = worker.page.mainFrame().isolatedRealm();
+			const adopt = realm.adoptBackendNode.bind(realm);
+			const entered = Promise.withResolvers<void>();
+			const release = Promise.withResolvers<void>();
+			const disposed = Promise.withResolvers<void>();
+			const resolutions = vi.spyOn(realm, "adoptBackendNode").mockImplementation(async id => {
+				const handle = await adopt(id);
+				const dispose = handle.dispose.bind(handle);
+				vi.spyOn(handle, "dispose").mockImplementation(async () => {
+					await dispose();
+					disposed.resolve();
+				});
+				entered.resolve();
+				await release.promise;
+				return handle;
+			});
+			try {
+				const observing = worker.run("paths", "await tab.observe();");
+				const early = await Promise.race([entered.promise, observing]);
+				if (early) throw new Error(early.ok ? "Observation skipped path resolution" : early.error.message);
+				worker.receive({ type: "abort", id: "paths" });
+				expect((await observing).ok).toBe(false);
+				release.resolve();
+				await disposed.promise;
+				expect(resolutions).toHaveBeenCalledTimes(1);
+			} finally {
+				release.resolve();
+				resolutions.mockRestore();
+			}
+		});
+	}, 45_000);
+
 	it("rejects a raced helper when its own deadline aborts", async () => {
 		const started = Promise.withResolvers<void>();
 		const late = Promise.withResolvers<void>();

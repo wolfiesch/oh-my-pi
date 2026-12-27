@@ -227,7 +227,7 @@ export async function actInTab(
 		await call([
 			{
 				method: "evaluate",
-				args: [`(${pageMenuScan})(null, ${HIDDEN_MENU_ITEMS}, ${JSON.stringify(MENU_TAG_ATTRIBUTE)})`],
+				args: [`(${pageMenuScan})(${JSON.stringify({ limit: HIDDEN_MENU_ITEMS, attribute: MENU_TAG_ATTRIBUTE })})`],
 			},
 		]),
 	);

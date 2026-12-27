@@ -289,7 +289,7 @@ import {
 	waitForMainFrameDocument,
 } from "./navigation";
 
-import { MENU_TAG_ATTRIBUTE, pageMenuScan } from "./menu-path";
+import { pageMenuScan } from "./menu-path";
 import { MENU_SEPARATOR } from "../act/candidates";
 import { type HiddenFrame, isHiddenFrame } from "./relay/protocol";
 import { cloneSafe, describeThrown, RunOutput } from "./run-output";
@@ -405,6 +405,8 @@ const HANDLE_ACTION_INVALIDATION_TIMEOUT_MS = 500;
 const FRAME_SNAPSHOT_TIMEOUT_MS = 5_000;
 /** Most observed elements one `tab.observe()` resolves to read a `path`. */
 const OBSERVE_PATH_LIMIT = 100;
+/** Bound concurrent node resolutions and live handles, even when every node has gone away. */
+const OBSERVE_PATH_BATCH = 10;
 /** Bound on Puppeteer exposing a page Chromium still has; the supervisor's init budget caps the whole attach anyway. */
 const ATTACHED_TARGET_EXPOSE_TIMEOUT_MS = 5_000;
 /** Bound on counting a timed-out selector's matches for its error message. */
@@ -1797,7 +1799,7 @@ function isObservedDocumentGone(element: ObservedElement): boolean {
 	return element.frame._loaderId !== element.loaderId;
 }
 
-async function disposeActionHandle(handle: ElementHandle | undefined, signal?: AbortSignal): Promise<void> {
+async function disposeActionHandle(handle: JSHandle | null | undefined, signal?: AbortSignal): Promise<void> {
 	if (!handle) return;
 	if (signal?.aborted) void handle.dispose().catch(() => undefined);
 	else await handle.dispose().catch(() => undefined);
@@ -4337,19 +4339,57 @@ export class WorkerCore {
 			counts.set(key, (counts.get(key) ?? 0) + 1);
 		}
 		let resolved = 0;
-		for (const entry of entries) {
-			if (resolved >= OBSERVE_PATH_LIMIT) break;
-			const name = entry.name;
-			if (!name || ((counts.get(`${entry.role}\n${name}`) ?? 0) < 2 && !inMenu.has(entry.id))) continue;
-			const observed = this.#observedElements.get(entry.id);
-			const handle = observed ? await resolveObservedElement(observed, signal) : null;
-			if (!handle) continue;
-			resolved++;
+		let cursor = 0;
+		while (cursor < entries.length && resolved < OBSERVE_PATH_LIMIT) {
+			throwIfAborted(signal);
+			const batch: { entry: ObservationEntry; observed: ObservedElement }[] = [];
+			const size = Math.min(OBSERVE_PATH_BATCH, OBSERVE_PATH_LIMIT - resolved);
+			// The snapshot walk emits each frame contiguously. Never pass a handle into another frame's realm.
+			for (; cursor < entries.length && batch.length < size; cursor++) {
+				const entry = entries[cursor]!;
+				const name = entry.name;
+				if (!name || ((counts.get(`${entry.role}\n${name}`) ?? 0) < 2 && !inMenu.has(entry.id))) continue;
+				const observed = this.#observedElements.get(entry.id);
+				if (!observed || isObservedDocumentGone(observed) || observed.frame.detached) continue;
+				if (batch.length && observed.frame !== batch[0]!.observed.frame) break;
+				batch.push({ entry, observed });
+			}
+			if (!batch.length) break;
+			const { observed } = batch[0]!;
+			const realm = observed.frame.isolatedRealm();
+			const adopt = async (target: ObservedElement) => {
+				if (signal?.aborted || isObservedDocumentGone(target) || target.frame.detached) return null;
+				try {
+					return await untilAbortedOrReleased(signal, realm.adoptBackendNode(target.backendNodeId), late =>
+						late.dispose(),
+					);
+				} catch {
+					// Settle every adoption before propagating cancellation so we can release all surviving handles.
+					return null;
+				}
+			};
+			// A stalled realm must not queue an entire batch before cancellation can stop the walk.
+			const first = await adopt(observed);
+			const nodes = await Promise.all(batch.map((target, index) => (index === 0 ? first : adopt(target.observed))));
 			try {
-				const scan = await untilAborted(signal, () => handle.evaluate(pageMenuScan, 0, MENU_TAG_ATTRIBUTE));
-				if (scan.path.length > 0) entry.path = [...scan.path, name].join(MENU_SEPARATOR);
+				throwIfAborted(signal);
+				if (!nodes.some(Boolean) || isObservedDocumentGone(observed) || observed.frame.detached) continue;
+				const { paths } = await untilAborted(signal, () => realm.evaluate(pageMenuScan, null, ...nodes));
+				if (isObservedDocumentGone(observed) || observed.frame.detached) continue;
+				for (const [index, path] of paths.entries()) {
+					if (!path) continue;
+					resolved++;
+					const { entry } = batch[index]!;
+					if (path.length) entry.path = [...path, entry.name].join(MENU_SEPARATOR);
+				}
+			} catch (error) {
+				throwIfAborted(signal);
+				// CDP can report a destroyed world before Puppeteer updates the frame's loader ID.
+				if (!isNavigatedContextError(error) && !isObservedDocumentGone(observed) && !observed.frame.detached) {
+					throw error;
+				}
 			} finally {
-				await disposeActionHandle(handle, signal);
+				await Promise.all(nodes.map(node => disposeActionHandle(node, signal)));
 			}
 		}
 	}

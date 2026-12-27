@@ -35,14 +35,18 @@ export interface HiddenMenuItem {
 	reveal: MenuOpener[];
 }
 
-/** What {@link pageMenuScan} reads: one element's ancestry, or the page's hidden menu items. */
+/** What {@link pageMenuScan} reads: the targets' ancestry, or the page's hidden menu items. */
 export interface MenuScan {
-	path: string[];
+	/** A missing target is null; a resolved target without named ancestors has an empty path. */
+	paths: (string[] | null)[];
 	items: HiddenMenuItem[];
 }
 
 /** The DOM element surface {@link pageMenuScan} uses. */
 interface PageNode {
+	readonly nodeType: number;
+	readonly isConnected: boolean;
+	readonly ownerDocument: PageNode | null;
 	readonly tagName: string;
 	readonly id: string;
 	readonly textContent: string | null;
@@ -60,12 +64,10 @@ interface PageNode {
 }
 
 /**
- * Page-side: with a `target`, its ancestry (`path`: menu items, headings and named regions above it, outermost
- * first). Without, every hidden menu item of the document (up to `limit`) that a visible menu item reveals,
- * each tagged `attribute="hN"` and its openers `attribute="tN"`; earlier tags are cleared first.
+ * Page-side: read the ancestry of each target, passed separately so Puppeteer can unwrap the handles.
+ * Only `tab.act()` supplies `tags` to instead tag hidden menu items and their openers, clearing earlier tags.
  */
-export function pageMenuScan(target: unknown, limit: number, attribute: string): MenuScan {
-	const start = target as PageNode | null;
+export function pageMenuScan(tags: { limit: number; attribute: string } | null, ...targets: unknown[]): MenuScan {
 	const page = globalThis as unknown as {
 		document: PageNode & { body: PageNode | null; getElementById(id: string): PageNode | null };
 		CSS: { escape(value: string): string };
@@ -155,8 +157,18 @@ export function pageMenuScan(target: unknown, limit: number, attribute: string):
 		}
 		return levels.reverse();
 	};
-	if (start) return { path: ancestry(start).map(level => level.text), items: [] };
+	if (!tags) {
+		const paths = targets.map(target => {
+			const node = target as PageNode | null;
+			const element = node?.nodeType === 3 ? node.parentElement : node;
+			// Puppeteer wraps connected Document and ShadowRoot nodes too. Their empty paths count toward the limit.
+			if (!element?.isConnected || (element !== doc && element.ownerDocument !== doc)) return null;
+			return ancestry(element).map(level => level.text);
+		});
+		return { paths, items: [] };
+	}
 
+	const { limit, attribute } = tags;
 	for (const tagged of doc.querySelectorAll(`[${attribute}]`)) tagged.removeAttribute(attribute);
 	const items: HiddenMenuItem[] = [];
 	const openerTags = new Map<PageNode, string>();
@@ -193,7 +205,7 @@ export function pageMenuScan(target: unknown, limit: number, attribute: string):
 			reveal,
 		});
 	}
-	return { path: [], items };
+	return { paths: [], items };
 }
 
 /** Page-side: resolve once `selector` matches a shown element, `false` after `timeoutMs`. */

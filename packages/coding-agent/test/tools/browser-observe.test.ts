@@ -104,6 +104,37 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("browser observe", () => {
 		});
 	}, 45_000);
 
+	it("keeps paths in frame order and counts only resolved nodes against the path limit", async () => {
+		const button = `<button aria-label="Save"></button>`;
+		const html = `<title>Store</title><button id="removed" aria-label="Save"></button>${button}
+			<div><template shadowrootmode="open"><section aria-label="Main"><span>Label</span>${button}</section></template></div>
+			<iframe srcdoc='<title>Store</title><section aria-label="Child"><span>Label</span>${button.repeat(95)}</section>'></iframe>
+			<script>Element.prototype.matches = () => false;</script>`;
+		const result = await runOnPage(
+			`data:text/html,${encodeURIComponent(html)}`,
+			`
+				const snapshot = page.accessibility.snapshot.bind(page.accessibility);
+				page.accessibility.snapshot = async options => {
+					const tree = await snapshot(options);
+					await page.evaluate(() => document.querySelector("#removed").remove());
+					return tree;
+				};
+				const { elements } = await tab.observe({ includeAll: true });
+				return elements.filter(e => e.name === "Save" || e.name === "Label").map(e => e.path ?? null);
+			`,
+		);
+		// Both documents, both text nodes and two live main-frame buttons use six slots. The removed node uses none.
+		expect(result).toEqual([
+			null,
+			null,
+			"Main › Label",
+			"Main › Save",
+			"Child › Label",
+			...Array(94).fill("Child › Save"),
+			null,
+		]);
+	}, 45_000);
+
 	it("reports an unresolved id stale once a link has taken the page to another site", async () => {
 		const result = (await runOnPage(
 			`http://127.0.0.1:${server.port}/first`,
