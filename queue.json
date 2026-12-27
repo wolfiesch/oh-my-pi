@@ -3171,7 +3171,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/open-ended-verification",
    "host": "host-000a96",
    "added": "2026-12-27T02:46:27Z",
-   "updated": "2026-12-27T02:50:51Z",
+   "updated": "2026-12-27T02:51:19Z",
    "note": "",
    "p2_decision": "Should the default prompt ask for another useful step within scope when the user explicitly requests continued work?",
    "p2_approved": "2026-12-27T02:46:27Z",
@@ -3327,7 +3327,8 @@
      "tree": "e91a4b97747f1bd169ca038dbca1e52937dd3ad0"
     }
    ],
-   "opened": "2026-12-27T02:50:51Z"
+   "opened": "2026-12-27T02:50:51Z",
+   "readied": "2026-12-27T02:51:19Z"
   }
  ],
  "plan": {
