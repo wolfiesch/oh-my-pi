@@ -3926,13 +3926,13 @@
    "needs": [],
    "base": "d4393b7272e75ba9c0688fbf7f6e5a2c50497a38",
    "body": "bodies/browser-perf-shots.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24648,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/browser-perf-shots",
    "host": "host-000a96",
    "added": "2026-12-27T12:12:52Z",
-   "updated": "2026-12-27T12:22:37Z",
+   "updated": "2026-12-27T12:24:08Z",
    "note": "",
    "built": [
     {
@@ -4097,7 +4097,8 @@
      "at": "2026-12-27T12:22:36Z",
      "host": "host-000a96"
     }
-   ]
+   ],
+   "opened": "2026-12-27T12:24:08Z"
   }
  ],
  "plan": {

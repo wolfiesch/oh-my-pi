@@ -1,16 +1,14 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-27 12:22Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-27 12:24Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-27 12:16Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 1, conflict-held 1, stacked 0, held 0, open PRs 19; merged 14, closed 7
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 20; merged 14, closed 7
 
-## Openable now (1)
+## Openable now (0)
 
-| id | title | area | priority | age | plan | branch |
-|---|---|---|---|---|---|---|
-| browser-perf-shots | fix(browser): keep selector screenshots working when scrolling changes what matches | browser | P1 | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/browser-perf-shots) |
+none
 
 ## Conflict-held (1)
 
@@ -26,7 +24,7 @@ none
 
 none
 
-## Open PRs (19)
+## Open PRs (20)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -49,3 +47,4 @@ none
 | [#24616](https://github.com/can1357/oh-my-pi/pull/24616) | fixed-prompt-compaction | fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room | other | P1 | 5h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/fixed-prompt-compaction) |
 | [#24617](https://github.com/can1357/oh-my-pi/pull/24617) | source-launcher-restart | fix(coding-agent): restart source sessions through the launcher they started from | other |  | 5h | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/source-launcher-restart) |
 | [#24627](https://github.com/can1357/oh-my-pi/pull/24627) | chromium-path-headed | fix(coding-agent): keep explicit headless Chromium launches windowless | browser | P1 | 3h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/chromium-path-headed) |
+| [#24648](https://github.com/can1357/oh-my-pi/pull/24648) | browser-perf-shots | fix(browser): keep selector screenshots working when scrolling changes what matches | browser | P1 | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/browser-perf-shots) |
