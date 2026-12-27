@@ -3337,7 +3337,7 @@
    "area": "other",
    "priority": null,
    "needs": [],
-   "base": "2c45c39d9690b54d5c8d622f9f8092dd89bb3174",
+   "base": "a5437f9f4403f4ea4347352bea1a2b22e7a82cd5",
    "body": "bodies/fixed-prompt-compaction.md",
    "state": "queued",
    "pr": null,
@@ -3345,8 +3345,9 @@
    "worktree": "~/Projects/oh-my-pi-wt/fixed-prompt-compaction",
    "host": "host-000a96",
    "added": "2026-12-27T06:58:43Z",
-   "updated": "2026-12-27T06:58:43Z",
-   "note": ""
+   "updated": "2026-12-27T07:00:31Z",
+   "note": "",
+   "advanced": "2026-12-27T07:00:31Z"
   },
   {
    "id": "source-launcher-restart",
