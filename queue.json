@@ -3369,7 +3369,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-27T02:48:07.681424Z",
+  "at": "2026-12-27T07:04:24.300910Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -3567,6 +3567,23 @@
     "created": "2026-12-26T05:08:05Z"
    },
    {
+    "id": "open-ended-verification",
+    "label": "#24604",
+    "number": 24604,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "fix(coding-agent): distinguish a starting point from a stopping point on continued work",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-27T02:50:50Z"
+   },
+   {
     "id": "native-step-groups",
     "label": "#22991",
     "number": 22991,
@@ -3635,13 +3652,13 @@
     "created": "2026-12-26T11:11:12Z"
    },
    {
-    "id": "open-ended-verification",
-    "label": "open-ended-verification",
+    "id": "fixed-prompt-compaction",
+    "label": "fixed-prompt-compaction",
     "number": null,
     "state": "queued",
     "area": "other",
-    "priority": "P2",
-    "title": "fix(coding-agent): distinguish a starting point from a stopping point on continued work",
+    "priority": null,
+    "title": "fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room",
     "action": "open",
     "reasons": [],
     "note": "",
@@ -3649,7 +3666,24 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-27T02:46:27Z"
+    "created": "2026-12-27T06:58:43Z"
+   },
+   {
+    "id": "source-launcher-restart",
+    "label": "source-launcher-restart",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "fix(coding-agent): restart source sessions through the launcher they started from",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-27T06:59:24Z"
    },
    {
     "id": "history-strict-query-options",
