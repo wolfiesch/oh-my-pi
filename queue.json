@@ -3932,7 +3932,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/browser-perf-shots",
    "host": "host-000a96",
    "added": "2026-12-27T12:12:52Z",
-   "updated": "2026-12-27T12:24:08Z",
+   "updated": "2026-12-27T12:24:53Z",
    "note": "",
    "built": [
     {
@@ -4098,7 +4098,8 @@
      "host": "host-000a96"
     }
    ],
-   "opened": "2026-12-27T12:24:08Z"
+   "opened": "2026-12-27T12:24:08Z",
+   "readied": "2026-12-27T12:24:53Z"
   }
  ],
  "plan": {
