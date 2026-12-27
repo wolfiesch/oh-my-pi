@@ -1,20 +1,22 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-27 12:12Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-27 12:19Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-27 12:05Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 19, queued since the last plan 1; merged 14, closed 7
+**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-27 12:16Z on host-000a96; groups below are from it, states from the manifest)
+**Counts:** openable now 1, conflict-held 1, stacked 0, held 0, open PRs 19; merged 14, closed 7
 
-## Openable now (0)
+## Openable now (1)
 
-none
+| id | title | area | priority | age | plan | branch |
+|---|---|---|---|---|---|---|
+| browser-perf-shots | fix(browser): keep selector screenshots working when scrolling changes what matches | browser | P1 | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/browser-perf-shots) |
 
 ## Conflict-held (1)
 
 | id | title | area | priority | age | blocked by | branch |
 |---|---|---|---|---|---|---|
-| history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 16d | [#24187](https://github.com/can1357/oh-my-pi/pull/24187), main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
+| history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 17d | [#24187](https://github.com/can1357/oh-my-pi/pull/24187), main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
 
 ## Stacked (0)
 
@@ -45,11 +47,5 @@ none
 | [#24525](https://github.com/can1357/oh-my-pi/pull/24525) | mnemopi-exclude-directories | feat(coding-agent): skip Mnemopi in excluded working directories | memory | P2 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/mnemopi-exclude-directories) |
 | [#24604](https://github.com/can1357/oh-my-pi/pull/24604) | open-ended-verification | fix(coding-agent): distinguish a starting point from a stopping point on continued work | other | P2 | 9h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/open-ended-verification) |
 | [#24616](https://github.com/can1357/oh-my-pi/pull/24616) | fixed-prompt-compaction | fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room | other | P1 | 5h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/fixed-prompt-compaction) |
-| [#24617](https://github.com/can1357/oh-my-pi/pull/24617) | source-launcher-restart | fix(coding-agent): restart source sessions through the launcher they started from | other |  | 4h | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/source-launcher-restart) |
+| [#24617](https://github.com/can1357/oh-my-pi/pull/24617) | source-launcher-restart | fix(coding-agent): restart source sessions through the launcher they started from | other |  | 5h | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/source-launcher-restart) |
 | [#24627](https://github.com/can1357/oh-my-pi/pull/24627) | chromium-path-headed | fix(coding-agent): keep explicit headless Chromium launches windowless | browser | P1 | 3h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/chromium-path-headed) |
-
-## Queued since the last plan (1)
-
-| id | title | area | priority | age | branch |
-|---|---|---|---|---|---|
-| browser-perf-shots | fix(browser): keep selector screenshots working when scrolling changes what matches | browser | P1 | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/browser-perf-shots) |

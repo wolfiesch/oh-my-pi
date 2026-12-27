@@ -3937,7 +3937,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-27T12:05:32.423304Z",
+  "at": "2026-12-27T12:16:09.764797Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -4252,6 +4252,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-26T11:11:12Z"
+   },
+   {
+    "id": "browser-perf-shots",
+    "label": "browser-perf-shots",
+    "number": null,
+    "state": "queued",
+    "area": "browser",
+    "priority": "P1",
+    "title": "fix(browser): keep selector screenshots working when scrolling changes what matches",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-27T12:12:52Z"
    },
    {
     "id": "history-strict-query-options",
