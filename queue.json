@@ -3645,5 +3645,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "open-ended-verification",
+  "token": "6cf12fe5de2f4c06b4af6556e33758a3",
+  "host": "host-000a96",
+  "at": "2026-12-27T02:50:08Z"
  }
 }
