@@ -4472,5 +4472,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "browser-perf-shots",
+  "token": "11e95f84e7aa426c95051a9b84aed233",
+  "host": "host-000a96",
+  "at": "2026-12-27T12:22:44Z"
  }
 }
