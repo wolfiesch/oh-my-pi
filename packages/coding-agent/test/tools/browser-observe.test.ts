@@ -34,6 +34,9 @@ const server = Bun.serve({
 			"/second": buttons(BUTTONS * 2, "second"),
 			"/cached": link("left") + buttons(BUTTONS * 2, "cached"),
 			"/left": buttons(BUTTONS, "left"),
+			"/cart": `<section aria-label="Cart"><button>Buy</button><button>Buy</button></section>`,
+			"/parent": `<iframe src="/cart"></iframe>`,
+			"/receipt": `<section aria-label="Receipt"><button>Print</button><button>Print</button></section>`,
 		};
 		const body = pages[pathname];
 		if (body === undefined) return new Response("not found", { status: 404 });
@@ -110,7 +113,7 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("browser observe", () => {
 			<div><template shadowrootmode="open"><section aria-label="Main"><span>Label</span>${button}</section></template></div>
 			<iframe srcdoc='<title>Store</title><section aria-label="Child"><span>Label</span>${button.repeat(95)}</section>'></iframe>
 			<script>Element.prototype.matches = () => false;</script>`;
-		const result = await runOnPage(
+		const result = (await runOnPage(
 			`data:text/html,${encodeURIComponent(html)}`,
 			`
 				const snapshot = page.accessibility.snapshot.bind(page.accessibility);
@@ -119,12 +122,25 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("browser observe", () => {
 					await page.evaluate(() => document.querySelector("#removed").remove());
 					return tree;
 				};
-				const { elements } = await tab.observe({ includeAll: true });
-				return elements.filter(e => e.name === "Save" || e.name === "Label").map(e => e.path ?? null);
+				const client = page.mainFrame().client;
+				const send = client.send;
+				let calls = 0;
+				client.send = function(method, ...args) {
+					if (method === "Runtime.callFunctionOn") calls++;
+					return send.call(this, method, ...args);
+				};
+				try {
+					const { elements } = await tab.observe({ includeAll: true });
+					return { calls, paths: elements.filter(e => e.name === "Save" || e.name === "Label").map(e => e.path ?? null) };
+				} finally {
+					client.send = send;
+				}
 			`,
-		);
+		)) as { calls: number; paths: (string | null)[] };
+		// Allow auxiliary evaluations but not a round trip per repeated label.
+		expect(result.calls).toBeLessThan(25);
 		// Both documents, both text nodes and two live main-frame buttons use six slots. The removed node uses none.
-		expect(result).toEqual([
+		expect(result.paths).toEqual([
 			null,
 			null,
 			"Main › Label",
@@ -134,6 +150,40 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("browser observe", () => {
 			null,
 		]);
 	}, 45_000);
+
+	it.each(["cart", "parent"])(
+		"rereads the page when the frame in /%s navigates during a path scan",
+		async start => {
+			const origin = `http://127.0.0.1:${server.port}`;
+			const result = await runOnPage(
+				`${origin}/${start}`,
+				`
+				const frame = page.frames().find(f => f.url().endsWith("/cart"));
+				const client = frame.client;
+				const send = client.send;
+				let navigated = false;
+				client.send = async function(method, ...args) {
+					if (!navigated && method === "Runtime.callFunctionOn" && args[0].arguments?.some(a => a.objectId)) {
+						navigated = true;
+						await frame.goto("${origin}/receipt", { waitUntil: "load" });
+					}
+					return send.call(this, method, ...args);
+				};
+				try {
+					const { elements } = await tab.observe();
+					return elements.filter(e => e.role === "button").map(e => [e.name, e.path]);
+				} finally {
+					client.send = send;
+				}
+			`,
+			);
+			expect(result).toEqual([
+				["Print", "Receipt › Print"],
+				["Print", "Receipt › Print"],
+			]);
+		},
+		45_000,
+	);
 
 	it("reports an unresolved id stale once a link has taken the page to another site", async () => {
 		const result = (await runOnPage(

@@ -231,34 +231,6 @@ describe.skipIf(!CHROMIUM_AVAILABLE)("browser operation cancellation", () => {
 		});
 	}, 45_000);
 
-	it("keeps the snapshot when a path scan loses its context before the loader changes", async () => {
-		await withWorker(async worker => {
-			const setup = await worker.run(
-				"setup",
-				`await page.setContent('<section aria-label="Cart"><button>Save</button><button>Save</button></section>');`,
-			);
-			if (!setup.ok) throw new Error(setup.error.message);
-			const realm = worker.page.mainFrame().isolatedRealm();
-			const evaluate = vi.spyOn(realm, "evaluate");
-			const observe = `return (await tab.observe()).elements.filter(e => e.name === "Save").map(e => e.path ?? null);`;
-			try {
-				evaluate.mockRejectedValueOnce(
-					new Error("Execution context was destroyed, most likely because of a navigation."),
-				);
-				const raced = await worker.run("raced", observe);
-				if (!raced.ok) throw new Error(raced.error.message);
-				expect(raced.payload.returnValue).toEqual([null, null]);
-
-				evaluate.mockRejectedValueOnce(new Error("Unexpected scan failure"));
-				const failed = await worker.run("failed", observe);
-				expect(failed.ok).toBe(false);
-				if (!failed.ok) expect(failed.error.message).toContain("Unexpected scan failure");
-			} finally {
-				evaluate.mockRestore();
-			}
-		});
-	}, 45_000);
-
 	it("stops path resolution at a blocked first node and releases its late handle", async () => {
 		await withWorker(async worker => {
 			const setup = await worker.run(

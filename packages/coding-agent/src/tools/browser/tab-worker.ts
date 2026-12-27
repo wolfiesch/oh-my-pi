@@ -4382,12 +4382,6 @@ export class WorkerCore {
 					const { entry } = batch[index]!;
 					if (path.length) entry.path = [...path, entry.name].join(MENU_SEPARATOR);
 				}
-			} catch (error) {
-				throwIfAborted(signal);
-				// CDP can report a destroyed world before Puppeteer updates the frame's loader ID.
-				if (!isNavigatedContextError(error) && !isObservedDocumentGone(observed) && !observed.frame.detached) {
-					throw error;
-				}
 			} finally {
 				await Promise.all(nodes.map(node => disposeActionHandle(node, signal)));
 			}
