@@ -3178,7 +3178,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-26T10:22:31.746562Z",
+  "at": "2026-12-27T02:48:07.681424Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -3425,6 +3425,40 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-24T10:34:16Z"
+   },
+   {
+    "id": "mnemopi-exclude-directories",
+    "label": "#24525",
+    "number": 24525,
+    "state": "open",
+    "area": "memory",
+    "priority": "P2",
+    "title": "feat(coding-agent): skip Mnemopi in excluded working directories",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-26T11:11:12Z"
+   },
+   {
+    "id": "open-ended-verification",
+    "label": "open-ended-verification",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": "P2",
+    "title": "fix(coding-agent): distinguish a starting point from a stopping point on continued work",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-27T02:46:27Z"
    },
    {
     "id": "history-strict-query-options",
