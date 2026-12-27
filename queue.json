@@ -3532,13 +3532,13 @@
    "needs": [],
    "base": "2c45c39d9690b54d5c8d622f9f8092dd89bb3174",
    "body": "bodies/source-launcher-restart.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24617,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/source-launcher-restart",
    "host": "host-000a96",
    "added": "2026-12-27T06:59:24Z",
-   "updated": "2026-12-27T07:08:58Z",
+   "updated": "2026-12-27T07:16:42Z",
    "note": "",
    "built": [
     {
@@ -3711,7 +3711,8 @@
      "host": "host-000a96",
      "tree": "2554e40a4d6512e5fabdd6736f6356fe3f5ee2c5"
     }
-   ]
+   ],
+   "opened": "2026-12-27T07:16:42Z"
   }
  ],
  "plan": {
