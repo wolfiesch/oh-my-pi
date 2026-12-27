@@ -3730,7 +3730,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/chromium-path-headed",
    "host": "host-000a96",
    "added": "2026-12-27T08:43:55Z",
-   "updated": "2026-12-27T08:51:13Z",
+   "updated": "2026-12-27T08:51:48Z",
    "note": "",
    "built": [
     {
@@ -3914,7 +3914,8 @@
      "tree": "8eccaab4474ca563fcfac0f7655050c993c1d6ef"
     }
    ],
-   "opened": "2026-12-27T08:51:13Z"
+   "opened": "2026-12-27T08:51:13Z",
+   "readied": "2026-12-27T08:51:47Z"
   }
  ],
  "plan": {
