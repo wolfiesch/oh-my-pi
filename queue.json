@@ -3714,6 +3714,24 @@
    ],
    "opened": "2026-12-27T07:16:42Z",
    "readied": "2026-12-27T07:23:11Z"
+  },
+  {
+   "id": "chromium-path-headed",
+   "branch": "wolfiesch/chromium-path-headed",
+   "title": "fix(coding-agent): keep explicit headless Chromium launches windowless",
+   "area": "browser",
+   "priority": "P1",
+   "needs": [],
+   "base": "a5437f9f4403f4ea4347352bea1a2b22e7a82cd5",
+   "body": "bodies/chromium-path-headed.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/chromium-path-headed",
+   "host": "host-000a96",
+   "added": "2026-12-27T08:43:55Z",
+   "updated": "2026-12-27T08:43:55Z",
+   "note": ""
   }
  ],
  "plan": {
