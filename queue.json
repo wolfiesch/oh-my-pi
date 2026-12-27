@@ -3916,6 +3916,24 @@
    ],
    "opened": "2026-12-27T08:51:13Z",
    "readied": "2026-12-27T08:51:47Z"
+  },
+  {
+   "id": "browser-perf-shots",
+   "branch": "wolfiesch/browser-perf-shots",
+   "title": "fix(browser): keep selector screenshots working when scrolling changes what matches",
+   "area": "browser",
+   "priority": "P1",
+   "needs": [],
+   "base": "d4393b7272e75ba9c0688fbf7f6e5a2c50497a38",
+   "body": "bodies/browser-perf-shots.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/browser-perf-shots",
+   "host": "host-000a96",
+   "added": "2026-12-27T12:12:52Z",
+   "updated": "2026-12-27T12:12:52Z",
+   "note": ""
   }
  ],
  "plan": {
