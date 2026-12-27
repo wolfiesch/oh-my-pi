@@ -3724,13 +3724,13 @@
    "needs": [],
    "base": "a5437f9f4403f4ea4347352bea1a2b22e7a82cd5",
    "body": "bodies/chromium-path-headed.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24627,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/chromium-path-headed",
    "host": "host-000a96",
    "added": "2026-12-27T08:43:55Z",
-   "updated": "2026-12-27T08:48:25Z",
+   "updated": "2026-12-27T08:51:13Z",
    "note": "",
    "built": [
     {
@@ -3913,7 +3913,8 @@
      "host": "host-000a96",
      "tree": "8eccaab4474ca563fcfac0f7655050c993c1d6ef"
     }
-   ]
+   ],
+   "opened": "2026-12-27T08:51:13Z"
   }
  ],
  "plan": {
