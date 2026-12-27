@@ -4064,5 +4064,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "source-launcher-restart",
+  "token": "60b4c823be974035a4e33e8bea2fe0c8",
+  "host": "host-000a96",
+  "at": "2026-12-27T07:13:55Z"
  }
 }
