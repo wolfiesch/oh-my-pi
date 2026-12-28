@@ -1,10 +1,10 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-28 08:52Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-28 08:55Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-28 08:51Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 20; merged 15, closed 7
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 20, queued since the last plan 1; merged 15, closed 7
 
 ## Openable now (0)
 
@@ -48,3 +48,9 @@ none
 | [#24617](https://github.com/can1357/oh-my-pi/pull/24617) | source-launcher-restart | fix(coding-agent): restart source sessions through the launcher they started from | other | P3 | 1d | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/source-launcher-restart) |
 | [#24627](https://github.com/can1357/oh-my-pi/pull/24627) | chromium-path-headed | fix(coding-agent): keep explicit headless Chromium launches windowless | browser | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/chromium-path-headed) |
 | [#24701](https://github.com/can1357/oh-my-pi/pull/24701) | model-mention-icons | feat(coding-agent,wire): show model logos on mentions in Tern | other | P2 | 5h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-mention-icons) |
+
+## Queued since the last plan (1)
+
+| id | title | area | priority | age | branch |
+|---|---|---|---|---|---|
+| prediction-model-mentions | fix(coding-agent): recognize model mentions in accepted composer predictions | other | P1 | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-model-mentions) |
