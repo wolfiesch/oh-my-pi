@@ -5077,5 +5077,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "session-reload",
+  "token": "09a805b937064b59ab8a587e86d0dd4d",
+  "host": "host-000a96",
+  "at": "2026-12-28T13:47:56Z"
  }
 }
