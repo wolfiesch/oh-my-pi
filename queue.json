@@ -4285,7 +4285,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-27T12:16:09.764797Z",
+  "at": "2026-12-28T03:10:49.606970Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -4295,23 +4295,6 @@
    "cap": 10
   },
   "rows": [
-   {
-    "id": "composer-prediction-model",
-    "label": "#24030",
-    "number": 24030,
-    "state": "open",
-    "area": "other",
-    "priority": "P2",
-    "title": "feat(coding-agent): allow a separate model for composer predictions",
-    "action": "keep",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-23T12:55:56Z"
-   },
    {
     "id": "rewind-block-lifetime",
     "label": "#23033",
@@ -4388,8 +4371,10 @@
     "area": "other",
     "priority": "P1",
     "title": "fix(coding-agent): accept a dash in history and session turn ranges",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/internal-urls/history-protocol.ts, packages/coding-agent/test/internal-urls/history-protocol.test.ts"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -4568,6 +4553,25 @@
     "created": "2026-12-18T03:33:10Z"
    },
    {
+    "id": "composer-prediction-model",
+    "label": "#24030",
+    "number": 24030,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "feat(coding-agent): allow a separate model for composer predictions",
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/session/agent-session.ts"
+    ],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-23T12:55:56Z"
+   },
+   {
     "id": "tern-session-link-chip",
     "label": "#24198",
     "number": 24198,
@@ -4602,23 +4606,6 @@
     "created": "2026-12-26T11:11:12Z"
    },
    {
-    "id": "browser-perf-shots",
-    "label": "browser-perf-shots",
-    "number": null,
-    "state": "queued",
-    "area": "browser",
-    "priority": "P1",
-    "title": "fix(browser): keep selector screenshots working when scrolling changes what matches",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-27T12:12:52Z"
-   },
-   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -4629,7 +4616,7 @@
     "action": "wait",
     "reasons": [
      "conflicts with #24187 in packages/coding-agent/src/internal-urls/history-protocol.ts, packages/coding-agent/test/internal-urls/history-protocol.test.ts",
-     "conflicts with main in packages/coding-agent/src/internal-urls/history-protocol.ts"
+     "conflicts with main in docs/tools/read.md, packages/coding-agent/src/internal-urls/history-protocol.ts"
     ],
     "note": "",
     "over": [],
@@ -4639,6 +4626,23 @@
     ],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
+   },
+   {
+    "id": "model-mention-icons",
+    "label": "model-mention-icons",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": null,
+    "title": "feat(coding-agent,wire): show model logos on mentions in Tern",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-28T03:06:11Z"
    }
   ],
   "drafts": [
