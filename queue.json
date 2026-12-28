@@ -3335,7 +3335,7 @@
    "branch": "wolfiesch/fixed-prompt-compaction",
    "title": "fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room",
    "area": "other",
-   "priority": null,
+   "priority": "P1",
    "needs": [],
    "base": "a5437f9f4403f4ea4347352bea1a2b22e7a82cd5",
    "body": "bodies/fixed-prompt-compaction.md",
@@ -3345,7 +3345,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/fixed-prompt-compaction",
    "host": "host-000a96",
    "added": "2026-12-27T06:58:43Z",
-   "updated": "2026-12-27T07:13:32Z",
+   "updated": "2026-12-28T08:47:37Z",
    "note": "",
    "advanced": "2026-12-27T07:00:31Z",
    "built": [
@@ -3528,7 +3528,7 @@
    "branch": "wolfiesch/source-launcher-restart",
    "title": "fix(coding-agent): restart source sessions through the launcher they started from",
    "area": "other",
-   "priority": null,
+   "priority": "P3",
    "needs": [],
    "base": "2c45c39d9690b54d5c8d622f9f8092dd89bb3174",
    "body": "bodies/source-launcher-restart.md",
@@ -3538,7 +3538,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/source-launcher-restart",
    "host": "host-000a96",
    "added": "2026-12-27T06:59:24Z",
-   "updated": "2026-12-27T07:23:11Z",
+   "updated": "2026-12-28T08:47:37Z",
    "note": "",
    "built": [
     {
@@ -3926,13 +3926,13 @@
    "needs": [],
    "base": "d4393b7272e75ba9c0688fbf7f6e5a2c50497a38",
    "body": "bodies/browser-perf-shots.md",
-   "state": "open",
+   "state": "merged",
    "pr": 24648,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/browser-perf-shots",
    "host": "host-000a96",
    "added": "2026-12-27T12:12:52Z",
-   "updated": "2026-12-27T12:24:53Z",
+   "updated": "2026-12-28T08:47:37Z",
    "note": "",
    "built": [
     {
@@ -4099,14 +4099,15 @@
     }
    ],
    "opened": "2026-12-27T12:24:08Z",
-   "readied": "2026-12-27T12:24:53Z"
+   "readied": "2026-12-27T12:24:53Z",
+   "merged_by": "pr"
   },
   {
    "id": "model-mention-icons",
    "branch": "wolfiesch/model-mention-icons",
    "title": "feat(coding-agent,wire): show model logos on mentions in Tern",
    "area": "other",
-   "priority": null,
+   "priority": "P2",
    "needs": [],
    "base": "022f05f52cfd3a3806e356b32be47909061ff249",
    "body": "bodies/model-mention-icons.md",
@@ -4116,7 +4117,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/model-mention-icons",
    "host": "host-000a96",
    "added": "2026-12-28T03:06:11Z",
-   "updated": "2026-12-28T03:16:56Z",
+   "updated": "2026-12-28T08:47:37Z",
    "note": "",
    "p2_decision": "Show the model maker\u2019s logo instead of the generic glyph on supported Tern clients by default.",
    "p2_approved": "2026-12-28T03:06:11Z",
