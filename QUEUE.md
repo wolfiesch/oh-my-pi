@@ -1,9 +1,9 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-28 08:47Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-28 08:52Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
-**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-28 03:10Z on host-000a96; groups below are from it, states from the manifest)
+**Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-28 08:51Z on host-000a96; groups below are from it, states from the manifest)
 **Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 20; merged 15, closed 7
 
 ## Openable now (0)
@@ -37,7 +37,7 @@ none
 | [#23313](https://github.com/can1357/oh-my-pi/pull/23313) | prediction-prefix-case | fix(coding-agent): keep typed capitalization when accepting composer predictions | composer | P2 | 10d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-prefix-case) |
 | [#23482](https://github.com/can1357/oh-my-pi/pull/23482) | composer-prediction-choices-vanish-when | fix(coding-agent): kept composer predictions through turns the user did not start | coding-agent | P2 | 8d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-choices-vanish-when) |
 | [#23855](https://github.com/can1357/oh-my-pi/pull/23855) | xlsx-cell-columns | fix(coding-agent): kept xlsx values under their column when a row has blank cells | other | P2 | 6d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/xlsx-cell-columns) |
-| [#24030](https://github.com/can1357/oh-my-pi/pull/24030) | composer-prediction-model | feat(coding-agent): allow a separate model for composer predictions | other | P2 | 4d | rebase | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-model) |
+| [#24030](https://github.com/can1357/oh-my-pi/pull/24030) | composer-prediction-model | feat(coding-agent): allow a separate model for composer predictions | other | P2 | 4d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/composer-prediction-model) |
 | [#24069](https://github.com/can1357/oh-my-pi/pull/24069) | run-watch-pending-jobs | fix(coding-agent): wait for unfinished jobs of a passed run | other | P1 | 4d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/run-watch-pending-jobs) |
 | [#24187](https://github.com/can1357/oh-my-pi/pull/24187) | history-rejects-a-dash-turn | fix(coding-agent): accept a dash in history and session turn ranges | other | P1 | 3d | rebase | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-rejects-a-dash-turn) |
 | [#24198](https://github.com/can1357/oh-my-pi/pull/24198) | tern-session-link-chip | feat(coding-agent): show pasted Tern session links as chips | composer | P2 | 3d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/tern-session-link-chip) |
@@ -46,5 +46,5 @@ none
 | [#24604](https://github.com/can1357/oh-my-pi/pull/24604) | open-ended-verification | fix(coding-agent): distinguish a starting point from a stopping point on continued work | other | P2 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/open-ended-verification) |
 | [#24616](https://github.com/can1357/oh-my-pi/pull/24616) | fixed-prompt-compaction | fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room | other | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/fixed-prompt-compaction) |
 | [#24617](https://github.com/can1357/oh-my-pi/pull/24617) | source-launcher-restart | fix(coding-agent): restart source sessions through the launcher they started from | other | P3 | 1d | draft | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/source-launcher-restart) |
-| [#24627](https://github.com/can1357/oh-my-pi/pull/24627) | chromium-path-headed | fix(coding-agent): keep explicit headless Chromium launches windowless | browser | P1 | 23h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/chromium-path-headed) |
-| [#24701](https://github.com/can1357/oh-my-pi/pull/24701) | model-mention-icons | feat(coding-agent,wire): show model logos on mentions in Tern | other | P2 | 5h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-mention-icons) |
+| [#24627](https://github.com/can1357/oh-my-pi/pull/24627) | chromium-path-headed | fix(coding-agent): keep explicit headless Chromium launches windowless | browser | P1 | 1d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/chromium-path-headed) |
+| [#24701](https://github.com/can1357/oh-my-pi/pull/24701) | model-mention-icons | feat(coding-agent,wire): show model logos on mentions in Tern | other | P2 | 5h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-mention-icons) |

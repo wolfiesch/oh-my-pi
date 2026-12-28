@@ -4288,7 +4288,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-28T03:10:49.606970Z",
+  "at": "2026-12-28T08:51:06.773389Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -4563,10 +4563,8 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): allow a separate model for composer predictions",
-    "action": "rebase",
-    "reasons": [
-     "conflicts with main in packages/coding-agent/src/session/agent-session.ts"
-    ],
+    "action": "keep",
+    "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
@@ -4609,6 +4607,23 @@
     "created": "2026-12-26T11:11:12Z"
    },
    {
+    "id": "model-mention-icons",
+    "label": "#24701",
+    "number": 24701,
+    "state": "open",
+    "area": "other",
+    "priority": "P2",
+    "title": "feat(coding-agent,wire): show model logos on mentions in Tern",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-28T03:15:36Z"
+   },
+   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -4629,23 +4644,6 @@
     ],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
-   },
-   {
-    "id": "model-mention-icons",
-    "label": "model-mention-icons",
-    "number": null,
-    "state": "queued",
-    "area": "other",
-    "priority": null,
-    "title": "feat(coding-agent,wire): show model logos on mentions in Tern",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-28T03:06:11Z"
    }
   ],
   "drafts": [
