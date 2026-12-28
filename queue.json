@@ -4306,7 +4306,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-28T08:51:06.773389Z",
+  "at": "2026-12-28T08:55:56.559083Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -4640,6 +4640,25 @@
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-28T03:15:36Z"
+   },
+   {
+    "id": "prediction-model-mentions",
+    "label": "prediction-model-mentions",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(coding-agent): recognize model mentions in accepted composer predictions",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [
+     "#23313"
+    ],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-28T08:55:43Z"
    },
    {
     "id": "history-strict-query-options",
