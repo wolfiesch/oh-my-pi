@@ -4875,11 +4875,5 @@
     "host": "host-2ff8dd"
    }
   }
- },
- "opening": {
-  "id": "prediction-model-mentions",
-  "token": "41975af6322149be8e2b4b737fccc324",
-  "host": "host-000a96",
-  "at": "2026-12-28T09:03:37Z"
  }
 }
