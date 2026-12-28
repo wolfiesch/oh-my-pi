@@ -4100,6 +4100,26 @@
    ],
    "opened": "2026-12-27T12:24:08Z",
    "readied": "2026-12-27T12:24:53Z"
+  },
+  {
+   "id": "model-mention-icons",
+   "branch": "wolfiesch/model-mention-icons",
+   "title": "feat(coding-agent,wire): show model logos on mentions in Tern",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "022f05f52cfd3a3806e356b32be47909061ff249",
+   "body": "bodies/model-mention-icons.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/model-mention-icons",
+   "host": "host-000a96",
+   "added": "2026-12-28T03:06:11Z",
+   "updated": "2026-12-28T03:06:11Z",
+   "note": "",
+   "p2_decision": "Show the model maker\u2019s logo instead of the generic glyph on supported Tern clients by default.",
+   "p2_approved": "2026-12-28T03:06:11Z"
   }
  ],
  "plan": {
