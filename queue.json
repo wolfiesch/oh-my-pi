@@ -4496,7 +4496,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/session-reload",
    "host": "host-000a96",
    "added": "2026-12-28T13:25:02Z",
-   "updated": "2026-12-28T13:48:47Z",
+   "updated": "2026-12-28T13:49:21Z",
    "note": "",
    "p2_decision": "Should profiles with cross-instance messaging enabled accept a local request to run /reload keep in each participating session?",
    "p2_approved": "2026-12-28T13:25:02Z",
@@ -4682,7 +4682,8 @@
      "host": "host-000a96"
     }
    ],
-   "opened": "2026-12-28T13:48:47Z"
+   "opened": "2026-12-28T13:48:47Z",
+   "readied": "2026-12-28T13:49:20Z"
   }
  ],
  "plan": {
