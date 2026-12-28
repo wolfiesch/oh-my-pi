@@ -4694,13 +4694,13 @@
    "needs": [],
    "base": "e9a492a637c83cf7dbb722b24f888af8b4cf7609",
    "body": "bodies/aside-image-receipt.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24808,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/aside-image-receipt",
    "host": "host-000a96",
    "added": "2026-12-28T16:59:12Z",
-   "updated": "2026-12-28T17:05:10Z",
+   "updated": "2026-12-28T17:07:10Z",
    "note": "",
    "p2_decision": "Show the image count in the existing delivery receipt when an aside forwards images.",
    "p2_approved": "2026-12-28T16:59:12Z",
@@ -4894,7 +4894,8 @@
      "at": "2026-12-28T17:05:09Z",
      "host": "host-000a96"
     }
-   ]
+   ],
+   "opened": "2026-12-28T17:07:10Z"
   }
  ],
  "plan": {

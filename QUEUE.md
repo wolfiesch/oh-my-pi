@@ -1,10 +1,10 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-28 17:05Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-28 17:07Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-28 08:55Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 22, queued since the last plan 1; merged 15, closed 7
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 23; merged 15, closed 7
 
 ## Openable now (0)
 
@@ -24,7 +24,7 @@ none
 
 none
 
-## Open PRs (22)
+## Open PRs (23)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -50,9 +50,4 @@ none
 | [#24701](https://github.com/can1357/oh-my-pi/pull/24701) | model-mention-icons | feat(coding-agent,wire): show model logos on mentions in Tern | other | P2 | 13h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/model-mention-icons) |
 | [#24715](https://github.com/can1357/oh-my-pi/pull/24715) | prediction-model-mentions | fix(coding-agent): recognize model mentions in accepted composer predictions | other | P1 | 8h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-model-mentions) |
 | [#24765](https://github.com/can1357/oh-my-pi/pull/24765) | session-reload | feat(coding-agent): reload running sessions without switching terminals | other |  | 3h |  | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/session-reload) |
-
-## Queued since the last plan (1)
-
-| id | title | area | priority | age | branch |
-|---|---|---|---|---|---|
-| aside-image-receipt | fix(coding-agent): show how many images an aside passed to the agent | tui | P2 | 0h | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/aside-image-receipt) |
+| [#24808](https://github.com/can1357/oh-my-pi/pull/24808) | aside-image-receipt | fix(coding-agent): show how many images an aside passed to the agent | tui | P2 | 0h |  | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/aside-image-receipt) |
