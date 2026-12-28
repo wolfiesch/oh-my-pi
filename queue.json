@@ -4490,13 +4490,13 @@
    "needs": [],
    "base": "022f05f52cfd3a3806e356b32be47909061ff249",
    "body": "bodies/session-reload.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 24765,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/session-reload",
    "host": "host-000a96",
    "added": "2026-12-28T13:25:02Z",
-   "updated": "2026-12-28T13:47:41Z",
+   "updated": "2026-12-28T13:48:47Z",
    "note": "",
    "p2_decision": "Should profiles with cross-instance messaging enabled accept a local request to run /reload keep in each participating session?",
    "p2_approved": "2026-12-28T13:25:02Z",
@@ -4681,7 +4681,8 @@
      "at": "2026-12-28T13:47:38Z",
      "host": "host-000a96"
     }
-   ]
+   ],
+   "opened": "2026-12-28T13:48:47Z"
   }
  ],
  "plan": {
