@@ -4700,7 +4700,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/aside-image-receipt",
    "host": "host-000a96",
    "added": "2026-12-28T16:59:12Z",
-   "updated": "2026-12-28T17:07:10Z",
+   "updated": "2026-12-28T17:08:33Z",
    "note": "",
    "p2_decision": "Show the image count in the existing delivery receipt when an aside forwards images.",
    "p2_approved": "2026-12-28T16:59:12Z",
@@ -4895,7 +4895,8 @@
      "host": "host-000a96"
     }
    ],
-   "opened": "2026-12-28T17:07:10Z"
+   "opened": "2026-12-28T17:07:10Z",
+   "readied": "2026-12-28T17:08:29Z"
   }
  ],
  "plan": {
