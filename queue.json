@@ -4116,7 +4116,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/model-mention-icons",
    "host": "host-000a96",
    "added": "2026-12-28T03:06:11Z",
-   "updated": "2026-12-28T03:15:38Z",
+   "updated": "2026-12-28T03:16:56Z",
    "note": "",
    "p2_decision": "Show the model maker\u2019s logo instead of the generic glyph on supported Tern clients by default.",
    "p2_approved": "2026-12-28T03:06:11Z",
@@ -4282,7 +4282,8 @@
      "tree": "6e7e54e9f6fe883e7ba3f0f72fb4a3e473aa9acf"
     }
    ],
-   "opened": "2026-12-28T03:15:38Z"
+   "opened": "2026-12-28T03:15:38Z",
+   "readied": "2026-12-28T03:16:56Z"
   }
  ],
  "plan": {
