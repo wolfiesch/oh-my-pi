@@ -4480,6 +4480,26 @@
    ],
    "opened": "2026-12-28T09:03:07Z",
    "readied": "2026-12-28T09:03:42Z"
+  },
+  {
+   "id": "session-reload",
+   "branch": "wolfiesch/session-reload",
+   "title": "feat(coding-agent): reload running sessions without switching terminals",
+   "area": "other",
+   "priority": null,
+   "needs": [],
+   "base": "022f05f52cfd3a3806e356b32be47909061ff249",
+   "body": "bodies/session-reload.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/session-reload",
+   "host": "host-000a96",
+   "added": "2026-12-28T13:25:02Z",
+   "updated": "2026-12-28T13:25:02Z",
+   "note": "",
+   "p2_decision": "Should profiles with cross-instance messaging enabled accept a local request to run /reload keep in each participating session?",
+   "p2_approved": "2026-12-28T13:25:02Z"
   }
  ],
  "plan": {
