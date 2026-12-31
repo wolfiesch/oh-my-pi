@@ -5553,5 +5553,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "inline-mp4",
+  "token": "9c9d4f81c2b042ed8b9e4fd5d1b1f714",
+  "host": "host-000a96",
+  "at": "2026-12-31T23:02:05Z"
  }
 }
