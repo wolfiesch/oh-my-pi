@@ -1,6 +1,6 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-31 23:11Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2026-12-31 23:58Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 0 of 8 ready events used in the hour before the last plan, 8 left (plan of 2026-12-31 22:55Z on host-000a96; groups below are from it, states from the manifest)
@@ -51,4 +51,4 @@ none
 | [#24715](https://github.com/can1357/oh-my-pi/pull/24715) | prediction-model-mentions | fix(coding-agent): recognize model mentions in accepted composer predictions | other | P1 | 3d | keep; opened over P2 #23313 | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-model-mentions) |
 | [#24765](https://github.com/can1357/oh-my-pi/pull/24765) | session-reload | feat(coding-agent): reload running sessions without switching terminals | other | P2 | 3d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/session-reload) |
 | [#24808](https://github.com/can1357/oh-my-pi/pull/24808) | aside-image-receipt | fix(coding-agent): show how many images an aside passed to the agent | tui | P1 | 3d | rebase | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/aside-image-receipt) |
-| [#25294](https://github.com/can1357/oh-my-pi/pull/25294) | inline-mp4 | feat(coding-agent): play local videos inline in Tern replies | tui |  | 0h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/inline-mp4) |
+| [#25294](https://github.com/can1357/oh-my-pi/pull/25294) | inline-mp4 | feat(coding-agent): play local videos inline in Tern replies | tui |  | 1h | open | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/inline-mp4) |
