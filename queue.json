@@ -4897,6 +4897,24 @@
    ],
    "opened": "2026-12-28T17:07:10Z",
    "readied": "2026-12-28T17:08:29Z"
+  },
+  {
+   "id": "inline-mp4",
+   "branch": "wolfiesch/inline-mp4",
+   "title": "feat(coding-agent): play local videos inline in Tern replies",
+   "area": "tui",
+   "priority": null,
+   "needs": [],
+   "base": "cc0344ea0a28453457f40cc813260dd86b13c4a9",
+   "body": "bodies/inline-mp4.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/inline-mp4",
+   "host": "host-000a96",
+   "added": "2026-12-31T22:52:52Z",
+   "updated": "2026-12-31T22:52:52Z",
+   "note": ""
   }
  ],
  "plan": {
