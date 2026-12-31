@@ -4907,13 +4907,13 @@
    "needs": [],
    "base": "cc0344ea0a28453457f40cc813260dd86b13c4a9",
    "body": "bodies/inline-mp4.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 25294,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/inline-mp4",
    "host": "host-000a96",
    "added": "2026-12-31T22:52:52Z",
-   "updated": "2026-12-31T23:09:27Z",
+   "updated": "2026-12-31T23:10:41Z",
    "note": "",
    "built": [
     {
@@ -5105,7 +5105,8 @@
      "at": "2026-12-31T23:09:24Z",
      "host": "host-000a96"
     }
-   ]
+   ],
+   "opened": "2026-12-31T23:10:41Z"
   }
  ],
  "plan": {
