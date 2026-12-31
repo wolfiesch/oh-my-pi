@@ -4918,7 +4918,7 @@
   }
  ],
  "plan": {
-  "at": "2026-12-28T08:55:56.559083Z",
+  "at": "2026-12-31T22:55:03.279394Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -5004,10 +5004,8 @@
     "area": "other",
     "priority": "P1",
     "title": "fix(coding-agent): accept a dash in history and session turn ranges",
-    "action": "rebase",
-    "reasons": [
-     "conflicts with main in packages/coding-agent/src/internal-urls/history-protocol.ts, packages/coding-agent/test/internal-urls/history-protocol.test.ts"
-    ],
+    "action": "keep",
+    "reasons": [],
     "note": "",
     "over": [],
     "paired": [],
@@ -5023,8 +5021,10 @@
     "area": "other",
     "priority": "P1",
     "title": "fix(coding-agent): skip futile mid-turn compaction when the fixed prompt leaves no room",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/session/session-maintenance.ts, packages/coding-agent/test/agent-session-mid-turn-compaction-dead-end.test.ts, packages/coding-agent/test/compaction-speculation.test.ts"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -5050,6 +5050,44 @@
     "created": "2026-12-27T08:51:12Z"
    },
    {
+    "id": "prediction-model-mentions",
+    "label": "#24715",
+    "number": 24715,
+    "state": "open",
+    "area": "other",
+    "priority": "P1",
+    "title": "fix(coding-agent): recognize model mentions in accepted composer predictions",
+    "action": "keep",
+    "reasons": [],
+    "note": "opened over P2 #23313",
+    "over": [],
+    "paired": [
+     "#23313"
+    ],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-28T09:03:05Z"
+   },
+   {
+    "id": "aside-image-receipt",
+    "label": "#24808",
+    "number": 24808,
+    "state": "open",
+    "area": "tui",
+    "priority": "P1",
+    "title": "fix(coding-agent): show how many images an aside passed to the agent",
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/ui/transcript/btw-aside.tsx, packages/coding-agent/test/modes/controllers/btw-controller.test.ts"
+    ],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-28T17:07:08Z"
+   },
+   {
     "id": "lazy-native-folds",
     "label": "#22973",
     "number": 22973,
@@ -5057,8 +5095,10 @@
     "area": "other",
     "priority": "P2",
     "title": "fix(coding-agent,tui): defer hidden tool bodies and shell visualizations in Tern",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/ui/shell/transcript.tsx"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -5076,9 +5116,11 @@
     "title": "fix(coding-agent): keep typed capitalization when accepting composer predictions",
     "action": "keep",
     "reasons": [],
-    "note": "",
+    "note": "rebases after #24715 merges",
     "over": [],
-    "paired": [],
+    "paired": [
+     "#24715"
+    ],
     "blocked_by": [],
     "needs": [],
     "created": "2026-12-18T03:31:36Z"
@@ -5159,12 +5201,16 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): group tool calls into collapsible steps in Tern",
-    "action": "keep",
-    "reasons": [],
+    "action": "requeue",
+    "reasons": [
+     "conflicts with #22973 in packages/coding-agent/src/ui/shell/transcript.tsx"
+    ],
     "note": "",
     "over": [],
     "paired": [],
-    "blocked_by": [],
+    "blocked_by": [
+     "#22973"
+    ],
     "needs": [],
     "created": "2026-12-15T09:50:31Z"
    },
@@ -5254,23 +5300,21 @@
     "created": "2026-12-28T03:15:36Z"
    },
    {
-    "id": "prediction-model-mentions",
-    "label": "prediction-model-mentions",
-    "number": null,
-    "state": "queued",
+    "id": "session-reload",
+    "label": "#24765",
+    "number": 24765,
+    "state": "open",
     "area": "other",
-    "priority": "P1",
-    "title": "fix(coding-agent): recognize model mentions in accepted composer predictions",
-    "action": "open",
+    "priority": "P2",
+    "title": "feat(coding-agent): reload running sessions without switching terminals",
+    "action": "keep",
     "reasons": [],
     "note": "",
-    "over": [
-     "#23313"
-    ],
+    "over": [],
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-28T08:55:43Z"
+    "created": "2026-12-28T13:48:45Z"
    },
    {
     "id": "history-strict-query-options",
@@ -5293,6 +5337,23 @@
     ],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
+   },
+   {
+    "id": "inline-mp4",
+    "label": "inline-mp4",
+    "number": null,
+    "state": "queued",
+    "area": "tui",
+    "priority": null,
+    "title": "feat(coding-agent): play local videos inline in Tern replies",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-31T22:52:52Z"
    }
   ],
   "drafts": [
