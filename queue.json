@@ -5093,12 +5093,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-31T22:55:03.279394Z",
+  "at": "2026-12-31T23:58:10.933411Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 0,
-   "left": 8,
+   "used": 1,
+   "left": 7,
    "tier": "contributor",
    "cap": 10
   },
@@ -5492,6 +5492,23 @@
     "created": "2026-12-28T13:48:45Z"
    },
    {
+    "id": "inline-mp4",
+    "label": "#25294",
+    "number": 25294,
+    "state": "open",
+    "area": "tui",
+    "priority": "P3",
+    "title": "feat(coding-agent): play local videos inline in Tern replies",
+    "action": "keep",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2026-12-31T23:10:40Z"
+   },
+   {
     "id": "history-strict-query-options",
     "label": "history-strict-query-options",
     "number": null,
@@ -5512,23 +5529,6 @@
     ],
     "needs": [],
     "created": "2026-12-10T12:13:07Z"
-   },
-   {
-    "id": "inline-mp4",
-    "label": "inline-mp4",
-    "number": null,
-    "state": "queued",
-    "area": "tui",
-    "priority": null,
-    "title": "feat(coding-agent): play local videos inline in Tern replies",
-    "action": "open",
-    "reasons": [],
-    "note": "",
-    "over": [],
-    "paired": [],
-    "blocked_by": [],
-    "needs": [],
-    "created": "2026-12-31T22:52:52Z"
    }
   ],
   "drafts": [
