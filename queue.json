@@ -5548,5 +5548,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "inline-mp4",
+  "token": "0358cca008b942f9a3f5490b789244a5",
+  "host": "host-000a96",
+  "at": "2027-01-01T00:00:26Z"
  }
 }
