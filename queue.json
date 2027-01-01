@@ -4915,7 +4915,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/inline-mp4",
    "host": "host-000a96",
    "added": "2026-12-31T22:52:52Z",
-   "updated": "2027-01-01T00:01:28Z",
+   "updated": "2027-01-01T00:02:42Z",
    "note": "",
    "built": [
     {
@@ -5091,7 +5091,7 @@
     }
    ],
    "opened": "2027-01-01T00:01:28Z",
-   "readied": "2026-12-31T23:11:25Z"
+   "readied": "2027-01-01T00:02:42Z"
   }
  ],
  "plan": {
