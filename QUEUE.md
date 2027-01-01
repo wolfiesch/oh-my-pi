@@ -1,21 +1,20 @@
 # Our oh-my-pi PR queue
 
-Rendered by `pr-queue` from `queue.json` with every write; last write 2027-01-01 00:00Z. Read-only: change the queue through `pr-queue` alone.
+Rendered by `pr-queue` from `queue.json` with every write; last write 2027-01-01 00:01Z. Read-only: change the queue through `pr-queue` alone.
 
 **Opening:** not paused
 **Ready budget:** 1 of 8 ready events used in the hour before the last plan, 7 left (plan of 2026-12-31 23:58Z on host-000a96; groups below are from it, states from the manifest)
-**Counts:** openable now 0, conflict-held 2, stacked 0, held 0, open PRs 23; merged 15, closed 7
+**Counts:** openable now 0, conflict-held 1, stacked 0, held 0, open PRs 24; merged 15, closed 7
 
 ## Openable now (0)
 
 none
 
-## Conflict-held (2)
+## Conflict-held (1)
 
 | id | title | area | priority | age | blocked by | branch |
 |---|---|---|---|---|---|---|
 | history-strict-query-options | feat(coding-agent): reject unknown and repeated history:// query options | other |  | 21d | [#24187](https://github.com/can1357/oh-my-pi/pull/24187), main | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/history-strict-query-options) |
-| inline-mp4 | feat(coding-agent): play local videos inline in Tern replies | tui |  | 1h |  | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/inline-mp4) |
 
 ## Stacked (0)
 
@@ -25,7 +24,7 @@ none
 
 none
 
-## Open PRs (23)
+## Open PRs (24)
 
 | PR | id | title | area | rank | open | plan | branch |
 |---|---|---|---|---|---|---|---|
@@ -52,3 +51,4 @@ none
 | [#24715](https://github.com/can1357/oh-my-pi/pull/24715) | prediction-model-mentions | fix(coding-agent): recognize model mentions in accepted composer predictions | other | P1 | 3d | keep; opened over P2 #23313 | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/prediction-model-mentions) |
 | [#24765](https://github.com/can1357/oh-my-pi/pull/24765) | session-reload | feat(coding-agent): reload running sessions without switching terminals | other | P2 | 3d | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/session-reload) |
 | [#24808](https://github.com/can1357/oh-my-pi/pull/24808) | aside-image-receipt | fix(coding-agent): show how many images an aside passed to the agent | tui | P1 | 3d | rebase | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/aside-image-receipt) |
+| [#25299](https://github.com/can1357/oh-my-pi/pull/25299) | inline-mp4 | feat(coding-agent): play local videos inline in Tern replies | tui | P3 | 0h | keep | [compare](https://github.com/can1357/oh-my-pi/compare/main...wolfiesch:oh-my-pi:wolfiesch/inline-mp4) |
