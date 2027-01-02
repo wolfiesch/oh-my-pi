@@ -5092,6 +5092,26 @@
    ],
    "opened": "2027-01-01T00:01:28Z",
    "readied": "2027-01-01T00:02:42Z"
+  },
+  {
+   "id": "browse-follow-ups",
+   "branch": "wolfiesch/browse-follow-ups",
+   "title": "feat(coding-agent): browse follow-up suggestions before inserting one",
+   "area": "other",
+   "priority": "P2",
+   "needs": [],
+   "base": "ec0a1a5227c62756f6826a15efecdb433c691478",
+   "body": "bodies/browse-follow-ups.md",
+   "state": "queued",
+   "pr": null,
+   "closed_prs": [],
+   "worktree": "~/Projects/oh-my-pi-wt/browse-follow-ups",
+   "host": "host-000a96",
+   "added": "2027-01-02T02:47:03Z",
+   "updated": "2027-01-02T02:47:03Z",
+   "note": "",
+   "p2_decision": "Should Down open existing alternatives on an empty draft when it would otherwise do nothing?",
+   "p2_approved": "2027-01-02T02:47:03Z"
   }
  ],
  "plan": {
