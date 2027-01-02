@@ -5095,12 +5095,12 @@
   }
  ],
  "plan": {
-  "at": "2026-12-31T23:58:10.933411Z",
+  "at": "2027-01-02T02:40:54.407810Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
-   "used": 1,
-   "left": 7,
+   "used": 0,
+   "left": 8,
    "tier": "contributor",
    "cap": 10
   },
@@ -5255,7 +5255,7 @@
     "title": "fix(coding-agent): show how many images an aside passed to the agent",
     "action": "rebase",
     "reasons": [
-     "conflicts with main in packages/coding-agent/src/ui/transcript/btw-aside.tsx, packages/coding-agent/test/modes/controllers/btw-controller.test.ts"
+     "conflicts with main in packages/coding-agent/src/ui/transcript/btw-aside.tsx, packages/coding-agent/test/modes/controllers/btw-controller.test.ts, packages/coding-agent/test/ui/transcript/btw-to-main.test.tsx"
     ],
     "note": "",
     "over": [],
@@ -5416,8 +5416,10 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): allow a separate model for composer predictions",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/session/agent-session.ts"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -5484,8 +5486,10 @@
     "area": "other",
     "priority": "P2",
     "title": "feat(coding-agent): reload running sessions without switching terminals",
-    "action": "keep",
-    "reasons": [],
+    "action": "rebase",
+    "reasons": [
+     "conflicts with main in packages/coding-agent/src/session/agent-session.ts"
+    ],
     "note": "",
     "over": [],
     "paired": [],
@@ -5495,11 +5499,11 @@
    },
    {
     "id": "inline-mp4",
-    "label": "#25294",
-    "number": 25294,
+    "label": "#25299",
+    "number": 25299,
     "state": "open",
     "area": "tui",
-    "priority": "P3",
+    "priority": "P2",
     "title": "feat(coding-agent): play local videos inline in Tern replies",
     "action": "keep",
     "reasons": [],
@@ -5508,7 +5512,7 @@
     "paired": [],
     "blocked_by": [],
     "needs": [],
-    "created": "2026-12-31T23:10:40Z"
+    "created": "2027-01-01T00:01:27Z"
    },
    {
     "id": "history-strict-query-options",
