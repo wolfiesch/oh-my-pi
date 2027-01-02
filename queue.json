@@ -5108,7 +5108,7 @@
    "worktree": "~/Projects/oh-my-pi-wt/browse-follow-ups",
    "host": "host-000a96",
    "added": "2027-01-02T02:47:03Z",
-   "updated": "2027-01-02T03:11:45Z",
+   "updated": "2027-01-02T03:40:00Z",
    "note": "",
    "p2_decision": "Should Down open existing alternatives on an empty draft when it would otherwise do nothing?",
    "p2_approved": "2027-01-02T02:47:03Z",
@@ -5282,6 +5282,15 @@
      "at": "2027-01-02T03:11:43Z",
      "host": "host-000a96",
      "tree": "dd2a589b650a76048e79a1f3862ea630009c801c"
+    },
+    {
+     "with": "#22991",
+     "code": "c61aefa41f3c15826c169fec37acd6a8461c403b",
+     "with_code": "8192a1d380f30757a8d82b00d034fe138bdf8df6",
+     "tip": "0355055b7513e65bbe3e8386d022a9c6e8d8a578",
+     "with_tip": "a4e9a6d063c78b7d106a8261ebba0dd0d457fe2c",
+     "at": "2027-01-02T03:39:46Z",
+     "host": "host-000a96"
     }
    ]
   }
