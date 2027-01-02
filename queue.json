@@ -5102,13 +5102,13 @@
    "needs": [],
    "base": "ec0a1a5227c62756f6826a15efecdb433c691478",
    "body": "bodies/browse-follow-ups.md",
-   "state": "queued",
-   "pr": null,
+   "state": "open",
+   "pr": 25379,
    "closed_prs": [],
    "worktree": "~/Projects/oh-my-pi-wt/browse-follow-ups",
    "host": "host-000a96",
    "added": "2027-01-02T02:47:03Z",
-   "updated": "2027-01-02T03:40:00Z",
+   "updated": "2027-01-02T03:46:19Z",
    "note": "",
    "p2_decision": "Should Down open existing alternatives on an empty draft when it would otherwise do nothing?",
    "p2_approved": "2027-01-02T02:47:03Z",
@@ -5292,7 +5292,8 @@
      "at": "2027-01-02T03:39:46Z",
      "host": "host-000a96"
     }
-   ]
+   ],
+   "opened": "2027-01-02T03:46:19Z"
   }
  ],
  "plan": {
