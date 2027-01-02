@@ -5115,7 +5115,7 @@
   }
  ],
  "plan": {
-  "at": "2027-01-02T02:40:54.407810Z",
+  "at": "2027-01-02T02:49:58.590004Z",
   "host": "host-000a96",
   "budget": {
    "limit": 8,
@@ -5533,6 +5533,23 @@
     "blocked_by": [],
     "needs": [],
     "created": "2027-01-01T00:01:27Z"
+   },
+   {
+    "id": "browse-follow-ups",
+    "label": "browse-follow-ups",
+    "number": null,
+    "state": "queued",
+    "area": "other",
+    "priority": "P2",
+    "title": "feat(coding-agent): browse follow-up suggestions before inserting one",
+    "action": "open",
+    "reasons": [],
+    "note": "",
+    "over": [],
+    "paired": [],
+    "blocked_by": [],
+    "needs": [],
+    "created": "2027-01-02T02:47:03Z"
    },
    {
     "id": "history-strict-query-options",
