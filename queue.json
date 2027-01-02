@@ -5761,5 +5761,11 @@
     "host": "host-2ff8dd"
    }
   }
+ },
+ "opening": {
+  "id": "browse-follow-ups",
+  "token": "bb05b2a5cee3470396e0d9d4ffd72b12",
+  "host": "host-000a96",
+  "at": "2027-01-02T03:11:59Z"
  }
 }
